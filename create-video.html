@@ -55,16 +55,6 @@
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
 
-      // Prefetch target pages for instant switching
-      try {
-        ['create-mini-video.html', 'create-live-video.html', 'create-post.html'].forEach(function (href) {
-          var link = document.createElement('link');
-          link.rel = 'prefetch';
-          link.href = href;
-          document.head.appendChild(link);
-        });
-      } catch (_) {}
-
       function reveal() {
         var blocker = document.getElementById('plivqo-flash-blocker');
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
@@ -90,7 +80,6 @@
       --pill-active: #111315;
       --pill-active-text: #FFFFFF;
       --sheet-bg: #FFFFFF;
-      --card-bg: #F2F3F5;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -103,7 +92,6 @@
       --pill-active: #3C4043;
       --pill-active-text: #FFFFFF;
       --sheet-bg: #202124;
-      --card-bg: #2C2E33;
     }
 
     * {
@@ -206,46 +194,7 @@
       border: none;
       border-radius: 14px;
       background: var(--bg);
-      display: none;
-    }
-
-    .remote-frame.active { display: block; }
-
-    /* Direct Missing Page View (No Reload / No Flash) */
-    .missing-view {
-      height: 100%;
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      padding: 24px 16px;
-      color: var(--text);
-    }
-    .missing-view.active { display: flex; }
-
-    .missing-title {
-      font-size: 1.65rem;
-      font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
-
-    .missing-desc {
-      font-size: 1rem;
-      line-height: 1.5;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-
-    .missing-btn {
-      align-self: flex-start;
-      padding: 10px 18px;
-      border-radius: 6px;
-      border: none;
-      background: #E5E7EB;
-      color: #111315;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
+      display: block;
     }
 
     .mode-bar {
@@ -295,34 +244,16 @@
 
     <div class="sheet-viewport" id="sheetViewport">
       <div class="sheet-track" id="sheetTrack">
-        <!-- Panel 0: Mini video -> create-mini-video.html -->
-        <section class="sheet-panel" data-mode="mini-video" data-route="create-mini-video.html">
-          <iframe class="remote-frame" data-frame="mini-video" title="Create mini video" loading="eager"></iframe>
-          <div class="missing-view" data-missing="mini-video">
-            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
-            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
-            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
-          </div>
+        <section class="sheet-panel" data-mode="mini-video">
+          <iframe class="remote-frame" data-frame="mini-video" title="Create mini video"></iframe>
         </section>
 
-        <!-- Panel 1: Live -> create-live-video.html -->
-        <section class="sheet-panel" data-mode="live" data-route="create-live-video.html">
-          <iframe class="remote-frame" data-frame="live" title="Create live video" loading="eager"></iframe>
-          <div class="missing-view" data-missing="live">
-            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
-            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
-            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
-          </div>
+        <section class="sheet-panel" data-mode="live">
+          <iframe class="remote-frame" data-frame="live" title="Create live video"></iframe>
         </section>
 
-        <!-- Panel 2: Post -> create-post.html -->
-        <section class="sheet-panel" data-mode="post" data-route="create-post.html">
-          <iframe class="remote-frame" data-frame="post" title="Create post" loading="eager"></iframe>
-          <div class="missing-view" data-missing="post">
-            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
-            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
-            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
-          </div>
+        <section class="sheet-panel" data-mode="post">
+          <iframe class="remote-frame" data-frame="post" title="Create post"></iframe>
         </section>
       </div>
     </div>
@@ -344,76 +275,16 @@
       const RTL_LANGS = new Set(['ar']);
 
       const I18N = {
-        en: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancel',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'This page doesn’t exist',
-          pageMissingDesc: 'It may have been moved, removed, or never existed.',
-          goBack: 'Go back'
-        },
-        bn: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'বাতিল',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'এই পেজটি নেই',
-          pageMissingDesc: 'এটি সরানো হয়ে থাকতে পারে, মুছে ফেলা হয়ে থাকতে পারে বা কখনো ছিল না।',
-          goBack: 'ফিরে যান'
-        },
-        hi: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'रद्द करें',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'यह पेज मौजूद नहीं है',
-          pageMissingDesc: 'इसे हटाया या बदला गया हो सकता है, या यह कभी था ही नहीं।',
-          goBack: 'वापस जाएं'
-        },
-        ar: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'إلغاء',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'هذه الصفحة غير موجودة',
-          pageMissingDesc: 'ربما تم نقلها أو إزالتها أو لم تكن موجودة من الأساس.',
-          goBack: 'رجوع'
-        },
-        es: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'Esta página no existe',
-          pageMissingDesc: 'Puede que se haya movido, eliminado o que nunca haya existido.',
-          goBack: 'Volver'
-        },
-        fr: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Annuler',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'Cette page n’existe pas',
-          pageMissingDesc: 'Elle a peut-être été déplacée, supprimée ou n’a jamais existé.',
-          goBack: 'Retour'
-        },
-        de: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Abbrechen',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'Diese Seite existiert nicht',
-          pageMissingDesc: 'Sie wurde möglicherweise verschoben, entfernt oder existierte nie.',
-          goBack: 'Zurück'
-        },
-        pt: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'Esta página não existe',
-          pageMissingDesc: 'Ela pode ter sido movida, removida ou nunca existiu.',
-          goBack: 'Voltar'
-        },
-        ru: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Отмена',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'Эта страница не существует',
-          pageMissingDesc: 'Возможно, она была перемещена, удалена или никогда не существовала.',
-          goBack: 'Назад'
-        },
-        ja: {
-          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'キャンセル',
-          miniVideo: 'Mini video', live: 'Live', post: 'Post',
-          pageMissingTitle: 'このページは存在しません',
-          pageMissingDesc: '移動または削除されたか、存在しなかった可能性があります。',
-          goBack: '戻る'
-        }
+        en: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancel', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        bn: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'বাতিল', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        hi: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'रद्द करें', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        ar: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'إلغاء', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        es: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        fr: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Annuler', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        de: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Abbrechen', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        pt: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        ru: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Отмена', miniVideo: 'Mini video', live: 'Live', post: 'Post' },
+        ja: { pageTitle: 'Create video', createVideo: 'Create video', cancel: 'キャンセル', miniVideo: 'Mini video', live: 'Live', post: 'Post' }
       };
 
       const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
@@ -495,19 +366,19 @@
     })();
   </script>
 
-  <!-- Fast Direct Frame Loader + Instant Missing Fallback -->
+  <!-- Direct Frame Loader (No Fake Fallback) -->
   <script>
     (() => {
       const ROUTES = {
-        'mini-video': 'create-mini-video.html',
-        'live': 'create-live-video.html',
-        'post': 'create-post.html'
+        'mini-video': '/create-mini-video.html',
+        'live': '/create-live-video.html',
+        'post': '/create-post.html'
       };
 
       const track = document.getElementById('sheetTrack');
       const viewport = document.getElementById('sheetViewport');
       const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
-      const loadedFrames = new Set();
+      const mounted = new Set();
 
       let activeIndex = 0;
       let isDragging = false;
@@ -519,50 +390,23 @@
         return document.querySelector(`.remote-frame[data-frame="${mode}"]`);
       }
 
-      function getMissingView(mode) {
-        return document.querySelector(`.missing-view[data-missing="${mode}"]`);
-      }
-
-      function showMissing(mode) {
-        const frame = getFrame(mode);
-        const missing = getMissingView(mode);
-        if (frame) frame.classList.remove('active');
-        if (missing) missing.classList.add('active');
-      }
-
-      function mountMode(mode, forceCheck = false) {
+      function loadFrame(mode) {
         const route = ROUTES[mode];
         const frame = getFrame(mode);
-        const missing = getMissingView(mode);
-        if (!route || !frame || !missing) return;
-
-        missing.classList.remove('active');
-        frame.classList.add('active');
-
-        if (!loadedFrames.has(mode) || forceCheck) {
-          loadedFrames.add(mode);
-
-          frame.onload = () => {
-            try {
-              const title = (frame.contentDocument && frame.contentDocument.title || '').toLowerCase();
-              if (title.includes('404') || title.includes("doesn't exist")) {
-                showMissing(mode);
-              }
-            } catch (_) {
-              // Cross-origin/sandbox restriction ignored; frame is visible
-            }
-          };
-
-          frame.onerror = () => showMissing(mode);
-          frame.src = route;
-        }
+        if (!route || !frame || mounted.has(mode)) return;
+        mounted.add(mode);
+        frame.src = route;
       }
 
-      function preloadAllModes() {
-        Object.keys(ROUTES).forEach((mode, i) => {
-          if (i === 0) return;
-          setTimeout(() => mountMode(mode), i * 120);
-        });
+      function getInitialIndex() {
+        try {
+          const q = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
+          const h = (location.hash || '').replace(/^#/, '').toLowerCase();
+          const val = q || h;
+          if (val === 'live' || val === 'create-live-video') return 1;
+          if (val === 'post' || val === 'create-post') return 2;
+        } catch (_) {}
+        return 0;
       }
 
       function setActiveIndex(idx, animate = true) {
@@ -571,7 +415,7 @@
         track.style.transform = `translate3d(${-activeIndex * 100}%, 0, 0)`;
         modeButtons.forEach((btn, i) => btn.classList.toggle('active', i === activeIndex));
         const mode = modeButtons[activeIndex]?.dataset.mode;
-        if (mode) mountMode(mode);
+        if (mode) loadFrame(mode);
       }
 
       modeButtons.forEach((btn) => {
@@ -580,15 +424,9 @@
         });
       });
 
-      document.querySelectorAll('[data-go-back]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (activeIndex > 0) setActiveIndex(activeIndex - 1, true);
-          else location.href = 'index.html';
-        });
-      });
-
       document.getElementById('closeBtn').addEventListener('click', () => {
-        location.href = 'index.html';
+        if (history.length > 1) history.back();
+        else location.href = '/index.html';
       });
 
       viewport.addEventListener('pointerdown', (e) => {
@@ -623,8 +461,7 @@
       viewport.addEventListener('pointerup', endDrag);
       viewport.addEventListener('pointercancel', endDrag);
 
-      setActiveIndex(0, false);
-      preloadAllModes();
+      setActiveIndex(getInitialIndex(), false);
     })();
   </script>
 </body>
