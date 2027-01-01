@@ -123,7 +123,6 @@
       background: var(--bg);
     }
 
-    /* Top Bar */
     .topbar {
       height: 54px;
       padding: 0 14px;
@@ -147,9 +146,7 @@
       flex-shrink: 0;
     }
 
-    .close-btn:hover {
-      background: var(--surface);
-    }
+    .close-btn:hover { background: var(--surface); }
 
     .page-title {
       font-size: 1.05rem;
@@ -161,7 +158,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Swipeable Bottom Sheet Viewport */
     .sheet-viewport {
       position: relative;
       flex: 1;
@@ -178,15 +174,14 @@
       width: 100%;
       height: 100%;
       direction: ltr;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
-    .sheet-track.dragging {
-      transition: none;
-    }
+    .sheet-track.dragging { transition: none; }
 
     .sheet-panel {
+      position: relative;
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
@@ -195,95 +190,56 @@
       scrollbar-width: none;
     }
     .sheet-panel::-webkit-scrollbar { display: none; }
+    html[dir="rtl"] .sheet-panel { direction: rtl; }
 
-    html[dir="rtl"] .sheet-panel {
-      direction: rtl;
-    }
-
-    .drag-handle {
-      width: 36px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--border);
-      margin: 2px auto 14px;
-    }
-
-    /* Equal Square Gallery Grid */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .media-tile {
-      position: relative;
+    .remote-frame {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      height: calc(100% - 12px);
+      border: none;
       border-radius: 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
+      background: var(--bg);
+      display: none;
     }
 
-    .media-tile img,
-    .media-tile video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .remote-frame.active { display: block; }
 
-    .picker-tile {
+    /* 2nd Screenshot / Missing Page Direct View (No Reload) */
+    .missing-view {
+      height: calc(100% - 20px);
+      display: none;
       flex-direction: column;
-      gap: 8px;
-      background: var(--surface);
-      padding: 12px;
-      text-align: center;
-    }
-
-    .picker-tile span {
-      font-size: 0.82rem;
-      font-weight: 600;
+      justify-content: center;
+      padding: 24px 12px;
       color: var(--text);
     }
+    .missing-view.active { display: flex; }
 
-    .duration-tag {
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      padding: 2px 6px;
+    .missing-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .missing-desc {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .missing-btn {
+      align-self: flex-start;
+      padding: 10px 18px;
       border-radius: 6px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #FFFFFF;
-      font-size: 0.72rem;
+      border: none;
+      background: #E5E7EB;
+      color: #111315;
+      font-size: 0.95rem;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .title-tag {
-      position: absolute;
-      left: 7px;
-      right: 7px;
-      bottom: 7px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #FFFFFF;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: left;
-    }
-
-    html[dir="rtl"] .title-tag {
-      text-align: right;
-    }
-
-    /* Bottom Mode Switcher */
     .mode-bar {
       position: fixed;
       left: 0;
@@ -294,7 +250,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       background: linear-gradient(to top, var(--bg) 72%, transparent);
       z-index: 40;
     }
@@ -303,9 +259,9 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.18s ease, color 0.18s ease;
@@ -315,28 +271,10 @@
       background: var(--pill-active);
       color: var(--pill-active-text);
     }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(92px + var(--safe-bottom));
-      transform: translateX(-50%);
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: #111315;
-      color: #FFFFFF;
-      font-size: 0.84rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 90;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Top bar -->
     <header class="topbar">
       <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Cancel">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -347,142 +285,126 @@
       <h1 class="page-title" data-i18n="createVideo">Create video</h1>
     </header>
 
-    <!-- Swipeable Bottom Sheet (Left/Right Drag) -->
     <div class="sheet-viewport" id="sheetViewport">
       <div class="sheet-track" id="sheetTrack">
-        <!-- Panel 0: Video (Mobile Gallery Video) -->
-        <section class="sheet-panel" data-mode="video">
-          <div class="drag-handle"></div>
-          <div class="gallery-grid" id="videoGrid">
-            <button type="button" class="media-tile picker-tile" id="pickGalleryVideoTile">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                <polygon points="10,9 15,12 10,15"></polygon>
-              </svg>
-              <span data-i18n="pickGalleryVideo">Gallery</span>
-            </button>
+        <!-- Panel 0: Mini video -> create-mini-video.html -->
+        <section class="sheet-panel" data-mode="mini-video" data-route="create-mini-video.html">
+          <iframe class="remote-frame" data-frame="mini-video" title="Create mini video"></iframe>
+          <div class="missing-view" data-missing="mini-video">
+            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
+            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
+            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
           </div>
         </section>
 
-        <!-- Panel 1: Short -> create-mini-videos.html (no fallback UI) -->
-        <section class="sheet-panel" data-mode="short" data-route="create-mini-videos.html">
-          <div class="drag-handle"></div>
+        <!-- Panel 1: Live -> create-live-video.html -->
+        <section class="sheet-panel" data-mode="live" data-route="create-live-video.html">
+          <iframe class="remote-frame" data-frame="live" title="Create live video"></iframe>
+          <div class="missing-view" data-missing="live">
+            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
+            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
+            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
+          </div>
         </section>
 
-        <!-- Panel 2: Live -> live.html (no fallback UI) -->
-        <section class="sheet-panel" data-mode="live" data-route="live.html">
-          <div class="drag-handle"></div>
-        </section>
-
-        <!-- Panel 3: Post -> create-post.html (no fallback UI) -->
+        <!-- Panel 2: Post -> create-post.html -->
         <section class="sheet-panel" data-mode="post" data-route="create-post.html">
-          <div class="drag-handle"></div>
+          <iframe class="remote-frame" data-frame="post" title="Create post"></iframe>
+          <div class="missing-view" data-missing="post">
+            <h2 class="missing-title" data-i18n="pageMissingTitle">This page doesn’t exist</h2>
+            <p class="missing-desc" data-i18n="pageMissingDesc">It may have been moved, removed, or never existed.</p>
+            <button type="button" class="missing-btn" data-go-back data-i18n="goBack">Go back</button>
+          </div>
         </section>
       </div>
     </div>
 
-    <!-- Bottom Mode Switcher -->
     <nav class="mode-bar" id="modeBar" aria-label="Create modes">
-      <button type="button" class="mode-btn active" data-index="0" data-mode="video" data-i18n="video">Video</button>
-      <button type="button" class="mode-btn" data-index="1" data-mode="short" data-i18n="short">Short</button>
-      <button type="button" class="mode-btn" data-index="2" data-mode="live" data-i18n="live">Live</button>
-      <button type="button" class="mode-btn" data-index="3" data-mode="post" data-i18n="post">Post</button>
+      <button type="button" class="mode-btn active" data-index="0" data-mode="mini-video" data-i18n="miniVideo">Mini video</button>
+      <button type="button" class="mode-btn" data-index="1" data-mode="live" data-i18n="live">Live</button>
+      <button type="button" class="mode-btn" data-index="2" data-mode="post" data-i18n="post">Post</button>
     </nav>
   </div>
-
-  <!-- Direct Mobile Gallery Video Input -->
-  <input type="file" id="galleryVideoInput" accept="video/*" hidden />
-
-  <div class="toast" id="toast"></div>
 
   <!-- Plivqo 10-Language Translation Engine -->
   <script>
     (() => {
       const LANGS = {
-        en: 'English',
-        bn: 'বাংলা',
-        hi: 'हिन्दी',
-        ar: 'العربية',
-        es: 'Español',
-        fr: 'Français',
-        de: 'Deutsch',
-        pt: 'Português',
-        ru: 'Русский',
-        ja: '日本語'
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
       };
-
       const RTL_LANGS = new Set(['ar']);
 
       const I18N = {
         en: {
-          pageTitle: 'Create video',
-          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
-          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancel',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'This page doesn’t exist',
+          pageMissingDesc: 'It may have been moved, removed, or never existed.',
+          goBack: 'Go back'
         },
         bn: {
-          pageTitle: 'Create video',
-          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
-          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'গ্যালারি'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'বাতিল',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'এই পেজটি নেই',
+          pageMissingDesc: 'এটি সরানো হয়ে থাকতে পারে, মুছে ফেলা হয়ে থাকতে পারে বা কখনো ছিল না।',
+          goBack: 'ফিরে যান'
         },
         hi: {
-          pageTitle: 'Create video',
-          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
-          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'गैलरी'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'रद्द करें',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'यह पेज मौजूद नहीं है',
+          pageMissingDesc: 'इसे हटाया या बदला गया हो सकता है, या यह कभी था ही नहीं।',
+          goBack: 'वापस जाएं'
         },
         ar: {
-          pageTitle: 'Create video',
-          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
-          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'المعرض'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'إلغاء',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'هذه الصفحة غير موجودة',
+          pageMissingDesc: 'ربما تم نقلها أو إزالتها أو لم تكن موجودة من الأساس.',
+          goBack: 'رجوع'
         },
         es: {
-          pageTitle: 'Create video',
-          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
-          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Galería'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'Esta página no existe',
+          pageMissingDesc: 'Puede que se haya movido, eliminado o que nunca haya existido.',
+          goBack: 'Volver'
         },
         fr: {
-          pageTitle: 'Create video',
-          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
-          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Galerie'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Annuler',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'Cette page n’existe pas',
+          pageMissingDesc: 'Elle a peut-être été déplacée, supprimée ou n’a jamais existé.',
+          goBack: 'Retour'
         },
         de: {
-          pageTitle: 'Create video',
-          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
-          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Galerie'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Abbrechen',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'Diese Seite existiert nicht',
+          pageMissingDesc: 'Sie wurde möglicherweise verschoben, entfernt oder existierte nie.',
+          goBack: 'Zurück'
         },
         pt: {
-          pageTitle: 'Create video',
-          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
-          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Galeria'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Cancelar',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'Esta página não existe',
+          pageMissingDesc: 'Ela pode ter sido movida, removida ou nunca existiu.',
+          goBack: 'Voltar'
         },
         ru: {
-          pageTitle: 'Create video',
-          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
-          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Галерея'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'Отмена',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'Эта страница не существует',
+          pageMissingDesc: 'Возможно, она была перемещена, удалена или никогда не существовала.',
+          goBack: 'Назад'
         },
         ja: {
-          pageTitle: 'Create video',
-          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
-          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
-          createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'ギャラリー'
+          pageTitle: 'Create video', createVideo: 'Create video', cancel: 'キャンセル',
+          miniVideo: 'Mini video', live: 'Live', post: 'Post',
+          pageMissingTitle: 'このページは存在しません',
+          pageMissingDesc: '移動または削除されたか、存在しなかった可能性があります。',
+          goBack: '戻る'
         }
       };
 
@@ -491,18 +413,12 @@
       let pageDict = {};
       let channel = null;
 
-      try {
-        if ('BroadcastChannel' in window) {
-          channel = new BroadcastChannel(CHANNEL_NAME);
-        }
-      } catch (_) {}
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
 
       const normalizeCode = (raw) => {
         const clean = String(raw || 'en').toLowerCase().trim();
         const base = clean.split('-')[0];
-        if (LANGS[clean]) return clean;
-        if (LANGS[base]) return base;
-        return 'en';
+        return LANGS[clean] ? clean : (LANGS[base] ? base : 'en');
       };
 
       const getCode = () => {
@@ -517,12 +433,10 @@
 
       const t = (key, vars = {}, langOverride = null) => {
         const code = normalizeCode(langOverride || getCode());
-        const dict =
-          pageDict[code] && pageDict[code][key] != null ? pageDict[code]
-            : I18N[code] && I18N[code][key] != null ? I18N[code]
-            : pageDict.en && pageDict.en[key] != null ? pageDict.en : I18N.en;
-
-        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        const dict = pageDict[code]?.[key] != null ? pageDict[code]
+          : I18N[code]?.[key] != null ? I18N[code]
+          : pageDict.en?.[key] != null ? pageDict.en : I18N.en;
+        let str = dict?.[key] != null ? String(dict[key]) : String(key);
         Object.keys(vars).forEach((vk) => {
           str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
         });
@@ -533,9 +447,7 @@
         const finalCode = normalizeCode(code);
         document.documentElement.lang = finalCode;
         document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
-        if (document.body) {
-          document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
-        }
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
       };
 
       const applyDOM = () => {
@@ -546,24 +458,10 @@
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k, {}, code);
         });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-          const k = el.getAttribute('data-i18n-placeholder');
-          if (k) el.setAttribute('placeholder', t(k, {}, code));
-        });
-        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
-          const k = el.getAttribute('data-i18n-title');
-          if (k) el.setAttribute('title', t(k, {}, code));
-        });
         document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
           const k = el.getAttribute('data-i18n-aria-label');
           if (k) el.setAttribute('aria-label', t(k, {}, code));
         });
-      };
-
-      const emitChange = (code) => {
-        const detail = { code, lang: code, label: LANGS[code] || 'English' };
-        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('plivqo:lang-updated', { detail }));
       };
 
       const setLang = (code) => {
@@ -571,141 +469,126 @@
         try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
         applyDOM();
         try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
-        emitChange(finalCode);
         return finalCode;
       };
 
-      const registerPageDict = (customDict) => {
-        if (!customDict || typeof customDict !== 'object') return;
-        Object.keys(customDict).forEach((code) => {
-          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
-        });
-      };
-
       window.addEventListener('storage', (e) => {
-        if (!e.key || KEYS.includes(e.key)) { applyDOM(); emitChange(getCode()); }
+        if (!e.key || KEYS.includes(e.key)) applyDOM();
       });
-
       if (channel) {
         channel.onmessage = (ev) => {
-          if (ev && ev.data && ev.data.code) {
+          if (ev?.data?.code) {
             const incoming = normalizeCode(ev.data.code);
             try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
             applyDOM();
-            emitChange(incoming);
           }
         };
       }
 
       document.addEventListener('DOMContentLoaded', applyDOM);
       applyDir(getCode());
-
-      window.PlivqoI18n = {
-        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
-        registerPageDict, registerPage: registerPageDict
-      };
+      window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM };
     })();
   </script>
 
-  <!-- Plivqo Neon Sync + Swipeable Sheet + Direct Page Loads -->
+  <!-- Zero-Reload Page Loader with Direct Missing View (No 404/Spinner Flash) -->
   <script>
     (() => {
-      const NEON_AUTH_API = window.PLIVQO_NEON_AUTH_API || '/api/neon/auth/me';
-      const NEON_DRAFTS_API = window.PLIVQO_NEON_DRAFTS_API || '/api/neon/videos/drafts';
-      const PENDING_DB_NAME = 'plivqo_video_draft_db';
-      const PENDING_STORE = 'drafts';
-
       const ROUTES = {
-        video: 'next-video.html',
-        short: 'create-mini-videos.html',
-        live: 'live.html',
-        post: 'create-post.html',
-        home: 'index.html'
+        'mini-video': 'create-mini-video.html',
+        'live': 'create-live-video.html',
+        'post': 'create-post.html'
       };
 
       const track = document.getElementById('sheetTrack');
       const viewport = document.getElementById('sheetViewport');
       const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
-      const videoGrid = document.getElementById('videoGrid');
-      const galleryInput = document.getElementById('galleryVideoInput');
-      const toast = document.getElementById('toast');
+      const statusCache = new Map(); // mode -> boolean (exists)
+      const loadedFrames = new Set();
 
       let activeIndex = 0;
-      let currentUser = null;
       let isDragging = false;
       let activePointerId = null;
       let startX = 0;
       let currentDeltaX = 0;
-      let isNavigating = false;
 
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+      function getFrame(mode) {
+        return document.querySelector(`.remote-frame[data-frame="${mode}"]`);
       }
 
-      function escapeHTML(str) {
-        return String(str || '').replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
+      function getMissingView(mode) {
+        return document.querySelector(`.missing-view[data-missing="${mode}"]`);
       }
 
-      function isSafeUrl(url) {
-        if (!url || typeof url !== 'string') return false;
-        const t = url.trim();
-        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
-      }
-
-      async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      async function checkRouteExists(url) {
         try {
-          return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
-        } finally {
-          if (timer) clearTimeout(timer);
+          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+          if (headRes.ok) return true;
+          if (headRes.status === 404) return false;
+        } catch (_) {}
+
+        try {
+          const getRes = await fetch(url, { method: 'GET', cache: 'no-store' });
+          return getRes.ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function mountMode(mode) {
+        const route = ROUTES[mode];
+        const frame = getFrame(mode);
+        const missing = getMissingView(mode);
+        if (!route || !frame || !missing) return;
+
+        let exists = statusCache.get(mode);
+        if (exists === undefined) {
+          exists = await checkRouteExists(route);
+          statusCache.set(mode, exists);
+        }
+
+        if (!exists) {
+          frame.classList.remove('active');
+          missing.classList.add('active');
+          return;
+        }
+
+        missing.classList.remove('active');
+        frame.classList.add('active');
+        if (!loadedFrames.has(mode)) {
+          loadedFrames.add(mode);
+          frame.src = route;
         }
       }
 
       function setActiveIndex(idx, animate = true) {
-        activeIndex = Math.max(0, Math.min(3, idx));
+        activeIndex = Math.max(0, Math.min(2, idx));
         track.classList.toggle('dragging', !animate);
         track.style.transform = `translate3d(${-activeIndex * 100}%, 0, 0)`;
-
-        modeButtons.forEach((btn, i) => {
-          btn.classList.toggle('active', i === activeIndex);
-        });
+        modeButtons.forEach((btn, i) => btn.classList.toggle('active', i === activeIndex));
+        const mode = modeButtons[activeIndex]?.dataset.mode;
+        if (mode) mountMode(mode);
       }
 
-      function loadModePage(mode) {
-        if (isNavigating) return;
-        const target = ROUTES[mode];
-        if (!target || mode === 'video') return;
-        isNavigating = true;
-        location.href = target;
-      }
-
-      // Bottom pill clicks -> direct page load
       modeButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.index || 0);
-          const mode = btn.dataset.mode;
-          setActiveIndex(idx, true);
-          loadModePage(mode);
+          setActiveIndex(Number(btn.dataset.index || 0), true);
         });
       });
 
-      // Cross button always returns to index.html
-      document.getElementById('closeBtn').addEventListener('click', () => {
-        if (isNavigating) return;
-        isNavigating = true;
-        location.href = ROUTES.home;
+      document.querySelectorAll('[data-go-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (activeIndex > 0) setActiveIndex(activeIndex - 1, true);
+          else location.href = 'index.html';
+        });
       });
 
-      // Left / Right drag on bottom sheet
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        location.href = 'index.html';
+      });
+
       viewport.addEventListener('pointerdown', (e) => {
-        if (isNavigating) return;
-        if (e.target.closest('button, video, img')) return;
+        if (e.target.closest('button, iframe')) return;
         isDragging = true;
         activePointerId = e.pointerId;
         startX = e.clientX;
@@ -718,9 +601,7 @@
         if (!isDragging || e.pointerId !== activePointerId) return;
         currentDeltaX = e.clientX - startX;
         const width = viewport.clientWidth || 1;
-        const basePercent = -activeIndex * 100;
-        const deltaPercent = (currentDeltaX / width) * 100;
-        track.style.transform = `translate3d(${basePercent + deltaPercent}%, 0, 0)`;
+        track.style.transform = `translate3d(${-activeIndex * 100 + (currentDeltaX / width) * 100}%, 0, 0)`;
       });
 
       function endDrag(e) {
@@ -730,152 +611,15 @@
         const width = viewport.clientWidth || 1;
         const threshold = Math.min(72, width * 0.18);
         let nextIdx = activeIndex;
-
-        if (currentDeltaX < -threshold && activeIndex < 3) nextIdx = activeIndex + 1;
+        if (currentDeltaX < -threshold && activeIndex < 2) nextIdx = activeIndex + 1;
         else if (currentDeltaX > threshold && activeIndex > 0) nextIdx = activeIndex - 1;
-
         setActiveIndex(nextIdx, true);
-
-        const mode = modeButtons[nextIdx]?.dataset.mode;
-        if (nextIdx !== 0 && mode) {
-          loadModePage(mode);
-        }
       }
 
       viewport.addEventListener('pointerup', endDrag);
       viewport.addEventListener('pointercancel', endDrag);
 
-      // IndexedDB helper for passing selected gallery video File to next-video.html
-      function savePendingVideoFile(file) {
-        return new Promise((resolve) => {
-          try {
-            const req = indexedDB.open(PENDING_DB_NAME, 1);
-            req.onupgradeneeded = () => {
-              const db = req.result;
-              if (!db.objectStoreNames.contains(PENDING_STORE)) {
-                db.createObjectStore(PENDING_STORE);
-              }
-            };
-            req.onsuccess = () => {
-              const db = req.result;
-              const tx = db.transaction(PENDING_STORE, 'readwrite');
-              tx.objectStore(PENDING_STORE).put({
-                file,
-                name: file.name,
-                type: file.type,
-                size: file.size,
-                updatedAt: Date.now()
-              }, 'selected_video');
-              tx.oncomplete = () => resolve(true);
-              tx.onerror = () => resolve(false);
-            };
-            req.onerror = () => resolve(false);
-          } catch (_) {
-            resolve(false);
-          }
-        });
-      }
-
-      // Direct Gallery Trigger
-      function openGalleryVideoPicker() {
-        galleryInput.value = '';
-        galleryInput.click();
-      }
-
-      document.getElementById('pickGalleryVideoTile').addEventListener('click', openGalleryVideoPicker);
-
-      // Immediately redirect to next-video.html upon selecting a video from gallery
-      galleryInput.addEventListener('change', async () => {
-        const file = galleryInput.files && galleryInput.files[0];
-        if (!file || isNavigating) return;
-
-        isNavigating = true;
-        await savePendingVideoFile(file);
-        const blobUrl = URL.createObjectURL(file);
-
-        try {
-          sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
-            name: file.name,
-            type: file.type,
-            size: file.size,
-            blobUrl,
-            user_id: currentUser?.id || null
-          }));
-        } catch (_) {}
-
-        try {
-          fetchWithTimeout(NEON_DRAFTS_API, {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              file_name: file.name,
-              mime_type: file.type,
-              size: file.size,
-              source: 'gallery'
-            })
-          }).catch(() => {});
-        } catch (_) {}
-
-        location.href = `${ROUTES.video}?source=gallery`;
-      });
-
-      // Neon Auth Sync
-      async function loadNeonUser() {
-        try {
-          const res = await fetchWithTimeout(NEON_AUTH_API, {
-            credentials: 'include',
-            headers: { Accept: 'application/json' }
-          });
-          if (res.ok) {
-            const d = await res.json();
-            currentUser = d?.user || d || null;
-          }
-        } catch (_) {}
-      }
-
-      // Neon Recent/Synced Video Drafts
-      async function loadNeonDrafts() {
-        try {
-          const res = await fetchWithTimeout(NEON_DRAFTS_API, {
-            credentials: 'include',
-            headers: { Accept: 'application/json' }
-          });
-          if (!res.ok) return;
-          const data = await res.json();
-          const items = Array.isArray(data?.drafts) ? data.drafts : (Array.isArray(data) ? data : []);
-
-          items.forEach((item) => {
-            const url = item.video_url || item.url || '';
-            if (!isSafeUrl(url)) return;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'media-tile';
-            const dur = item.duration ? `<span class="duration-tag">${escapeHTML(item.duration)}</span>` : '';
-            const title = item.title ? `<span class="title-tag">${escapeHTML(item.title)}</span>` : '';
-            btn.innerHTML = `<video src="${escapeHTML(url.trim())}" preload="metadata" muted></video>${dur}${title}`;
-            btn.addEventListener('click', () => {
-              if (isNavigating) return;
-              isNavigating = true;
-              try {
-                sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
-                  draft_id: item.id || null,
-                  video_url: url.trim(),
-                  title: item.title || '',
-                  user_id: currentUser?.id || null
-                }));
-              } catch (_) {}
-              const q = item.id ? `?draft_id=${encodeURIComponent(item.id)}` : '';
-              location.href = `${ROUTES.video}${q}`;
-            });
-            videoGrid.appendChild(btn);
-          });
-        } catch (_) {}
-      }
-
       setActiveIndex(0, false);
-      loadNeonUser();
-      loadNeonDrafts();
     })();
   </script>
 </body>
