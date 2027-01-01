@@ -1352,80 +1352,104 @@
         const d = Math.floor(h / 24); if (d < 7) return `${d} d`;
         return `${Math.floor(d / 7)} w`;
       }
+      function resolvePostAvatar(post) {
+  const postUid = String(post?.user_id || post?.userId || '').trim();
+  const myUid = String(currentUser?.id || '').trim();
+  const isOwnPost = !postUid || (myUid && postUid === myUid);
 
-      function renderPostCardsFeed(list) {
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-        mediaGrid.style.display = 'none';
-        postsFeed.style.display = 'flex';
+  const rawAvatar = isOwnPost
+    ? (currentUser?.avatar_url || post?.avatar_url || post?.avatar || '')
+    : (post?.avatar_url || post?.avatar || currentUser?.avatar_url || '');
 
-        const ordered = (Array.isArray(list) ? list : []).slice().sort((a, b) => {
-          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
-          return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
-        });
+  const clean = String(rawAvatar || '').trim();
+  if (!isSafeUrl(clean)) return '';
 
-        if (!ordered.length) {
-          postsFeed.innerHTML = '';
-          emptyBox.style.display = 'block';
-          return;
-        }
-        emptyBox.style.display = 'none';
+  // data:image বা blob: ছাড়া বাকি URL-এ প্রোফাইল আপডেট হলে cache-bust যুক্ত করা
+  if (clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
+  const ver = encodeURIComponent(String(currentUser?.avatar_updated_at || currentUser?.avatar_url || '').slice(-12));
+  if (!ver) return clean;
+  return clean + (clean.includes('?') ? '&' : '?') + 'v=' + ver;
+}
 
-        postsFeed.innerHTML = ordered.map((post) => {
-          const author = String(post.author_name || post.author || currentUser?.name || FALLBACK_NAME);
-          const avatar = String(post.avatar_url || post.avatar || currentUser?.avatar_url || '');
-          const media = String(post.image || post.image_url || post.media_url || '');
-          const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
-          const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
-          const isLove = post.userReaction === 'love';
-          const isDislike = post.userReaction === 'dislike';
-          const createdTs = post.createdAt || post.created_at || Date.now();
-          const avatarHtml = isSafeUrl(avatar)
-            ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" /></div>`
-            : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
-          const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
-          const mediaHtml = isSafeUrl(media)
-            ? `<a href="post.html?postId=${encodeURIComponent(post.id || '')}"><img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" /></a>`
-            : '';
+function renderPostCardsFeed(list) {
+  const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+  mediaGrid.style.display = 'none';
+  postsFeed.style.display = 'flex';
 
-          return `
-            <article class="post-card" data-post-id="${escapeHTML(post.id)}">
-              <div class="post-head">
-                <a class="author-wrap" href="post.html?postId=${encodeURIComponent(post.id || '')}">
-                  ${avatarHtml}
-                  <div>
-                    <div class="author-name">${escapeHTML(author)}</div>
-                    <div class="post-meta">
-                      ${pinHtml}
-                      <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
-                    </div>
-                  </div>
-                </a>
-                <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Post options">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                </button>
+  const ordered = (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+    return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
+  });
+
+  if (!ordered.length) {
+    postsFeed.innerHTML = '';
+    emptyBox.style.display = 'block';
+    return;
+  }
+  emptyBox.style.display = 'none';
+
+  postsFeed.innerHTML = ordered.map((post) => {
+    const postUid = String(post.user_id || post.userId || '').trim();
+    const myUid = String(currentUser?.id || '').trim();
+    const isOwnPost = !postUid || (myUid && postUid === myUid);
+
+    const author = String(
+      (isOwnPost && currentUser?.name) ? currentUser.name : (post.author_name || post.author || FALLBACK_NAME)
+    );
+    const avatar = resolvePostAvatar(post);
+    const media = String(post.image || post.image_url || post.media_url || '');
+    const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
+    const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
+    const isLove = post.userReaction === 'love';
+    const isDislike = post.userReaction === 'dislike';
+    const createdTs = post.createdAt || post.created_at || Date.now();
+
+    const avatarHtml = avatar
+      ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" onerror="this.parentElement.textContent='${escapeHTML(getInitial(author))}';" /></div>`
+      : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
+    const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
+    const mediaHtml = isSafeUrl(media)
+      ? `<a href="post.html?postId=${encodeURIComponent(post.id || '')}"><img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" /></a>`
+      : '';
+
+    return `
+      <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+        <div class="post-head">
+          <a class="author-wrap" href="post.html?postId=${encodeURIComponent(post.id || '')}">
+            ${avatarHtml}
+            <div>
+              <div class="author-name">${escapeHTML(author)}</div>
+              <div class="post-meta">
+                ${pinHtml}
+                <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
               </div>
-              <div class="post-caption">${escapeHTML(post.caption || post.content || '')}</div>
-              ${mediaHtml}
-              <div class="post-actions">
-                <div class="reaction-group">
-                  <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                    <span>${loveCount > 0 ? loveCount : ''}</span>
-                  </button>
-                  <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
-                    <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
-                  </button>
-                </div>
-                <button type="button" class="comment-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Comments">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                </button>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
+            </div>
+          </a>
+          <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Post options">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+        </div>
+        <div class="post-caption">${escapeHTML(post.caption || post.content || '')}</div>
+        ${mediaHtml}
+        <div class="post-actions">
+          <div class="reaction-group">
+            <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>${loveCount > 0 ? loveCount : ''}</span>
+            </button>
+            <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+              <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
+            </button>
+          </div>
+          <button type="button" class="comment-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Comments">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
       function applyAvatar(slot, url, name) {
         if (!slot) return;
         const initialEl = slot.querySelector('.avatar-initial');
