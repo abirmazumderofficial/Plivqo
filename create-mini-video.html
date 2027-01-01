@@ -120,11 +120,13 @@
       object-fit: cover;
       background: #000000;
       display: none;
-      transition: filter 0.2s ease;
+      transition: filter 0.18s ease;
     }
 
     .video-bg.has-video { display: block; }
-    .video-bg.enhanced { filter: contrast(1.08) saturate(1.14) brightness(1.04); }
+    .video-bg.enhanced {
+      filter: contrast(1.14) saturate(1.18) brightness(1.06);
+    }
 
     .topbar {
       position: relative;
@@ -293,7 +295,8 @@
 </head>
 <body>
   <div class="fs-stage">
-    <video id="previewVideo" class="video-bg enhanced" playsinline muted loop controls></video>
+    <!-- muted সরানো হয়েছে যাতে অটো সাউন্ড আসে -->
+    <video id="previewVideo" class="video-bg enhanced" playsinline loop controls preload="auto"></video>
 
     <header class="topbar">
       <div class="topbar-left">
@@ -327,6 +330,7 @@
         <div class="chip-group">
           <button type="button" class="chip-btn" id="changeVideoBtn" data-i18n="changeVideo">Change video</button>
           <button type="button" class="chip-btn active" id="enhanceBtn" data-i18n="autoEnhance">Auto enhance</button>
+          <button type="button" class="chip-btn active" id="soundBtn" data-i18n="clearSound">Clear sound</button>
         </div>
         <div class="status-text" id="statusText"></div>
       </div>
@@ -347,82 +351,82 @@
         en: {
           back: 'Back', createMiniVideo: 'Create mini video', send: 'Send',
           pickGalleryVideo: 'Select video from gallery', captionPlaceholder: 'Write a caption...',
-          changeVideo: 'Change video', autoEnhance: 'Auto enhance',
+          changeVideo: 'Change video', autoEnhance: 'Auto enhance', clearSound: 'Clear sound',
           videoOnly: 'Only gallery videos are allowed.', tooLarge: 'Video must be 45 MB or smaller.',
           uploading: 'Uploading to Cloudinary...', uploadSuccess: 'Upload success',
-          uploadFailed: 'Upload failed'
+          uploadFailed: 'Upload failed', tapForSound: 'Tap video for sound'
         },
         bn: {
           back: 'ফিরে যান', createMiniVideo: 'মিনি ভিডিও তৈরি করুন', send: 'সেন্ড',
           pickGalleryVideo: 'গ্যালারি থেকে ভিডিও নির্বাচন করুন', captionPlaceholder: 'ক্যাপশন লিখুন...',
-          changeVideo: 'ভিডিও পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স',
+          changeVideo: 'ভিডিও পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স', clearSound: 'ক্লিয়ার সাউন্ড',
           videoOnly: 'শুধু গ্যালারির ভিডিও অনুমোদিত।', tooLarge: 'ভিডিওর সাইজ ৪৫ MB বা তার কম হতে হবে।',
           uploading: 'Cloudinary-তে আপলোড হচ্ছে...', uploadSuccess: 'আপলোড সাকসেস',
-          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে', tapForSound: 'সাউন্ডের জন্য ভিডিওতে ট্যাপ করুন'
         },
         hi: {
           back: 'वापस', createMiniVideo: 'मिनी वीडियो बनाएं', send: 'भेजें',
           pickGalleryVideo: 'गैलरी से वीडियो चुनें', captionPlaceholder: 'कैप्शन लिखें...',
-          changeVideo: 'वीडियो बदलें', autoEnhance: 'ऑटो एन्हांस',
+          changeVideo: 'वीडियो बदलें', autoEnhance: 'ऑटो एन्हांस', clearSound: 'क्लियर साउंड',
           videoOnly: 'केवल गैलरी के वीडियो मान्य हैं।', tooLarge: 'वीडियो 45 MB या उससे छोटा होना चाहिए।',
           uploading: 'Cloudinary पर अपलोड हो रहा है...', uploadSuccess: 'अपलोड सफल',
-          uploadFailed: 'अपलोड विफल रहा'
+          uploadFailed: 'अपलोड विफल रहा', tapForSound: 'साउंड के लिए वीडियो टैप करें'
         },
         ar: {
           back: 'رجوع', createMiniVideo: 'إنشاء فيديو قصير', send: 'إرسال',
           pickGalleryVideo: 'اختر فيديو من المعرض', captionPlaceholder: 'اكتب وصفًا...',
-          changeVideo: 'تغيير الفيديو', autoEnhance: 'تحسين تلقائي',
+          changeVideo: 'تغيير الفيديو', autoEnhance: 'تحسين تلقائي', clearSound: 'صوت نقي',
           videoOnly: 'يُسمح بفيديوهات المعرض فقط.', tooLarge: 'يجب أن يكون حجم الفيديو 45 ميجابايت أو أقل.',
           uploading: 'جارٍ الرفع إلى Cloudinary...', uploadSuccess: 'تم الرفع بنجاح',
-          uploadFailed: 'فشل الرفع'
+          uploadFailed: 'فشل الرفع', tapForSound: 'اضغط على الفيديو للصوت'
         },
         es: {
           back: 'Atrás', createMiniVideo: 'Crear mini video', send: 'Enviar',
           pickGalleryVideo: 'Seleccionar video de la galería', captionPlaceholder: 'Escribe una leyenda...',
-          changeVideo: 'Cambiar video', autoEnhance: 'Auto mejora',
+          changeVideo: 'Cambiar video', autoEnhance: 'Auto mejora', clearSound: 'Sonido claro',
           videoOnly: 'Solo se permiten videos de la galería.', tooLarge: 'El video debe pesar 45 MB o menos.',
           uploading: 'Subiendo a Cloudinary...', uploadSuccess: 'Subida exitosa',
-          uploadFailed: 'Error al subir'
+          uploadFailed: 'Error al subir', tapForSound: 'Toca el video para activar el sonido'
         },
         fr: {
           back: 'Retour', createMiniVideo: 'Créer un mini-vidéo', send: 'Envoyer',
           pickGalleryVideo: 'Choisir une vidéo dans la galerie', captionPlaceholder: 'Écrire une légende...',
-          changeVideo: 'Changer de vidéo', autoEnhance: 'Amélioration auto',
+          changeVideo: 'Changer de vidéo', autoEnhance: 'Amélioration auto', clearSound: 'Son clair',
           videoOnly: 'Seules les vidéos de la galerie sont autorisées.', tooLarge: 'La vidéo doit faire 45 Mo maximum.',
           uploading: 'Envoi vers Cloudinary...', uploadSuccess: 'Envoi réussi',
-          uploadFailed: 'Échec de l’envoi'
+          uploadFailed: 'Échec de l’envoi', tapForSound: 'Touchez la vidéo pour le son'
         },
         de: {
           back: 'Zurück', createMiniVideo: 'Mini-Video erstellen', send: 'Senden',
           pickGalleryVideo: 'Video aus Galerie wählen', captionPlaceholder: 'Beschreibung schreiben...',
-          changeVideo: 'Video ändern', autoEnhance: 'Auto-Optimierung',
+          changeVideo: 'Video ändern', autoEnhance: 'Auto-Optimierung', clearSound: 'Klarer Ton',
           videoOnly: 'Nur Galerievideos sind erlaubt.', tooLarge: 'Das Video darf maximal 45 MB groß sein.',
           uploading: 'Wird auf Cloudinary hochgeladen...', uploadSuccess: 'Upload erfolgreich',
-          uploadFailed: 'Upload fehlgeschlagen'
+          uploadFailed: 'Upload fehlgeschlagen', tapForSound: 'Video für Ton antippen'
         },
         pt: {
           back: 'Voltar', createMiniVideo: 'Criar mini vídeo', send: 'Enviar',
           pickGalleryVideo: 'Selecionar vídeo da galeria', captionPlaceholder: 'Escreva uma legenda...',
-          changeVideo: 'Trocar vídeo', autoEnhance: 'Melhoria auto',
+          changeVideo: 'Trocar vídeo', autoEnhance: 'Melhoria auto', clearSound: 'Som limpo',
           videoOnly: 'Apenas vídeos da galeria são permitidos.', tooLarge: 'O vídeo deve ter no máximo 45 MB.',
           uploading: 'Enviando para o Cloudinary...', uploadSuccess: 'Upload concluído',
-          uploadFailed: 'Falha no envio'
+          uploadFailed: 'Falha no envio', tapForSound: 'Toque no vídeo para ouvir'
         },
         ru: {
           back: 'Назад', createMiniVideo: 'Создать мини-видео', send: 'Отправить',
           pickGalleryVideo: 'Выберите видео из галереи', captionPlaceholder: 'Напишите подпись...',
-          changeVideo: 'Сменить видео', autoEnhance: 'Автоулучшение',
+          changeVideo: 'Сменить видео', autoEnhance: 'Автоулучшение', clearSound: 'Чистый звук',
           videoOnly: 'Разрешены только видео из галереи.', tooLarge: 'Размер видео должен быть не более 45 МБ.',
           uploading: 'Загрузка в Cloudinary...', uploadSuccess: 'Загрузка успешна',
-          uploadFailed: 'Ошибка загрузки'
+          uploadFailed: 'Ошибка загрузки', tapForSound: 'Нажмите на видео для звука'
         },
         ja: {
           back: '戻る', createMiniVideo: 'ミニ動画を作成', send: '送信',
           pickGalleryVideo: 'ギャラリーから動画を選択', captionPlaceholder: 'キャプションを入力...',
-          changeVideo: '動画を変更', autoEnhance: '自動補正',
+          changeVideo: '動画を変更', autoEnhance: '自動補正', clearSound: 'クリア音声',
           videoOnly: 'ギャラリーの動画のみ許可されています。', tooLarge: '動画は45MB以下にしてください。',
           uploading: 'Cloudinaryにアップロード中...', uploadSuccess: 'アップロード成功',
-          uploadFailed: 'アップロードに失敗しました'
+          uploadFailed: 'アップロードに失敗しました', tapForSound: 'タップして音声を再生'
         }
       };
 
@@ -475,6 +479,7 @@
       const galleryInput = document.getElementById('galleryVideoInput');
       const changeVideoBtn = document.getElementById('changeVideoBtn');
       const enhanceBtn = document.getElementById('enhanceBtn');
+      const soundBtn = document.getElementById('soundBtn');
       const sendBtn = document.getElementById('sendBtn');
       const captionInput = document.getElementById('captionInput');
       const statusText = document.getElementById('statusText');
@@ -483,7 +488,53 @@
       let selectedFile = null;
       let objectUrl = '';
       let autoEnhance = true;
+      let clearSoundEnabled = true;
       let isSending = false;
+
+      // Web Audio API দিয়ে ক্লিয়ার সাউন্ড (High-pass + Presence boost + Compressor)
+      let audioCtx = null;
+      let audioSource = null;
+      let clearGain = null;
+
+      function setupClearAudio() {
+        if (!clearSoundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+            audioSource = audioCtx.createMediaElementSource(previewVideo);
+
+            const highPass = audioCtx.createBiquadFilter();
+            highPass.type = 'highpass';
+            highPass.frequency.value = 90;
+
+            const clarityEQ = audioCtx.createBiquadFilter();
+            clarityEQ.type = 'peaking';
+            clarityEQ.frequency.value = 3200;
+            clarityEQ.Q.value = 1.2;
+            clarityEQ.gain.value = 4.5;
+
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -18;
+            compressor.ratio.value = 4;
+
+            clearGain = audioCtx.createGain();
+            clearGain.gain.value = 1.25;
+
+            audioSource.connect(highPass);
+            highPass.connect(clarityEQ);
+            clarityEQ.connect(compressor);
+            compressor.connect(clearGain);
+            clearGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (_) {
+          // CORS বা ব্রাউজার রেস্ট্রিকশনে fallback হিসেবে সরাসরি video volume কাজ করবে
+        }
+      }
 
       function showToast(msg) {
         toast.textContent = msg;
@@ -590,12 +641,27 @@
       function setPreview(file) {
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = URL.createObjectURL(file);
-        previewVideo.src = objectUrl;
+
+        // সাথে সাথে শো করবে
+        centerPicker.classList.add('hidden');
         previewVideo.classList.add('has-video');
         previewVideo.classList.toggle('enhanced', autoEnhance);
+
+        // সাউন্ড অন ও ক্লিয়ার মোড
+        previewVideo.muted = false;
+        previewVideo.volume = 1;
+        previewVideo.src = objectUrl;
         previewVideo.load();
-        previewVideo.play().catch(() => {});
-        centerPicker.classList.add('hidden');
+
+        setupClearAudio();
+
+        const playPromise = previewVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // কিছু ব্রাউজারে ইউজার জেসচার ছাড়া অটো-সাউন্ড ব্লক হলে ইউজারকে জানানো
+            showToast(t('tapForSound'));
+          });
+        }
         sendBtn.disabled = false;
       }
 
@@ -606,6 +672,17 @@
         autoEnhance = !autoEnhance;
         enhanceBtn.classList.toggle('active', autoEnhance);
         previewVideo.classList.toggle('enhanced', autoEnhance);
+      });
+
+      soundBtn.addEventListener('click', () => {
+        clearSoundEnabled = !clearSoundEnabled;
+        soundBtn.classList.toggle('active', clearSoundEnabled);
+        previewVideo.muted = false;
+        if (clearGain) {
+          clearGain.gain.value = clearSoundEnabled ? 1.25 : 1.0;
+        }
+        setupClearAudio();
+        previewVideo.play().catch(() => {});
       });
 
       galleryInput.addEventListener('change', () => {
@@ -641,6 +718,7 @@
             provider: 'cloudinary',
             public_id: uploaded.public_id,
             enhanced: autoEnhance,
+            clearSound: clearSoundEnabled,
             createdAt: now
           };
 
