@@ -2222,7 +2222,12 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
           renderMediaItems(activeTab, items);
         } catch (_) {
           if (timer) clearTimeout(timer);
-          if (!Array.isArray(cache[activeTab])) renderMediaItems(activeTab, []);
+          if (!Array.isArray(cache[activeTab])) {
+            renderMediaItems(activeTab, []);
+            emptyBox.textContent = activeTab === 'mini-video'
+              ? 'No mini videos yet.'
+              : (window.PlivqoI18n ? window.PlivqoI18n.t('emptyTab') : 'No items yet.');
+          }
         }
       }
 
