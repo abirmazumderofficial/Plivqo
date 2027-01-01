@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <title>Plivqo — Notifications</title>
+
+  <!-- Plivqo Theme Detection Script -->
+  <script>
+    (function () {
+      try {
+        var keys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var theme = null;
+        for (var i = 0; i < keys.length; i++) {
+          var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; break; }
+        }
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        if (!theme) theme = 'light';
+
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#202124' : '#FFFFFF';
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#202124' : '#FFFFFF');
+      } catch (_) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --hover: #F5F6F8;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --primary: #111315;
+      --unread-dot: #3EA6FF;
+      --avatar-bg: #E5E7EB;
+      --avatar-text: #111315;
+      --radius: 10px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --hover: #2A2C31;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --primary: #F1F3F4;
+      --unread-dot: #3EA6FF;
+      --avatar-bg: #3C4043;
+      --avatar-text: #F1F3F4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      padding: 0 8px 0 6px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface);
+    }
+
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .menu-popover {
+      position: absolute;
+      top: 48px;
+      right: 6px;
+      min-width: 196px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      display: none;
+      z-index: 200;
+    }
+
+    .menu-popover.open {
+      display: block;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    html[dir="rtl"] .menu-popover {
+      right: auto;
+      left: 6px;
+    }
+
+    html[dir="rtl"] .menu-item {
+      text-align: right;
+    }
+
+    .menu-item:hover {
+      background: var(--hover);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Filter Chips */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--bg);
+      border-color: var(--primary);
+    }
+
+    .group-label {
+      padding: 10px 16px 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Notification Row */
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notif-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px 11px 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.14s ease;
+    }
+
+    .notif-row:hover {
+      background: var(--hover);
+    }
+
+    .dot-col {
+      width: 14px;
+      padding-top: 18px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--unread-dot);
+    }
+
+    .notif-row.read .unread-dot {
+      opacity: 0;
+    }
+
+    .avatar-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-slot.has-image img { display: block; }
+    .avatar-slot.has-image .avatar-initial { display: none; }
+
+    .notif-body {
+      flex: 1;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .notif-text {
+      font-size: 0.96rem;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .notif-quote {
+      font-size: 0.93rem;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .notif-time {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .thumb-box {
+      width: 84px;
+      height: 48px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .more-btn {
+      width: 30px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .more-btn:hover {
+      background: var(--surface);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="icon-btn" aria-label="Back to Plivqo Home" title="Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <h1 class="page-title" data-i18n="notifications">Notifications</h1>
+    </div>
+
+    <div class="topbar-right">
+      <a href="search.html" class="icon-btn" aria-label="Search Plivqo" title="Search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </a>
+
+      <button type="button" class="icon-btn" id="moreMenuBtn" aria-label="More options" title="Options">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="12" cy="19" r="2"></circle>
+        </svg>
+      </button>
+
+      <div class="menu-popover" id="menuPopover">
+        <button type="button" class="menu-item" id="markAllReadBtn" data-i18n="markAllRead">Mark all as read</button>
+        <button type="button" class="menu-item" id="clearAllBtn" data-i18n="clearAll">Clear all</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter Tabs -->
+    <nav class="tabs" aria-label="Notification filters">
+      <button type="button" class="tab-btn active" data-tab="all" data-i18n="all">All</button>
+      <button type="button" class="tab-btn" data-tab="comments" data-i18n="commentsTab">Comments</button>
+      <button type="button" class="tab-btn" data-tab="mentions" data-i18n="mentionsTab">Mentions</button>
+    </nav>
+
+    <div class="group-label" data-i18n="today">Today</div>
+    <section class="notif-list" id="notifList"></section>
+  </main>
+
+  <!-- Plivqo 10-Language Translation Engine -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          brand: 'Plivqo',
+          notifications: 'Notifications', all: 'All', commentsTab: 'Comments', mentionsTab: 'Mentions',
+          today: 'Today', markAllRead: 'Mark all as read', clearAll: 'Clear all',
+          noNotifications: 'No notifications yet on Plivqo.',
+          commentedMedia: '{actor} commented on your {media}',
+          mentionedYou: '{actor} mentioned you',
+          likedMedia: 'You got {n} likes',
+          repliedText: 'Replied: "{text}"',
+          photo: 'photo', video: 'video', audio: 'audio', post: 'post'
+        },
+        bn: {
+          brand: 'Plivqo',
+          notifications: 'নোটিফিকেশন', all: 'সব', commentsTab: 'কমেন্টস', mentionsTab: 'মেনশন',
+          today: 'আজ', markAllRead: 'সব পঠিত করুন', clearAll: 'সব মুছুন',
+          noNotifications: 'Plivqo-তে এখনো কোনো নোটিফিকেশন নেই।',
+          commentedMedia: '{actor} আপনার {media}-এ কমেন্ট করেছেন',
+          mentionedYou: '{actor} আপনাকে মেনশন করেছেন',
+          likedMedia: 'আপনি {n}টি লাইক পেয়েছেন',
+          repliedText: 'উত্তর: "{text}"',
+          photo: 'ছবি', video: 'ভিডিও', audio: 'অডিও', post: 'পোস্ট'
+        },
+        hi: {
+          brand: 'Plivqo',
+          notifications: 'सूचनाएं', all: 'सभी', commentsTab: 'टिप्पणियां', mentionsTab: 'उल्लेख',
+          today: 'आज', markAllRead: 'सभी को पढ़ा हुआ मानें', clearAll: 'सभी हटाएं',
+          noNotifications: 'Plivqo पर अभी कोई सूचना नहीं है।',
+          commentedMedia: '{actor} ने आपके {media} पर टिप्पणी की',
+          mentionedYou: '{actor} ने आपका उल्लेख किया',
+          likedMedia: 'आपको {n} लाइक मिले',
+          repliedText: 'जवाब: "{text}"',
+          photo: 'फ़ोटो', video: 'वीडियो', audio: 'ऑडियो', post: 'पोस्ट'
+        },
+        ar: {
+          brand: 'Plivqo',
+          notifications: 'الإشعارات', all: 'الكل', commentsTab: 'التعليقات', mentionsTab: 'الإشارات',
+          today: 'اليوم', markAllRead: 'تحديد الكل كمقروء', clearAll: 'مسح الكل',
+          noNotifications: 'لا توجد إشعارات بعد على Plivqo.',
+          commentedMedia: 'علّق {actor} على {media} الخاص بك',
+          mentionedYou: 'أشار إليك {actor}',
+          likedMedia: 'تلقيت {n} إعجاب',
+          repliedText: 'رد: "{text}"',
+          photo: 'صورة', video: 'فيديو', audio: 'صوت', post: 'منشور'
+        },
+        es: {
+          brand: 'Plivqo',
+          notifications: 'Notificaciones', all: 'Todo', commentsTab: 'Comentarios', mentionsTab: 'Menciones',
+          today: 'Hoy', markAllRead: 'Marcar todo como leído', clearAll: 'Borrar todo',
+          noNotifications: 'Aún no hay notificaciones en Plivqo.',
+          commentedMedia: '{actor} comentó tu {media}',
+          mentionedYou: '{actor} te mencionó',
+          likedMedia: 'Recibiste {n} me gusta',
+          repliedText: 'Respondió: "{text}"',
+          photo: 'foto', video: 'video', audio: 'audio', post: 'publicación'
+        },
+        fr: {
+          brand: 'Plivqo',
+          notifications: 'Notifications', all: 'Tout', commentsTab: 'Commentaires', mentionsTab: 'Mentions',
+          today: "Aujourd'hui", markAllRead: 'Tout marquer comme lu', clearAll: 'Tout effacer',
+          noNotifications: 'Aucune notification sur Plivqo.',
+          commentedMedia: '{actor} a commenté votre {media}',
+          mentionedYou: '{actor} vous a mentionné',
+          likedMedia: 'Vous avez reçu {n} j’aime',
+          repliedText: 'Réponse : "{text}"',
+          photo: 'photo', video: 'vidéo', audio: 'audio', post: 'publication'
+        },
+        de: {
+          brand: 'Plivqo',
+          notifications: 'Benachrichtigungen', all: 'Alle', commentsTab: 'Kommentare', mentionsTab: 'Erwähnungen',
+          today: 'Heute', markAllRead: 'Alle als gelesen markieren', clearAll: 'Alle löschen',
+          noNotifications: 'Noch keine Benachrichtigungen auf Plivqo.',
+          commentedMedia: '{actor} hat dein {media} kommentiert',
+          mentionedYou: '{actor} hat dich erwähnt',
+          likedMedia: '{n} Likes erhalten',
+          repliedText: 'Antwort: "{text}"',
+          photo: 'Foto', video: 'Video', audio: 'Audio', post: 'Beitrag'
+        },
+        pt: {
+          brand: 'Plivqo',
+          notifications: 'Notificações', all: 'Tudo', commentsTab: 'Comentários', mentionsTab: 'Menções',
+          today: 'Hoje', markAllRead: 'Marcar tudo como lido', clearAll: 'Limpar tudo',
+          noNotifications: 'Sem notificações no Plivqo.',
+          commentedMedia: '{actor} comentou seu {media}',
+          mentionedYou: '{actor} mencionou você',
+          likedMedia: 'Você recebeu {n} curtidas',
+          repliedText: 'Respondeu: "{text}"',
+          photo: 'foto', video: 'vídeo', audio: 'áudio', post: 'postagem'
+        },
+        ru: {
+          brand: 'Plivqo',
+          notifications: 'Уведомления', all: 'Все', commentsTab: 'Комментарии', mentionsTab: 'Упоминания',
+          today: 'Сегодня', markAllRead: 'Отметить всё прочитанным', clearAll: 'Очистить всё',
+          noNotifications: 'Пока нет уведомлений в Plivqo.',
+          commentedMedia: '{actor} прокомментировал ваш {media}',
+          mentionedYou: '{actor} упомянул вас',
+          likedMedia: 'Вы получили {n} лайков',
+          repliedText: 'Ответ: "{text}"',
+          photo: 'фото', video: 'видео', audio: 'аудио', post: 'пост'
+        },
+        ja: {
+          brand: 'Plivqo',
+          notifications: '通知', all: 'すべて', commentsTab: 'コメント', mentionsTab: 'メンション',
+          today: '今日', markAllRead: 'すべて既読にする', clearAll: 'すべて削除',
+          noNotifications: 'Plivqoの通知はまだありません。',
+          commentedMedia: '{actor}さんがあなたの{media}にコメントしました',
+          mentionedYou: '{actor}さんがあなたをメンションしました',
+          likedMedia: '{n}件のいいね',
+          repliedText: '返信: "{text}"',
+          photo: '写真', video: '動画', audio: '音声', post: '投稿'
+        }
+      };
+
+      const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
+      let channel = null;
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        return LANGS[clean] ? clean : (LANGS[base] ? base : 'en');
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const v = localStorage.getItem(KEYS[i]);
+            if (v && String(v).trim()) return normalizeCode(v);
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}, langOverride = null) => {
+        const code = normalizeCode(langOverride || getCode());
+        const dict = I18N[code] || I18N.en;
+        let str = dict[key] != null ? String(dict[key]) : (I18N.en[key] != null ? String(I18N.en[key]) : String(key));
+        Object.keys(vars).forEach((k) => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+        });
+        return str;
+      };
+
+      const translateNotification = (notif = {}, langCode = getCode()) => {
+        const code = normalizeCode(langCode);
+        const actor = String(notif.actor || notif.actor_name || 'User');
+        const mediaType = ['photo', 'video', 'audio'].includes(String(notif.media_type || '').toLowerCase())
+          ? String(notif.media_type).toLowerCase()
+          : 'post';
+        const mediaLabel = t(mediaType, {}, code);
+        const type = String(notif.type || 'like').toLowerCase();
+
+        let headline = '';
+        if (type === 'mention') {
+          headline = t('mentionedYou', { actor }, code);
+        } else if (type === 'comment' || type === 'reply') {
+          headline = t('commentedMedia', { actor, media: mediaLabel }, code);
+        } else {
+          headline = t('likedMedia', { n: Number(notif.count || 1) }, code);
+        }
+
+        const quote = notif.text ? t('repliedText', { text: String(notif.text) }, code) : '';
+        return { headline, quote, lang: code };
+      };
+
+      const applyDOM = () => {
+        const code = getCode();
+        document.documentElement.lang = code;
+        document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+        document.title = `Plivqo — ${t('notifications', {}, code)}`;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k) el.textContent = t(k, {}, code);
+        });
+        if (typeof window.onLangApplied === 'function') window.onLangApplied(code);
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
+        applyDOM();
+        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
+        return finalCode;
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) applyDOM();
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
+            applyDOM();
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      window.PlivqoI18n = { LANGS, I18N, getCode, t, setLang, applyDOM, translateNotification };
+      window.AutroI18n = window.PlivqoI18n;
+    })();
+  </script>
+
+  <!-- Plivqo Neon Notification Sync + Render -->
+  <script>
+    const CACHE_KEY = 'plivqo_neon_notifications_v1';
+    const LEGACY_CACHE_KEY = 'pikra_neon_notifications_v1';
+    const API_NOTIFS = window.PLIVQO_NEON_NOTIF_LIST_API || '/api/neon/notifications';
+    const API_READ = window.PLIVQO_NEON_NOTIF_READ_API || '/api/neon/notifications/read';
+    const API_DELETE = window.PLIVQO_NEON_NOTIF_DELETE_API || '/api/neon/notifications/delete';
+
+    let items = [];
+    let activeTab = 'all';
+
+    const notifList = document.getElementById('notifList');
+    const moreMenuBtn = document.getElementById('moreMenuBtn');
+    const menuPopover = document.getElementById('menuPopover');
+    const markAllReadBtn = document.getElementById('markAllReadBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function isSafeUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      const t = url.trim();
+      return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+    }
+
+    function getInitial(name) {
+      const clean = String(name || '').trim();
+      return clean ? clean.charAt(0).toUpperCase() : 'P';
+    }
+
+    function saveCache() {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (_) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem(LEGACY_CACHE_KEY);
+        const parsed = JSON.parse(raw || '[]');
+        if (Array.isArray(parsed)) items = parsed;
+      } catch (_) {}
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, {
+          ...options,
+          signal: controller ? controller.signal : undefined
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function syncFromNeon() {
+      loadCache();
+      render();
+      try {
+        const res = await fetchWithTimeout(API_NOTIFS, {
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+        items = list.map((n, idx) => ({
+          id: String(n.id ?? `plivqo_notif_${idx}`),
+          type: String(n.type || 'like').toLowerCase(), // comment | mention | reply | like
+          actor: String(n.actor_name || n.actor || 'Plivqo User'),
+          actor_avatar: n.actor_avatar_url || n.avatar_url || '',
+          media_type: String(n.media_type || 'post').toLowerCase(), // photo | video | audio | post
+          count: Number(n.count || n.likes_count || 1),
+          text: String(n.text || n.comment_text || ''),
+          thumb: n.thumb_url || n.thumb || '',
+          target_url: n.target_url || n.source_url || 'index.html',
+          time_label: String(n.time_label || n.created_at || ''),
+          read: Boolean(n.read || n.is_read)
+        }));
+        saveCache();
+        render();
+      } catch (_) {}
+    }
+
+    async function markRead(ids = []) {
+      const idSet = new Set(ids.map(String));
+      items = items.map((n) => (!ids.length || idSet.has(String(n.id)) ? { ...n, read: true } : n));
+      saveCache();
+      render();
+      try {
+        await fetchWithTimeout(API_READ, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: ids.length ? Array.from(idSet) : 'all' })
+        });
+      } catch (_) {}
+    }
+
+    async function deleteNotifs(ids = []) {
+      const idSet = new Set(ids.map(String));
+      items = ids.length ? items.filter((n) => !idSet.has(String(n.id))) : [];
+      saveCache();
+      render();
+      try {
+        await fetchWithTimeout(API_DELETE, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: ids.length ? Array.from(idSet) : 'all' })
+        });
+      } catch (_) {}
+    }
+
+    function applyAvatarImage(slotEl, url, altText) {
+      if (!slotEl) return;
+      const img = slotEl.querySelector('img');
+      if (!img) return;
+      if (!isSafeUrl(url)) {
+        img.removeAttribute('src');
+        slotEl.classList.remove('has-image');
+        return;
+      }
+      img.alt = altText || '';
+      img.onload = () => slotEl.classList.add('has-image');
+      img.onerror = () => {
+        img.removeAttribute('src');
+        slotEl.classList.remove('has-image');
+      };
+      img.src = url.trim();
+      if (img.complete && img.naturalWidth > 0) {
+        slotEl.classList.add('has-image');
+      }
+    }
+
+    function render() {
+      const i18n = window.PlivqoI18n || window.AutroI18n;
+      const tr = i18n ? i18n.t : (k) => k;
+      const langCode = i18n ? i18n.getCode() : 'en';
+      notifList.innerHTML = '';
+
+      const filtered = items.filter((n) => {
+        if (activeTab === 'comments') return n.type === 'comment' || n.type === 'reply';
+        if (activeTab === 'mentions') return n.type === 'mention';
+        return true;
+      });
+
+      if (!filtered.length) {
+        notifList.innerHTML = `<div class="empty-state">${escapeHTML(tr('noNotifications', {}, langCode))}</div>`;
+        return;
+      }
+
+      filtered.forEach((n, idx) => {
+        const href = isSafeUrl(n.target_url) ? n.target_url : 'index.html';
+        const safeThumb = isSafeUrl(n.thumb) ? escapeHTML(n.thumb.trim()) : '';
+        const initial = escapeHTML(getInitial(n.actor));
+        const translated = i18n
+          ? i18n.translateNotification(n, langCode)
+          : { headline: `${n.actor} activity`, quote: n.text || '' };
+
+        const row = document.createElement('a');
+        row.className = `notif-row ${n.read ? 'read' : ''}`;
+        row.href = href;
+
+        const quoteHtml = n.text
+          ? `<div class="notif-quote">${escapeHTML(n.text)}</div>`
+          : '';
+
+        const thumbHtml = safeThumb
+          ? `<div class="thumb-box"><img src="${safeThumb}" alt="" loading="lazy" /></div>`
+          : '';
+
+        const avatarId = `notifAvatar_${idx}_${String(n.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        row.innerHTML = `
+          <span class="dot-col"><span class="unread-dot"></span></span>
+          <span class="avatar-slot" id="${avatarId}">
+            <span class="avatar-initial">${initial}</span>
+            <img alt="" />
+          </span>
+          <div class="notif-body">
+            <div class="notif-text">${escapeHTML(translated.headline)}</div>
+            ${quoteHtml}
+            ${n.time_label ? `<div class="notif-time">${escapeHTML(n.time_label)}</div>` : ''}
+          </div>
+          ${thumbHtml}
+          <button type="button" class="more-btn" aria-label="Remove notification" title="Delete">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="12" cy="19" r="2"></circle>
+            </svg>
+          </button>
+        `;
+
+        row.addEventListener('click', () => {
+          if (!n.read) markRead([n.id]);
+        });
+
+        row.querySelector('.more-btn').addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          deleteNotifs([n.id]);
+        });
+
+        notifList.appendChild(row);
+        applyAvatarImage(row.querySelector(`#${avatarId}`), n.actor_avatar, n.actor);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab || 'all';
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    moreMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menuPopover.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => menuPopover.classList.remove('open'));
+
+    markAllReadBtn.addEventListener('click', () => {
+      menuPopover.classList.remove('open');
+      markRead([]);
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      menuPopover.classList.remove('open');
+      deleteNotifs([]);
+    });
+
+    window.onLangApplied = () => render();
+
+    syncFromNeon();
+  </script>
+</body>
+</html>
