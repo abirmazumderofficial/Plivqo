@@ -279,32 +279,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
       min-height: 22px;
       word-break: break-word;
-    }
-
-    .result-card {
-      display: none;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      color: var(--text);
-      gap: 6px;
-      flex-direction: column;
-      word-break: break-all;
-    }
-
-    .result-card.show {
-      display: flex;
-    }
-
-    .result-card a {
-      color: inherit;
-      text-decoration: underline;
     }
 
     .spin {
@@ -394,18 +373,8 @@
     </div>
 
     <div class="status-row" id="statusRow">
-      <svg id="statusIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
+      <svg id="statusIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true"></svg>
       <span id="statusText"></span>
-    </div>
-
-    <div class="result-card" id="resultCard">
-      <strong data-i18n="uploadedMediaLabel">Uploaded media URL</strong>
-      <a id="resultUrlLink" href="#" target="_blank" rel="noopener noreferrer"></a>
-      <span id="resultProviderText"></span>
     </div>
   </main>
 
@@ -633,11 +602,9 @@
           changePhoto: 'Change photo',
           imagesOnly: 'Only gallery images are allowed.',
           tooLarge: 'Image must be 6 MB or smaller.',
-          uploading: 'Uploading image to media server...',
-          uploaded: 'Uploaded to media server',
-          uploadFailed: 'Upload failed',
-          uploadedMediaLabel: 'Uploaded media URL',
-          providerLabel: 'Provider: {provider}'
+          uploading: 'Upload',
+          uploaded: 'Upload',
+          uploadFailed: 'Upload failed'
         },
         bn: {
           backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন',
@@ -648,11 +615,9 @@
           changePhoto: 'ছবি পরিবর্তন',
           imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
           tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।',
-          uploading: 'মিডিয়া সার্ভারে ছবি আপলোড হচ্ছে...',
-          uploaded: 'মিডিয়া সার্ভারে আপলোড হয়েছে',
-          uploadFailed: 'আপলোড ব্যর্থ হয়েছে',
-          uploadedMediaLabel: 'আপলোড হওয়া মিডিয়া URL',
-          providerLabel: 'প্রোভাইডার: {provider}'
+          uploading: 'আপলোড',
+          uploaded: 'আপলোড',
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
         },
         hi: {
           backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं',
@@ -663,11 +628,9 @@
           changePhoto: 'फ़ोटो बदलें',
           imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
           tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।',
-          uploading: 'मीडिया सर्वर पर छवि अपलोड हो रही है...',
-          uploaded: 'मीडिया सर्वर पर अपलोड हो गई',
-          uploadFailed: 'अपलोड विफल रहा',
-          uploadedMediaLabel: 'अपलोड की गई मीडिया URL',
-          providerLabel: 'प्रदाता: {provider}'
+          uploading: 'अपलोड',
+          uploaded: 'अपलोड',
+          uploadFailed: 'अपलोड विफल रहा'
         },
         ar: {
           backToCreateVideo: 'العودة إلى إنشاء الفيديو',
@@ -678,11 +641,9 @@
           changePhoto: 'تغيير الصورة',
           imagesOnly: 'يُسمح بصور المعرض فقط.',
           tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.',
-          uploading: 'جارٍ رفع الصورة إلى خادم الوسائط...',
-          uploaded: 'تم الرفع إلى خادم الوسائط',
-          uploadFailed: 'فشل الرفع',
-          uploadedMediaLabel: 'رابط الوسائط المرفوع',
-          providerLabel: 'المزوّد: {provider}'
+          uploading: 'رفع',
+          uploaded: 'رفع',
+          uploadFailed: 'فشل الرفع'
         },
         es: {
           backToCreateVideo: 'Volver a crear video',
@@ -693,11 +654,9 @@
           changePhoto: 'Cambiar foto',
           imagesOnly: 'Solo se permiten imágenes de la galería.',
           tooLarge: 'La imagen debe pesar 6 MB o menos.',
-          uploading: 'Subiendo imagen al servidor de medios...',
-          uploaded: 'Subido al servidor de medios',
-          uploadFailed: 'Error al subir',
-          uploadedMediaLabel: 'URL del medio subido',
-          providerLabel: 'Proveedor: {provider}'
+          uploading: 'Subir',
+          uploaded: 'Subir',
+          uploadFailed: 'Error al subir'
         },
         fr: {
           backToCreateVideo: 'Retour à créer une vidéo',
@@ -708,11 +667,9 @@
           changePhoto: 'Changer la photo',
           imagesOnly: 'Seules les images de la galerie sont autorisées.',
           tooLarge: 'L’image doit faire 6 Mo maximum.',
-          uploading: 'Téléversement vers le serveur média...',
-          uploaded: 'Téléversé sur le serveur média',
-          uploadFailed: 'Échec du téléversement',
-          uploadedMediaLabel: 'URL du média téléversé',
-          providerLabel: 'Fournisseur : {provider}'
+          uploading: 'Téléverser',
+          uploaded: 'Téléverser',
+          uploadFailed: 'Échec du téléversement'
         },
         de: {
           backToCreateVideo: 'Zurück zu Video erstellen',
@@ -723,11 +680,9 @@
           changePhoto: 'Foto ändern',
           imagesOnly: 'Nur Galeriebilder sind erlaubt.',
           tooLarge: 'Das Bild darf maximal 6 MB groß sein.',
-          uploading: 'Bild wird auf Medienserver hochgeladen...',
-          uploaded: 'Auf Medienserver hochgeladen',
-          uploadFailed: 'Upload fehlgeschlagen',
-          uploadedMediaLabel: 'Hochgeladene Medien-URL',
-          providerLabel: 'Anbieter: {provider}'
+          uploading: 'Hochladen',
+          uploaded: 'Hochladen',
+          uploadFailed: 'Upload fehlgeschlagen'
         },
         pt: {
           backToCreateVideo: 'Voltar para criar vídeo',
@@ -738,11 +693,9 @@
           changePhoto: 'Trocar foto',
           imagesOnly: 'Apenas imagens da galeria são permitidas.',
           tooLarge: 'A imagem deve ter no máximo 6 MB.',
-          uploading: 'Enviando imagem para o servidor de mídia...',
-          uploaded: 'Enviado para o servidor de mídia',
-          uploadFailed: 'Falha no envio',
-          uploadedMediaLabel: 'URL da mídia enviada',
-          providerLabel: 'Provedor: {provider}'
+          uploading: 'Enviar',
+          uploaded: 'Enviar',
+          uploadFailed: 'Falha no envio'
         },
         ru: {
           backToCreateVideo: 'Назад к созданию видео',
@@ -753,11 +706,9 @@
           changePhoto: 'Изменить фото',
           imagesOnly: 'Разрешены только фото из галереи.',
           tooLarge: 'Размер фото должен быть не более 6 МБ.',
-          uploading: 'Загрузка фото на медиасервер...',
-          uploaded: 'Загружено на медиасервер',
-          uploadFailed: 'Ошибка загрузки',
-          uploadedMediaLabel: 'URL загруженного медиа',
-          providerLabel: 'Провайдер: {provider}'
+          uploading: 'Загрузить',
+          uploaded: 'Загрузить',
+          uploadFailed: 'Ошибка загрузки'
         },
         ja: {
           backToCreateVideo: '動画作成に戻る',
@@ -768,11 +719,9 @@
           changePhoto: '写真を変更',
           imagesOnly: 'ギャラリーの画像のみ許可されています。',
           tooLarge: '画像は6MB以下にしてください。',
-          uploading: 'メディアサーバーに画像をアップロード中...',
-          uploaded: 'メディアサーバーにアップロード完了',
-          uploadFailed: 'アップロードに失敗しました',
-          uploadedMediaLabel: 'アップロード済みメディアURL',
-          providerLabel: 'プロバイダー: {provider}'
+          uploading: 'アップロード',
+          uploaded: 'アップロード',
+          uploadFailed: 'アップロードに失敗しました'
         }
       });
 
@@ -789,9 +738,6 @@
       const fileSizeText = document.getElementById('fileSizeText');
       const statusIcon = document.getElementById('statusIcon');
       const statusText = document.getElementById('statusText');
-      const resultCard = document.getElementById('resultCard');
-      const resultUrlLink = document.getElementById('resultUrlLink');
-      const resultProviderText = document.getElementById('resultProviderText');
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
 
@@ -817,6 +763,8 @@
         if (mode === 'loading') {
           statusIcon.innerHTML = '<path d="M21 12a9 9 0 1 1-6.219-8.56"></path>';
           statusIcon.classList.add('spin');
+        } else if (mode === 'success') {
+          statusIcon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
         } else {
           statusIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>';
         }
@@ -899,7 +847,6 @@
         fileSizeText.textContent = formatSize(file.size);
         fileMeta.style.display = 'inline-flex';
         publishBtn.disabled = false;
-        resultCard.classList.remove('show');
         setStatus('');
       });
 
@@ -914,7 +861,6 @@
         try {
           const uploaded = await uploadMediaToApi(selectedFile);
 
-          // Store only media metadata locally (never sent to Neon DB)
           try {
             const mediaMeta = {
               url: uploaded.url,
@@ -928,14 +874,7 @@
             sessionStorage.setItem('plivqo_last_uploaded_media', JSON.stringify(mediaMeta));
           } catch (_) {}
 
-          resultUrlLink.href = uploaded.url;
-          resultUrlLink.textContent = uploaded.url;
-          resultProviderText.textContent = window.AutroI18n.t('providerLabel', {
-            provider: uploaded.provider || 'auto'
-          });
-          resultCard.classList.add('show');
-
-          setStatus(window.AutroI18n.t('uploaded'), 'idle');
+          setStatus(window.AutroI18n.t('uploaded'), 'success');
           showToast(window.AutroI18n.t('uploaded'));
         } catch (err) {
           setStatus(err && err.message ? err.message : window.AutroI18n.t('uploadFailed'), 'error');
