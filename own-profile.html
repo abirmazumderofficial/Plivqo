@@ -1803,7 +1803,7 @@ commentForm?.addEventListener('submit', (e) => {
       }
 
       function getPersistedTab() {
-        const valid = ['home', 'videos', 'clips', 'live', 'post'];
+        const valid = ['home', 'Mini video', 'live', 'post'];
         try {
           const hash = (location.hash || '').replace(/^#/, '').replace(/^tab=/, '').trim().toLowerCase();
           if (valid.includes(hash)) return hash;
@@ -1816,7 +1816,7 @@ commentForm?.addEventListener('submit', (e) => {
       }
 
       function setActiveTabUI(tab) {
-        const valid = ['home', 'videos', 'clips', 'live', 'post'];
+        const valid = ['home', 'Mini video', 'live', 'post'];
         const nextTab = valid.includes(tab) ? tab : 'home';
         activeTab = nextTab;
         try {
