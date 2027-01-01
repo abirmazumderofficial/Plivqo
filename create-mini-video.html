@@ -10,9 +10,9 @@
   <link rel="prefetch" href="mini-video.html" />
 
   <style id="plivqo-flash-blocker">
-    html, body { background: #202124 !important; color-scheme: dark; }
-    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
-    body { opacity: 0; }
+    html, body { background: #202124 !important; color-scheme: dark !important; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light !important; }
+    body { opacity: 0 !important; visibility: hidden !important; }
   </style>
   <script>
     (function () {
@@ -62,6 +62,7 @@
         if (document.body) {
           document.body.style.backgroundColor = bg;
           document.body.style.opacity = '1';
+          document.body.style.visibility = 'visible';
         }
       }
       if (document.readyState === 'loading') {
@@ -70,7 +71,7 @@
         reveal();
       }
       window.addEventListener('pageshow', reveal);
-      setTimeout(reveal, 200);
+      setTimeout(reveal, 160);
     })();
   </script>
 
@@ -544,6 +545,12 @@
 
       backLink.addEventListener('click', (e) => {
         e.preventDefault();
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: 'PLIVQO_CLOSE_CREATE' }, '*');
+            return;
+          } catch (_) {}
+        }
         window.location.replace('create-video.html');
       });
 
@@ -555,6 +562,7 @@
       let audioCtx = null;
       let audioSource = null;
       let clearGain = null;
+      let audioGraphReady = false;
 
       function setupClearAudio() {
         try {
@@ -562,6 +570,8 @@
           if (!AudioContextClass) return;
           if (!audioCtx) {
             audioCtx = new AudioContextClass();
+          }
+          if (!audioGraphReady) {
             audioSource = audioCtx.createMediaElementSource(previewVideo);
 
             const highPass = audioCtx.createBiquadFilter();
@@ -586,11 +596,14 @@
             clarityEQ.connect(compressor);
             compressor.connect(clearGain);
             clearGain.connect(audioCtx.destination);
+            audioGraphReady = true;
           }
           if (audioCtx.state === 'suspended') {
             audioCtx.resume().catch(() => {});
           }
-        } catch (_) {}
+        } catch (_) {
+          // Web Audio ফেইল করলে নরমাল <video> অডিওই চলবে
+        }
       }
 
       function showCaptionToast(msg = t('uploadToast')) {
@@ -616,6 +629,17 @@
             resolve();
           }
         });
+      }
+
+      function safeReadStoredList(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
       }
 
       function getCloudinaryConfig() {
@@ -721,6 +745,12 @@
         sendBtn.disabled = false;
       }
 
+      previewVideo.addEventListener('pointerdown', () => {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      });
+
       centerPicker.addEventListener('click', openGallery);
       changeVideoBtn.addEventListener('click', openGallery);
 
@@ -768,11 +798,11 @@
             createdAt: now
           };
 
-          const raw = localStorage.getItem(MINI_STORAGE_KEY);
-          const list = raw ? JSON.parse(raw) : [];
-          const arr = Array.isArray(list) ? list : [];
+          const arr = safeReadStoredList(MINI_STORAGE_KEY);
           arr.unshift(item);
-          localStorage.setItem(MINI_STORAGE_KEY, JSON.stringify(arr));
+          try {
+            localStorage.setItem(MINI_STORAGE_KEY, JSON.stringify(arr));
+          } catch (_) {}
 
           try {
             if ('BroadcastChannel' in window) {
@@ -785,6 +815,12 @@
           statusText.textContent = t('uploadSuccess');
           showCaptionToast(t('uploadToast'));
           await playMiniVideoSound();
+          if (window.parent && window.parent !== window) {
+            try {
+              window.parent.location.replace('mini-video.html');
+              return;
+            } catch (_) {}
+          }
           window.location.replace('mini-video.html');
         } catch (err) {
           const msg = err?.message || t('uploadFailed');
@@ -799,6 +835,11 @@
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         if (langChannel) {
           try { langChannel.close(); } catch (_) {}
+        }
+        if (audioCtx && typeof audioCtx.close === 'function') {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+          audioGraphReady = false;
         }
       });
     })();
