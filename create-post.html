@@ -8,9 +8,9 @@
 
   <!-- Plivqo Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before first paint -->
   <style id="plivqo-flash-blocker">
-    html, body { background: #202124 !important; color-scheme: dark; }
-    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
-    body { opacity: 0; }
+    html, body { background: #202124 !important; color-scheme: dark !important; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light !important; }
+    body { opacity: 0 !important; visibility: hidden !important; }
   </style>
   <script>
     (function () {
@@ -60,6 +60,7 @@
         if (document.body) {
           document.body.style.backgroundColor = bg;
           document.body.style.opacity = '1';
+          document.body.style.visibility = 'visible';
         }
       }
       if (document.readyState === 'loading') {
@@ -334,7 +335,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <a href="create-video.html" class="back-btn" data-i18n-aria-label="backToCreateVideo" data-i18n-title="backToCreateVideo">
+      <a href="create-video.html" id="backLink" class="back-btn" data-i18n-aria-label="backToCreateVideo" data-i18n-title="backToCreateVideo">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
@@ -405,7 +406,6 @@
     </div>
   </main>
 
-  <!-- Gallery-only image picker (no capture, no video) -->
   <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 
   <div class="toast" id="toast">
@@ -607,7 +607,7 @@
     })();
   </script>
 
-  <!-- Page Logic: Auto Enhance + Smart Compress + Upload + Save into plivqo_posts_v1 -> own-profile.html -->
+  <!-- Page Logic -->
   <script>
     (() => {
       window.PlivqoI18n.registerPageDict({
@@ -725,6 +725,7 @@
         } catch (_) {}
       }
 
+      const backLink = document.getElementById('backLink');
       const captionInput = document.getElementById('captionInput');
       const galleryBox = document.getElementById('galleryBox');
       const galleryInput = document.getElementById('galleryInput');
@@ -745,6 +746,27 @@
       let objectUrl = '';
       let isUploading = false;
 
+      backLink.addEventListener('click', (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          try {
+            window.parent.postMessage({ type: 'PLIVQO_CLOSE_CREATE' }, '*');
+            return;
+          } catch (_) {}
+        }
+      });
+
+      function safeReadList(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
       function readNeonUser() {
         try {
           const u = JSON.parse(localStorage.getItem(NEON_USER_KEY) || 'null');
@@ -761,9 +783,7 @@
 
       function savePostToOwnProfile(postObj) {
         try {
-          const raw = localStorage.getItem(POSTS_STORAGE_KEY);
-          const list = raw ? JSON.parse(raw) : [];
-          const arr = Array.isArray(list) ? list : [];
+          const arr = safeReadList(POSTS_STORAGE_KEY);
           const filtered = arr.filter((p) => String(p?.id) !== String(postObj.id));
           filtered.unshift(postObj);
           localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(filtered));
@@ -895,10 +915,9 @@
         }
 
         const outputType = file.type === 'image/png' && file.size < 450 * 1024 ? 'image/png' : 'image/webp';
-        let quality = 0.82;
-        let blob = await new Promise((res) => canvas.toBlob(res, outputType, quality));
+        let blob = await new Promise((res) => canvas.toBlob(res, outputType, 0.82));
 
-        if (!blob || outputType === 'image/webp' && blob.size === 0) {
+        if (!blob || (outputType === 'image/webp' && blob.size === 0)) {
           blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
         }
 
@@ -987,6 +1006,12 @@
 
         const target = new URL(PROFILE_PAGE_URL, window.location.href);
         target.searchParams.set('tab', 'post');
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.location.replace(target.toString());
+            return;
+          } catch (_) {}
+        }
         window.location.replace(target.toString());
       }
 
