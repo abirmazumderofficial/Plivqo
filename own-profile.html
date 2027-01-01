@@ -1734,6 +1734,7 @@ commentForm?.addEventListener('submit', (e) => {
   });
   map[activeCommentPostId] = list;
   saveCommentsMap(map);
+  playCommentSendSound();
 
   commentInput.value = '';
   renderCommentsList();
