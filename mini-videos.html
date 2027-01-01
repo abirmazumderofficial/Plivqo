@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini videos</title>
+
+  <!-- Theme Detection Script (#FFFFFF / #202124) -->
+  <script>
+    (function () {
+      try {
+        var keys = ['autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var theme = null;
+        for (var i = 0; i < keys.length; i++) {
+          var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; break; }
+        }
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        if (!theme) theme = 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#202124' : '#FFFFFF';
+      } catch (_) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --sheet-bg: #FFFFFF;
+      --sheet-hover: #F2F3F5;
+      --overlay-text: #FFFFFF;
+      --overlay-pill: rgba(255, 255, 255, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --sheet-bg: #202124;
+      --sheet-hover: #2C2E33;
+      --overlay-text: #FFFFFF;
+      --overlay-pill: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .feed {
+      height: calc(100vh - 60px);
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      background: #000000;
+    }
+    .feed::-webkit-scrollbar { display: none; }
+
+    body.clear-mode .feed {
+      height: 100vh;
+    }
+
+    body.clear-mode .topbar,
+    body.clear-mode .rail,
+    body.clear-mode .meta,
+    body.clear-mode #autroBottomNav {
+      display: none !important;
+    }
+
+    .reel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .reel video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.72) 0%,
+        rgba(0, 0, 0, 0.12) 45%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 12px;
+      color: var(--overlay-text);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--overlay-text);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--overlay-text);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Right Action Rail */
+    .rail {
+      position: fixed;
+      right: 10px;
+      bottom: 86px;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      color: var(--overlay-text);
+    }
+
+    .rail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .rail-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--overlay-text);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .rail-btn.active svg {
+      fill: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .rail-count,
+    .rail-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--overlay-text);
+      text-decoration: none;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .thumb-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 2px solid #FFFFFF;
+      overflow: hidden;
+      background: #1A1C1E;
+      margin-top: 2px;
+    }
+
+    .thumb-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Bottom Meta */
+    .meta {
+      position: fixed;
+      left: 14px;
+      right: 72px;
+      bottom: 78px;
+      z-index: 35;
+      color: var(--overlay-text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .author-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .author-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--overlay-text);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1.5px solid #FFFFFF;
+      background: #2C2E33;
+    }
+
+    .follow-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #FFFFFF;
+      color: #111315;
+    }
+
+    .follow-btn.following {
+      background: var(--overlay-pill);
+      color: #FFFFFF;
+    }
+
+    .caption {
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: var(--overlay-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Empty State */
+    .empty-feed {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #FFFFFF;
+      font-size: 0.96rem;
+    }
+
+    /* Bottom Sheets */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--sheet-bg);
+      color: var(--text);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 10px 0 22px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .sheet-item:hover { background: var(--sheet-hover); }
+
+    .sheet-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sheet-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .sheet-about {
+      padding: 4px 18px 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%);
+      z-index: 220;
+      background: #111315;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body data-nav-active="mini">
+
+  <!-- Top Bar (Gemini removed, Search -> search.html) -->
+  <header class="topbar">
+    <div class="brand-title" data-i18n="miniVideos">Mini videos</div>
+    <div class="top-actions">
+      <a href="search.html" class="icon-btn" aria-label="Search" title="Search">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </a>
+      <button type="button" class="icon-btn" id="openMenuBtn" aria-label="More options" title="Options">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="5" cy="12" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="19" cy="12" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Feed -->
+  <main class="feed" id="feed"></main>
+
+  <!-- Right Action Rail -->
+  <aside class="rail" id="rail">
+    <div class="rail-item">
+      <button type="button" class="rail-btn" id="careBtn" aria-label="Care">
+        <!-- Care SVG Icon -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7.5-4.8-9.5-9.4C1 8.1 3.4 4.5 7.1 4.5c2.1 0 3.8 1.1 4.9 2.6 1.1-1.5 2.8-2.6 4.9-2.6 3.7 0 6.1 3.6 4.6 7.1C19.5 16.2 12 21 12 21z"></path>
+          <circle cx="9.2" cy="10.8" r="0.9" fill="currentColor" stroke="none"></circle>
+          <circle cx="14.8" cy="10.8" r="0.9" fill="currentColor" stroke="none"></circle>
+          <path d="M9.8 14c.6.9 1.4 1.4 2.2 1.4s1.6-.5 2.2-1.4"></path>
+        </svg>
+      </button>
+      <a class="rail-count" id="careCountLink" href="reactions.html">0</a>
+    </div>
+
+    <div class="rail-item">
+      <a class="rail-btn" id="commentsBtn" href="comments.html" aria-label="Comments">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </a>
+      <a class="rail-count" id="commentsCountLink" href="comments.html">0</a>
+    </div>
+
+    <div class="rail-item">
+      <button type="button" class="rail-btn" id="saveBtn" aria-label="Save">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </button>
+      <span class="rail-count" id="saveCount">0</span>
+    </div>
+
+    <div class="rail-item">
+      <button type="button" class="rail-btn" id="shareBtn" aria-label="Share">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 17 20 12 15 7"></polyline>
+          <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
+        </svg>
+      </button>
+      <span class="rail-label" data-i18n="share">Share</span>
+    </div>
+
+    <div class="rail-item">
+      <button type="button" class="rail-btn" id="repostBtn" aria-label="Repost">
+        <!-- Repost SVG Icon -->
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+      </button>
+      <span class="rail-count" id="repostCount">0</span>
+    </div>
+
+    <div class="thumb-badge" id="thumbBadge">
+      <img id="thumbImg" alt="" />
+    </div>
+  </aside>
+
+  <!-- Bottom Meta -->
+  <section class="meta" id="metaBox">
+    <div class="author-row">
+      <a class="author-link" id="authorLink" href="other-profile.html">
+        <img class="avatar" id="authorAvatar" alt="" />
+        <span id="authorHandle"></span>
+      </a>
+      <button type="button" class="follow-btn" id="followBtn" data-i18n="follow">Follow</button>
+    </div>
+    <div class="caption" id="captionText"></div>
+  </section>
+
+  <!-- Options Sheet -->
+  <div class="sheet-backdrop" id="menuSheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <button type="button" class="sheet-item" id="aboutOption">
+        <span class="sheet-item-left"><span data-i18n="about">About</span></span>
+      </button>
+      <button type="button" class="sheet-item" id="clearScreenOption">
+        <span class="sheet-item-left"><span data-i18n="clearScreen">Clear screen</span></span>
+      </button>
+      <button type="button" class="sheet-item" id="captionsOption">
+        <span class="sheet-item-left"><span data-i18n="captions">Captions</span></span>
+        <span class="sheet-sub" id="captionsStatus" data-i18n="unavailable">Unavailable</span>
+      </button>
+      <button type="button" class="sheet-item" id="qualityOption">
+        <span class="sheet-item-left"><span data-i18n="quality">Quality</span></span>
+        <span class="sheet-sub" id="qualityLabel">Auto</span>
+      </button>
+      <button type="button" class="sheet-item" id="notInterestedOption">
+        <span class="sheet-item-left"><span data-i18n="notInterested">Not interested</span></span>
+      </button>
+      <button type="button" class="sheet-item" id="dontRecommendOption">
+        <span class="sheet-item-left"><span data-i18n="dontRecommended">Don’t recommended</span></span>
+      </button>
+      <a class="sheet-item" id="reportLink" href="report.html">
+        <span class="sheet-item-left"><span data-i18n="report">Report</span></span>
+      </a>
+      <a class="sheet-item" id="feedbackLink" href="feedback.html">
+        <span class="sheet-item-left"><span data-i18n="sendFeedback">Send feedback</span></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- About (Description) Sheet -->
+  <div class="sheet-backdrop" id="aboutSheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-item"><strong data-i18n="about">About</strong></div>
+      <div class="sheet-about" id="aboutContent"></div>
+    </div>
+  </div>
+
+  <!-- Quality Sheet -->
+  <div class="sheet-backdrop" id="qualitySheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-item"><strong data-i18n="quality">Quality</strong></div>
+      <button type="button" class="sheet-item" data-quality="auto"><span>Auto</span></button>
+      <button type="button" class="sheet-item" data-quality="1080p"><span>1080p</span></button>
+      <button type="button" class="sheet-item" data-quality="720p"><span>720p</span></button>
+      <button type="button" class="sheet-item" data-quality="480p"><span>480p</span></button>
+      <button type="button" class="sheet-item" data-quality="360p"><span>360p</span></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 10-Language AutroI18n -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+      const RTL = new Set(['ar']);
+      const I18N = {
+        en: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'No videos available.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        bn: {
+          profile: 'প্রোফাইল', home: 'হোম', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'কোনো ভিডিও নেই।',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        hi: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'कोई वीडियो नहीं है।',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        ar: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'لا توجد فيديوهات.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        es: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'No hay videos.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        fr: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Aucune vidéo.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        de: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Keine Videos.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        pt: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Sem vídeos.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        ru: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Нет видео.',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        },
+        ja: {
+          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
+          follow: 'Follow', following: 'Following', share: 'Share',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: '動画がありません。',
+          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+        }
+      };
+
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      let channel = null;
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel('autrobook_lang_sync'); } catch (_) {}
+
+      const norm = (r) => {
+        const c = String(r || 'en').toLowerCase().trim().split('-')[0];
+        return LANGS[c] ? c : 'en';
+      };
+      const getCode = () => {
+        for (const k of KEYS) {
+          try { const v = localStorage.getItem(k); if (v) return norm(v); } catch (_) {}
+        }
+        return 'en';
+      };
+      const t = (k) => (I18N[getCode()] && I18N[getCode()][k]) || I18N.en[k] || k;
+      const applyDOM = () => {
+        const code = getCode();
+        document.documentElement.lang = code;
+        document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+        if (typeof window.onLangApplied === 'function') window.onLangApplied();
+      };
+      window.addEventListener('storage', (e) => { if (!e.key || KEYS.includes(e.key)) applyDOM(); });
+      if (channel) channel.onmessage = (ev) => {
+        if (ev?.data?.code) {
+          KEYS.forEach((k) => { try { localStorage.setItem(k, norm(ev.data.code)); } catch (_) {} });
+          applyDOM();
+        }
+      };
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      window.AutroI18n = { LANGS, I18N, getCode, t, applyDOM };
+    })();
+  </script>
+
+  <!-- Neon Mini Videos Sync -->
+  <script>
+    const API_BASE = '/api/neon/mini-videos';
+    const API_AUTH = '/api/neon/auth/me';
+
+    let currentUser = null;
+    let videos = [];
+    let currentIndex = 0;
+    let selectedQuality = 'auto';
+    let captionsEnabled = false;
+
+    const feed = document.getElementById('feed');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function escapeHTML(s) {
+      return String(s || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function isSafeUrl(u) {
+      if (!u || typeof u !== 'string') return false;
+      const t = u.trim();
+      return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+    }
+
+    function openSheet(el) { el.classList.add('open'); }
+    function closeSheet(el) { el.classList.remove('open'); }
+
+    document.querySelectorAll('.sheet-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => { if (e.target === bd) closeSheet(bd); });
+    });
+
+    async function loadUser() {
+      try {
+        const res = await fetch(API_AUTH, { credentials: 'include' });
+        if (res.ok) {
+          const d = await res.json();
+          currentUser = d?.user || d || null;
+        }
+      } catch (_) {}
+    }
+
+    async function loadVideos() {
+      const params = new URLSearchParams(location.search);
+      const targetUserId = params.get('user_id') || '';
+      try {
+        const qs = targetUserId ? `?user_id=${encodeURIComponent(targetUserId)}` : '';
+        const res = await fetch(`${API_BASE}${qs}`, { credentials: 'include' });
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
+        const list = Array.isArray(data?.videos) ? data.videos : (Array.isArray(data) ? data : []);
+        videos = targetUserId && currentUser?.id
+          ? list.filter((v) => String(v.author_id) !== String(currentUser.id))
+          : list;
+      } catch (_) {
+        videos = [];
+      }
+      renderFeed();
+    }
+
+    function getVideoSource(v) {
+      if (selectedQuality !== 'auto' && v.qualities && v.qualities[selectedQuality]) {
+        return v.qualities[selectedQuality];
+      }
+      return v.video_url || v.url || '';
+    }
+
+    function renderFeed() {
+      feed.innerHTML = '';
+      if (!videos.length) {
+        const tr = window.AutroI18n ? window.AutroI18n.t : (k) => k;
+        feed.innerHTML = `<div class="empty-feed">${escapeHTML(tr('noVideos'))}</div>`;
+        syncOverlay();
+        return;
+      }
+
+      videos.forEach((v, idx) => {
+        const art = document.createElement('article');
+        art.className = 'reel';
+        const src = isSafeUrl(getVideoSource(v)) ? escapeHTML(getVideoSource(v)) : '';
+        art.innerHTML = `<video src="${src}" playsinline loop muted ${idx === 0 ? 'autoplay' : ''}></video>`;
+
+        const vid = art.querySelector('video');
+        vid.addEventListener('click', () => {
+          if (document.body.classList.contains('clear-mode')) {
+            document.body.classList.remove('clear-mode');
+            return;
+          }
+          if (vid.paused) vid.play().catch(() => {});
+          else vid.pause();
+        });
+
+        feed.appendChild(art);
+      });
+
+      currentIndex = Math.min(currentIndex, videos.length - 1);
+      syncOverlay();
+    }
+
+    function syncOverlay() {
+      const tr = window.AutroI18n ? window.AutroI18n.t : (k) => k;
+      const v = videos[currentIndex];
+      const rail = document.getElementById('rail');
+      const meta = document.getElementById('metaBox');
+      if (!v) {
+        rail.style.display = 'none';
+        meta.style.display = 'none';
+        return;
+      }
+      rail.style.display = 'flex';
+      meta.style.display = 'flex';
+
+      const id = encodeURIComponent(String(v.id || ''));
+      const authorId = encodeURIComponent(String(v.author_id || ''));
+      const handle = v.author_handle || v.author_name || '';
+
+      document.getElementById('careBtn').classList.toggle('active', Boolean(v.cared));
+      document.getElementById('careCountLink').textContent = String(v.care_count ?? 0);
+      document.getElementById('careCountLink').href = `reactions.html?video_id=${id}`;
+
+      document.getElementById('commentsBtn').href = `comments.html?video_id=${id}`;
+      document.getElementById('commentsCountLink').textContent = String(v.comments_count ?? 0);
+      document.getElementById('commentsCountLink').href = `comments.html?video_id=${id}`;
+
+      document.getElementById('saveBtn').classList.toggle('active', Boolean(v.saved));
+      document.getElementById('saveCount').textContent = String(v.saves_count ?? 0);
+
+      document.getElementById('repostBtn').classList.toggle('active', Boolean(v.reposted));
+      document.getElementById('repostCount').textContent = String(v.reposts_count ?? 0);
+
+      const thumbImg = document.getElementById('thumbImg');
+      thumbImg.src = isSafeUrl(v.thumb_url) ? v.thumb_url : '';
+
+      const authorLink = document.getElementById('authorLink');
+      authorLink.href = `other-profile.html?user_id=${authorId}`;
+      document.getElementById('authorHandle').textContent = handle ? `@${handle.replace(/^@/, '')}` : '';
+
+      const avatar = document.getElementById('authorAvatar');
+      avatar.src = isSafeUrl(v.author_avatar_url) ? v.author_avatar_url : '';
+
+      const followBtn = document.getElementById('followBtn');
+      const isSelf = currentUser?.id && String(currentUser.id) === String(v.author_id);
+      followBtn.style.display = isSelf ? 'none' : 'inline-block';
+      followBtn.classList.toggle('following', Boolean(v.following));
+      followBtn.textContent = v.following ? tr('following') : tr('follow');
+
+      document.getElementById('captionText').textContent = v.caption || '';
+      document.getElementById('reportLink').href = `report.html?video_id=${id}`;
+      document.getElementById('feedbackLink').href = `feedback.html?video_id=${id}`;
+    }
+
+    async function postAction(path, payload) {
+      try {
+        await fetch(`${API_BASE}/${path}`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById('careBtn').addEventListener('click', async () => {
+      const v = videos[currentIndex];
+      if (!v) return;
+      v.cared = !v.cared;
+      v.care_count = Math.max(0, (v.care_count || 0) + (v.cared ? 1 : -1));
+      syncOverlay();
+      await postAction('care', { video_id: v.id, active: v.cared });
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      const v = videos[currentIndex];
+      if (!v) return;
+      v.saved = !v.saved;
+      v.saves_count = Math.max(0, (v.saves_count || 0) + (v.saved ? 1 : -1));
+      syncOverlay();
+      showToast((window.AutroI18n ? window.AutroI18n.t('saved') : 'Saved'));
+      await postAction('save', { video_id: v.id, active: v.saved });
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      const v = videos[currentIndex];
+      if (!v) return;
+      const shareUrl = `${location.origin}/mini-videos.html?video_id=${encodeURIComponent(v.id)}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Mini videos', url: shareUrl }); return; } catch (_) {}
+      }
+      try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+      showToast((window.AutroI18n ? window.AutroI18n.t('copied') : 'Link copied'));
+    });
+
+    document.getElementById('repostBtn').addEventListener('click', async () => {
+      const v = videos[currentIndex];
+      if (!v) return;
+      v.reposted = !v.reposted;
+      v.reposts_count = Math.max(0, (v.reposts_count || 0) + (v.reposted ? 1 : -1));
+      syncOverlay();
+      showToast((window.AutroI18n ? window.AutroI18n.t('reposted') : 'Reposted'));
+      await postAction('repost', { video_id: v.id, user_id: currentUser?.id || null, active: v.reposted });
+    });
+
+    document.getElementById('followBtn').addEventListener('click', async () => {
+      const v = videos[currentIndex];
+      if (!v) return;
+      v.following = !v.following;
+      syncOverlay();
+      await postAction('follow', { target_user_id: v.author_id, active: v.following });
+    });
+
+    const menuSheet = document.getElementById('menuSheet');
+    const aboutSheet = document.getElementById('aboutSheet');
+    const qualitySheet = document.getElementById('qualitySheet');
+
+    document.getElementById('openMenuBtn').addEventListener('click', () => openSheet(menuSheet));
+
+    document.getElementById('aboutOption').addEventListener('click', () => {
+      closeSheet(menuSheet);
+      const v = videos[currentIndex];
+      document.getElementById('aboutContent').textContent = v?.description || v?.caption || '';
+      openSheet(aboutSheet);
+    });
+
+    document.getElementById('clearScreenOption').addEventListener('click', () => {
+      closeSheet(menuSheet);
+      document.body.classList.add('clear-mode');
+    });
+
+    document.getElementById('captionsOption').addEventListener('click', () => {
+      const vid = feed.querySelectorAll('video')[currentIndex];
+      captionsEnabled = !captionsEnabled;
+      if (vid?.textTracks?.length) {
+        vid.textTracks[0].mode = captionsEnabled ? 'showing' : 'hidden';
+      }
+      document.getElementById('captionsStatus').textContent = captionsEnabled ? 'On' : 'Unavailable';
+    });
+
+    document.getElementById('qualityOption').addEventListener('click', () => {
+      closeSheet(menuSheet);
+      openSheet(qualitySheet);
+    });
+
+    qualitySheet.querySelectorAll('[data-quality]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedQuality = btn.dataset.quality || 'auto';
+        document.getElementById('qualityLabel').textContent =
+          selectedQuality === 'auto' ? 'Auto' : selectedQuality;
+        const vid = feed.querySelectorAll('video')[currentIndex];
+        const v = videos[currentIndex];
+        if (vid && v) {
+          const tNow = vid.currentTime || 0;
+          const src = getVideoSource(v);
+          if (isSafeUrl(src)) {
+            vid.src = src;
+            vid.currentTime = tNow;
+            vid.play().catch(() => {});
+          }
+        }
+        closeSheet(qualitySheet);
+      });
+    });
+
+    function removeCurrentVideo(action) {
+      const v = videos[currentIndex];
+      closeSheet(menuSheet);
+      if (!v) return;
+      postAction(action, { video_id: v.id, author_id: v.author_id });
+      videos.splice(currentIndex, 1);
+      renderFeed();
+    }
+
+    document.getElementById('notInterestedOption').addEventListener('click', () => removeCurrentVideo('not-interested'));
+    document.getElementById('dontRecommendOption').addEventListener('click', () => removeCurrentVideo('dont-recommend'));
+
+    feed.addEventListener('scroll', () => {
+      const h = feed.clientHeight || 1;
+      const idx = Math.round(feed.scrollTop / h);
+      if (idx !== currentIndex && idx >= 0 && idx < videos.length) {
+        currentIndex = idx;
+        feed.querySelectorAll('video').forEach((vid, i) => {
+          if (i === currentIndex) vid.play().catch(() => {});
+          else vid.pause();
+        });
+        syncOverlay();
+      }
+    }, { passive: true });
+
+    window.onLangApplied = () => syncOverlay();
+
+    (async () => {
+      await loadUser();
+      await loadVideos();
+    })();
+  </script>
+
+  <!-- Autro Bottom Navigation Module -->
+  <script>
+    (() => {
+      const STYLE_ID = 'autro-bottom-nav-style';
+      const NAV_ID = 'autroBottomNav';
+
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+      const RTL_LANGS = new Set(['ar']);
+      const LABELS = {
+        en: { profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create' },
+        bn: { profile: 'প্রোফাইল', home: 'হোম', miniVideos: 'মিনি ভিডিও', create: 'তৈরি' },
+        hi: { profile: 'प्रोफ़ाइल', home: 'होम', miniVideos: 'मिनी वीडियो', create: 'बनाएं' },
+        ar: { profile: 'الملف', home: 'الرئيسية', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء' },
+        es: { profile: 'Perfil', home: 'Inicio', miniVideos: 'Minivideos', create: 'Crear' },
+        fr: { profile: 'Profil', home: 'Accueil', miniVideos: 'Mini-vidéos', create: 'Créer' },
+        de: { profile: 'Profil', home: 'Start', miniVideos: 'Minivideos', create: 'Erstellen' },
+        pt: { profile: 'Perfil', home: 'Início', miniVideos: 'Minivídeos', create: 'Criar' },
+        ru: { profile: 'Профиль', home: 'Главная', miniVideos: 'Мини-видео', create: 'Создать' },
+        ja: { profile: 'プロフィール', home: 'ホーム', miniVideos: 'ミニ動画', create: '作成' }
+      };
+
+      const LANG_KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const AUTH_ENDPOINTS = [
+        window.PICRA_NEON_AUTH_API,
+        '/api/neon/auth/me',
+        '/api/neon/profile',
+        '/api/auth/me'
+      ].filter(Boolean);
+
+      function detectActiveTab() {
+        const scriptEl = document.currentScript;
+        const explicit = scriptEl?.getAttribute('data-active') || document.body?.dataset?.navActive || '';
+        if (explicit) return explicit.toLowerCase();
+
+        const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (file.includes('own-profile') || file.includes('profile')) return 'profile';
+        if (file.includes('mini-videos')) return 'mini';
+        if (file.includes('create-video') || file.includes('create')) return 'create';
+        return 'home';
+      }
+
+      function getLangCode() {
+        for (const k of LANG_KEYS) {
+          try {
+            const v = (localStorage.getItem(k) || '').toLowerCase().trim();
+            if (v) {
+              const base = v.split('-')[0];
+              return LANGS[v] ? v : (LANGS[base] ? base : 'en');
+            }
+          } catch (_) {}
+        }
+        return 'en';
+      }
+
+      function isSafeUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const t = url.trim();
+        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+      }
+
+      function getInitial(label) {
+        const clean = String(label || '').trim();
+        return clean ? clean.charAt(0).toUpperCase() : 'P';
+      }
+
+      function injectStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = `
+          #${NAV_ID} {
+            --nav-bg: #FFFFFF;
+            --nav-border: #E3E5E8;
+            --nav-text: #5F6368;
+            --nav-active: #111315;
+            --nav-avatar-bg: #E5E7EB;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 60px;
+            background: var(--nav-bg);
+            border-top: 1px solid var(--nav-border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            align-items: center;
+            z-index: 150;
+          }
+          html[data-theme="dark"] #${NAV_ID} {
+            --nav-bg: #202124;
+            --nav-border: #3C4043;
+            --nav-text: #9AA0A6;
+            --nav-active: #F1F3F4;
+            --nav-avatar-bg: #3C4043;
+          }
+          #${NAV_ID} .autro-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--nav-text);
+            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 600;
+            height: 100%;
+          }
+          #${NAV_ID} .autro-nav-item.active {
+            color: var(--nav-active);
+          }
+          #${NAV_ID} .autro-nav-avatar {
+            position: relative;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--nav-avatar-bg);
+            border: 1px solid var(--nav-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            overflow: hidden;
+          }
+          #${NAV_ID} .autro-nav-item.active .autro-nav-avatar {
+            border-color: var(--nav-active);
+          }
+          #${NAV_ID} .autro-nav-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+          }
+          #${NAV_ID} .autro-nav-avatar.has-image img {
+            display: block;
+          }
+          #${NAV_ID} .autro-nav-avatar.has-image .autro-nav-initial {
+            display: none;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      function applyLabels(nav) {
+        const code = getLangCode();
+        const dict = LABELS[code] || LABELS.en;
+        nav.setAttribute('dir', RTL_LANGS.has(code) ? 'rtl' : 'ltr');
+        nav.querySelectorAll('[data-nav-key]').forEach((el) => {
+          const k = el.getAttribute('data-nav-key');
+          if (dict[k]) el.textContent = dict[k];
+        });
+      }
+
+      function applyAvatar(nav, url, label) {
+        const slot = nav.querySelector('#autroNavAvatar');
+        const initialEl = nav.querySelector('#autroNavInitial');
+        const imgEl = nav.querySelector('#autroNavImg');
+        if (!slot || !initialEl || !imgEl) return;
+
+        initialEl.textContent = getInitial(label);
+        if (!isSafeUrl(url)) {
+          imgEl.removeAttribute('src');
+          slot.classList.remove('has-image');
+          return;
+        }
+        imgEl.onload = () => slot.classList.add('has-image');
+        imgEl.onerror = () => {
+          imgEl.removeAttribute('src');
+          slot.classList.remove('has-image');
+        };
+        imgEl.src = url.trim();
+      }
+
+      async function syncProfileFromNeon(nav) {
+        let cachedName = 'P';
+        let cachedAvatar = '';
+        try {
+          const raw = localStorage.getItem('pikra_neon_user');
+          if (raw) {
+            const u = JSON.parse(raw);
+            cachedName = u?.name || u?.username || u?.email || 'P';
+            cachedAvatar = u?.avatar_url || u?.image || u?.picture || '';
+          } else {
+            cachedName = localStorage.getItem('pikra_neon_name') || 'P';
+            cachedAvatar = localStorage.getItem('pikra_neon_avatar_url') || localStorage.getItem('autro_avatar_url') || '';
+          }
+        } catch (_) {}
+
+        applyAvatar(nav, cachedAvatar, cachedName);
+
+        for (const ep of AUTH_ENDPOINTS) {
+          try {
+            const res = await fetch(ep, { credentials: 'include', headers: { Accept: 'application/json' } });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const user = data?.user || data?.profile || data;
+            const avatarUrl = user?.avatar_url || user?.avatarUrl || user?.image || user?.picture || '';
+            const name = user?.name || user?.full_name || user?.username || user?.email;
+            if (user && (user.id || user.email || name || avatarUrl)) {
+              applyAvatar(nav, avatarUrl, name || cachedName);
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      function mount() {
+        injectStyle();
+        if (document.getElementById(NAV_ID)) return;
+
+        const active = detectActiveTab();
+        const nav = document.createElement('nav');
+        nav.id = NAV_ID;
+        nav.setAttribute('aria-label', 'Primary');
+        nav.innerHTML = `
+          <a href="own-profile.html" class="autro-nav-item ${active === 'profile' ? 'active' : ''}" id="navProfile">
+            <span class="autro-nav-avatar" id="autroNavAvatar">
+              <span class="autro-nav-initial" id="autroNavInitial">P</span>
+              <img id="autroNavImg" alt="Profile" />
+            </span>
+            <span data-nav-key="profile">Profile</span>
+          </a>
+
+          <a href="index.html" class="autro-nav-item ${active === 'home' ? 'active' : ''}" id="navHome">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1v-9.4L12 3.2z"></path>
+            </svg>
+            <span data-nav-key="home">Home</span>
+          </a>
+
+          <a href="mini-videos.html" class="autro-nav-item ${active === 'mini' ? 'active' : ''}" id="navMini">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <polygon points="6,4 20,12 6,20"></polygon>
+              <line x1="20" y1="5" x2="20" y2="19"></line>
+            </svg>
+            <span data-nav-key="miniVideos">Mini videos</span>
+          </a>
+
+          <a href="create-video.html" class="autro-nav-item ${active === 'create' ? 'active' : ''}" id="navCreate">
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span data-nav-key="create">Create</span>
+          </a>
+        `;
+
+        document.body.appendChild(nav);
+        applyLabels(nav);
+        syncProfileFromNeon(nav);
+
+        window.addEventListener('storage', (e) => {
+          if (!e.key || LANG_KEYS.includes(e.key)) applyLabels(nav);
+          if (!e.key || ['pikra_neon_user', 'pikra_neon_avatar_url', 'pikra_neon_name'].includes(e.key)) {
+            syncProfileFromNeon(nav);
+          }
+        });
+
+        window.addEventListener('autro:lang-changed', () => applyLabels(nav));
+
+        try {
+          if ('BroadcastChannel' in window) {
+            const ch = new BroadcastChannel(CHANNEL_NAME);
+            ch.onmessage = () => applyLabels(nav);
+          }
+        } catch (_) {}
+
+        window.AutroNav = {
+          setActive(tab) {
+            nav.querySelectorAll('.autro-nav-item').forEach((a) => a.classList.remove('active'));
+            const map = { profile: 'navProfile', home: 'navHome', mini: 'navMini', create: 'navCreate' };
+            const el = nav.querySelector('#' + (map[tab] || 'navHome'));
+            if (el) el.classList.add('active');
+          },
+          refresh: () => {
+            applyLabels(nav);
+            syncProfileFromNeon(nav);
+          }
+        };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount);
+      } else {
+        mount();
+      }
+    })();
+  </script>
+</body>
+</html>
