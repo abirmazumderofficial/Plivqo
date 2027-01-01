@@ -1431,6 +1431,8 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
       const undoAudio = new Audio('sounds/reaction-undo.mp3');
       doAudio.preload = 'auto';
       undoAudio.preload = 'auto';
+      const commentSendAudio = new Audio('sounds/comment-send.mp3');
+commentSendAudio.preload = 'auto';
 
       let currentUser = null;
       let activeTab = 'home';
@@ -1574,7 +1576,13 @@ function playReactionSound(isUndo) {
     aud.play().catch(() => {});
   } catch (_) {}
 }
-
+function playCommentSendSound() {
+  try {
+    commentSendAudio.currentTime = 0;
+    const p = commentSendAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
 function isOwnCommentItem(c) {
   const myId = String(currentUser?.id || '').trim();
   const cId = String(c?.userId || '').trim();
