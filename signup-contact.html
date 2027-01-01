@@ -85,6 +85,7 @@
       --btn-text: #FFFFFF;
       --danger: #D93025;
       --ok: #188038;
+      --warn: #B06000;
       --backdrop: rgba(0, 0, 0, 0.55);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -102,6 +103,7 @@
       --btn-text: #202124;
       --danger: #F28B82;
       --ok: #81C995;
+      --warn: #FDD663;
       --backdrop: rgba(0, 0, 0, 0.72);
     }
 
@@ -147,17 +149,9 @@
       cursor: pointer;
     }
 
-    .back-btn:hover {
-      background: var(--surface-2);
-    }
-
-    .back-btn:active {
-      transform: scale(0.96);
-    }
-
-    html[dir="rtl"] .back-btn svg {
-      transform: rotate(180deg);
-    }
+    .back-btn:hover { background: var(--surface-2); }
+    .back-btn:active { transform: scale(0.96); }
+    html[dir="rtl"] .back-btn svg { transform: rotate(180deg); }
 
     .lang-btn {
       height: 38px;
@@ -174,13 +168,8 @@
       cursor: pointer;
     }
 
-    .lang-btn:hover {
-      background: var(--surface-2);
-    }
-
-    .lang-btn:active {
-      transform: scale(0.98);
-    }
+    .lang-btn:hover { background: var(--surface-2); }
+    .lang-btn:active { transform: scale(0.98); }
 
     .lang-svg {
       width: 20px;
@@ -205,7 +194,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .logo-frame {
@@ -225,18 +214,13 @@
 
     .logo-fallback {
       display: none;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       color: var(--text);
     }
 
-    .logo-frame.fallback .brand-logo {
-      display: none;
-    }
-
-    .logo-frame.fallback .logo-fallback {
-      display: block;
-    }
+    .logo-frame.fallback .brand-logo { display: none; }
+    .logo-frame.fallback .logo-fallback { display: block; }
 
     .title {
       font-size: 1.5rem;
@@ -254,7 +238,7 @@
     .form {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .field {
@@ -263,10 +247,28 @@
       gap: 7px;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .label {
       font-size: 0.88rem;
       font-weight: 700;
       color: var(--text);
+    }
+
+    .timer-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warn);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge.expired {
+      color: var(--danger);
     }
 
     .input {
@@ -281,9 +283,7 @@
       outline: none;
     }
 
-    .input:focus {
-      border-color: var(--focus);
-    }
+    .input:focus { border-color: var(--focus); }
 
     .input.otp-input {
       letter-spacing: 0.35em;
@@ -292,22 +292,57 @@
       font-size: 1.15rem;
     }
 
+    /* Fingerprint Verification Box (Flat) */
+    .fp-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fp-btn:hover { background: var(--surface-2); }
+    .fp-btn:active { transform: scale(0.99); }
+
+    .fp-btn.verified {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .fp-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fp-state {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .fp-btn.verified .fp-state {
+      color: var(--ok);
+    }
+
     .hint {
       font-size: 0.8rem;
       color: var(--muted);
-      min-height: 18px;
+      min-height: 16px;
       line-height: 1.35;
     }
 
-    .hint.error {
-      color: var(--danger);
-      font-weight: 600;
-    }
-
-    .hint.ok {
-      color: var(--ok);
-      font-weight: 600;
-    }
+    .hint.error { color: var(--danger); font-weight: 600; }
+    .hint.ok { color: var(--ok); font-weight: 600; }
 
     .sync-status {
       font-size: 0.84rem;
@@ -317,16 +352,11 @@
       font-weight: 600;
     }
 
-    .sync-status.ok {
-      color: var(--ok);
-    }
-
-    .sync-status.error {
-      color: var(--danger);
-    }
+    .sync-status.ok { color: var(--ok); }
+    .sync-status.error { color: var(--danger); }
 
     .action-btn {
-      margin-top: 4px;
+      margin-top: 2px;
       width: 100%;
       height: 50px;
       border: none;
@@ -342,14 +372,8 @@
       gap: 8px;
     }
 
-    .action-btn:active {
-      transform: scale(0.99);
-    }
-
-    .action-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .action-btn:active { transform: scale(0.99); }
+    .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .spinner {
       width: 16px;
@@ -376,9 +400,7 @@
       justify-content: center;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
       width: 100%;
@@ -402,10 +424,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; }
 
     .close-btn {
       width: 34px;
@@ -497,7 +516,7 @@
     </button>
   </header>
 
-  <!-- Flat Signup Contact & OTP Form -->
+  <!-- Flat Signup Contact, Fingerprint & OTP Form -->
   <main class="wrap">
     <div class="brand-box">
       <div class="logo-frame" id="logoFrame">
@@ -508,7 +527,7 @@
         </svg>
       </div>
       <h1 class="title" data-i18n="contactTitle">Verify your email</h1>
-      <p class="subtitle" data-i18n="contactSubtitle">Enter your email to receive a 6-digit OTP code.</p>
+      <p class="subtitle" data-i18n="contactSubtitle">Enter your email, verify fingerprint, and enter the 6-digit OTP within 1 minute.</p>
     </div>
 
     <form class="form" id="signupContactForm" novalidate>
@@ -530,7 +549,10 @@
       </div>
 
       <div class="field">
-        <label class="label" for="otpInput" data-i18n="otpLabel">Your OTP</label>
+        <div class="label-row">
+          <label class="label" for="otpInput" data-i18n="otpLabel">Your OTP</label>
+          <span class="timer-badge" id="otpTimerBadge"></span>
+        </div>
         <input
           class="input otp-input"
           type="text"
@@ -543,6 +565,25 @@
           placeholder="000000"
         />
         <div class="hint" id="otpHint"></div>
+      </div>
+
+      <!-- Mandatory Google Fingerprint / Biometric (WebAuthn Passkey) -->
+      <div class="field">
+        <span class="label" data-i18n="fpLabel">Fingerprint Verification (Required)</span>
+        <button type="button" class="fp-btn" id="fpBtn">
+          <span class="fp-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 11a3 3 0 0 0-3 3c0 2.5-.5 4.5-1.5 6"></path>
+              <path d="M12 11a3 3 0 0 1 3 3c0 1.8-.2 3.3-.6 4.6"></path>
+              <path d="M6.5 10.5A6.5 6.5 0 0 1 18.5 14"></path>
+              <path d="M4.2 14a9 9 0 0 1 15.6-6"></path>
+              <path d="M12 14v3.5"></path>
+            </svg>
+            <span id="fpBtnText" data-i18n="fpVerifyBtn">Verify Google Fingerprint</span>
+          </span>
+          <span class="fp-state" id="fpState" data-i18n="fpRequiredState">Required</span>
+        </button>
+        <div class="hint" id="fpHint"></div>
       </div>
 
       <div class="sync-status" id="neonSyncStatus"></div>
@@ -655,9 +696,7 @@
       let channel = null;
 
       try {
-        if ('BroadcastChannel' in window) {
-          channel = new BroadcastChannel(CHANNEL_NAME);
-        }
+        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
       } catch (_) {}
 
       const normalizeCode = (raw) => {
@@ -672,9 +711,7 @@
         for (let i = 0; i < KEYS.length; i++) {
           try {
             const val = localStorage.getItem(KEYS[i]);
-            if (val && String(val).trim()) {
-              return normalizeCode(val);
-            }
+            if (val && String(val).trim()) return normalizeCode(val);
           } catch (_) {}
         }
         return 'en';
@@ -690,7 +727,6 @@
               : pageDict.en && pageDict.en[key] != null
                 ? pageDict.en
                 : I18N.en;
-
         let str = dict && dict[key] != null ? String(dict[key]) : String(key);
         Object.keys(vars).forEach((vk) => {
           str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
@@ -702,29 +738,23 @@
         const finalCode = normalizeCode(code);
         document.documentElement.lang = finalCode;
         document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
-        if (document.body) {
-          document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
-        }
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
       };
 
       const applyDOM = () => {
         applyDir(getCode());
-
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const key = el.getAttribute('data-i18n');
           if (key) el.textContent = t(key);
         });
-
         document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
           const key = el.getAttribute('data-i18n-placeholder');
           if (key) el.setAttribute('placeholder', t(key));
         });
-
         document.querySelectorAll('[data-i18n-title]').forEach((el) => {
           const key = el.getAttribute('data-i18n-title');
           if (key) el.setAttribute('title', t(key));
         });
-
         document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
           const key = el.getAttribute('data-i18n-aria-label');
           if (key) el.setAttribute('aria-label', t(key));
@@ -743,15 +773,10 @@
           KEYS.forEach((k) => localStorage.setItem(k, finalCode));
           localStorage.setItem('plivqo_lang', finalCode);
         } catch (_) {}
-
         applyDOM();
-
         try {
-          if (channel) {
-            channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
-          }
+          if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
         } catch (_) {}
-
         emitChange(finalCode);
         return finalCode;
       };
@@ -788,24 +813,15 @@
       applyDir(getCode());
 
       const api = {
-        LANGS,
-        I18N,
-        KEYS,
-        getCode,
-        t,
-        setLang,
-        applyDir,
-        applyDOM,
-        registerPageDict,
-        registerPage: registerPageDict
+        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
+        registerPageDict, registerPage: registerPageDict
       };
-
       window.AutroI18n = api;
       window.AutroI18N = api;
     })();
   </script>
 
-  <!-- PlivqoGuard + OTP Send (Vercel Google App Password API) + Auto Neon Account Sync -->
+  <!-- PlivqoGuard + Anti-Fake + Google Fingerprint (WebAuthn) + 1-Minute OTP Timer + Full 10-Language Dict -->
   <script>
     (() => {
       const I18n = window.AutroI18n;
@@ -815,6 +831,14 @@
         const ATTEMPT_KEY = 'plivqo_otp_attempts_v1';
         const MAX_ATTEMPTS = 10;
         const WINDOW_MS = 60 * 1000;
+
+        // Block common fake/disposable email domains on client as well
+        const BLOCKED_DOMAINS = new Set([
+          'tempmail.com', '10minutemail.com', 'guerrillamail.com', 'mailinator.com',
+          'yopmail.com', 'trashmail.com', 'fakeinbox.com', 'throwawaymail.com',
+          'getnada.com', 'temp-mail.org', 'sharklasers.com', 'dispostable.com',
+          'mintemail.com', 'emailondeck.com', 'mohmal.com', 'maildrop.cc'
+        ]);
 
         function createNonce() {
           try {
@@ -853,6 +877,11 @@
           return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
         }
 
+        function isDisposableEmail(email) {
+          const domain = String(email || '').split('@')[1] || '';
+          return BLOCKED_DOMAINS.has(domain.toLowerCase());
+        }
+
         function sanitizeOtp(raw) {
           return String(raw || '').replace(/\D/g, '').slice(0, 6);
         }
@@ -863,16 +892,77 @@
           try {
             list = JSON.parse(sessionStorage.getItem(ATTEMPT_KEY) || '[]');
             if (!Array.isArray(list)) list = [];
-          } catch (_) {
-            list = [];
-          }
+          } catch (_) { list = []; }
           list = list.filter((ts) => typeof ts === 'number' && now - ts < WINDOW_MS);
           if (list.length >= MAX_ATTEMPTS) return false;
           list.push(now);
-          try {
-            sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(list));
-          } catch (_) {}
+          try { sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(list)); } catch (_) {}
           return true;
+        }
+
+        function toBase64Url(buf) {
+          const bytes = new Uint8Array(buf);
+          let str = '';
+          for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+          return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        async function getDeviceFingerprintHash() {
+          const raw = [
+            navigator.userAgent || '',
+            navigator.language || '',
+            screen.width + 'x' + screen.height,
+            Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+            navigator.hardwareConcurrency || 0
+          ].join('|');
+          const enc = new TextEncoder().encode(raw);
+          if (window.crypto && crypto.subtle) {
+            const hashBuf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+          return btoa(raw).slice(0, 32);
+        }
+
+        // Google Fingerprint / Platform Biometric (WebAuthn)
+        async function verifyGoogleFingerprint(email) {
+          if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+            throw new Error('NO_WEBAUTHN');
+          }
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const userId = new TextEncoder().encode(email || 'plivqo-user').slice(0, 32);
+
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'Plivqo' },
+              user: {
+                id: userId,
+                name: email || 'plivqo-user',
+                displayName: email || 'Plivqo User'
+              },
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 },   // ES256
+                { type: 'public-key', alg: -257 }  // RS256
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required',
+                residentKey: 'preferred'
+              },
+              timeout: 60000,
+              attestation: 'none'
+            }
+          });
+
+          if (!cred || !cred.rawId) {
+            throw new Error('FINGERPRINT_FAILED');
+          }
+          const fpHash = await getDeviceFingerprintHash();
+          return {
+            credentialId: toBase64Url(cred.rawId),
+            deviceHash: fpHash
+          };
         }
 
         function safeRedirect(target) {
@@ -884,25 +974,40 @@
           location.assign(clean);
         }
 
-        return { getNonce, sanitizeEmail, isValidEmail, sanitizeOtp, checkRateLimit, safeRedirect };
+        return {
+          getNonce, sanitizeEmail, isValidEmail, isDisposableEmail,
+          sanitizeOtp, checkRateLimit, verifyGoogleFingerprint,
+          getDeviceFingerprintHash, safeRedirect
+        };
       })();
 
+      // Full 10-Language Page Dictionary (No Language Left Out)
       I18n.registerPageDict({
         en: {
           contactTitle: 'Verify your email',
-          contactSubtitle: 'Enter your email to receive a 6-digit OTP code.',
+          contactSubtitle: 'Enter your email, verify fingerprint, and enter the 6-digit OTP within 1 minute.',
           emailLabel: 'Email',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'Your OTP',
           otpPlaceholder: '000000',
+          fpLabel: 'Fingerprint Verification (Required)',
+          fpVerifyBtn: 'Verify Google Fingerprint',
+          fpRequiredState: 'Required',
+          fpVerifiedState: 'Verified',
+          fpVerifiedMsg: 'Fingerprint verified.',
+          fpNeededMsg: 'Please verify your Google Fingerprint first.',
+          fpNotSupported: 'Fingerprint/Passkey is required on a supported device.',
           sendOtp: 'Send OTP',
           sendingOtp: 'Sending OTP...',
-          resendIn: 'Resend OTP ({s}s)',
+          resendOtp: 'Send OTP again',
+          resendIn: 'Expires in {s}s',
+          otpExpired: 'OTP expired! Please send a new OTP.',
           signup: 'Signup',
           creatingAccount: 'Creating your account in Neon...',
           accountCreated: 'Account created! Redirecting...',
-          otpSent: 'OTP sent to your email.',
+          otpSent: 'OTP sent! Valid for 1 minute.',
           emailRequired: 'Please enter a valid email address.',
+          emailDisposable: 'Temporary/fake emails are not allowed.',
           otpRequired: 'Please enter the 6-digit OTP.',
           otpInvalid: 'Invalid or expired OTP.',
           sendFailed: 'Could not send OTP. Try again.',
@@ -910,19 +1015,29 @@
         },
         bn: {
           contactTitle: 'ইমেইল ভেরিফাই করুন',
-          contactSubtitle: '৬ সংখ্যার OTP কোড পেতে আপনার ইমেইল লিখুন।',
+          contactSubtitle: 'ইমেইল দিন, ফিঙ্গারপ্রিন্ট ভেরিফাই করুন এবং ১ মিনিটের মধ্যে ৬ সংখ্যার OTP দিন।',
           emailLabel: 'ইমেইল',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'আপনার OTP',
           otpPlaceholder: '000000',
+          fpLabel: 'ফিঙ্গারপ্রিন্ট ভেরিফিকেশন (বাধ্যতামূলক)',
+          fpVerifyBtn: 'Google Fingerprint যাচাই করুন',
+          fpRequiredState: 'বাধ্যতামূলক',
+          fpVerifiedState: 'ভেরিফায়েড',
+          fpVerifiedMsg: 'ফিঙ্গারপ্রিন্ট সফলভাবে ভেরিফাই হয়েছে।',
+          fpNeededMsg: 'আগে Google Fingerprint ভেরিফাই করুন। এটি ছাড়া আইডি তৈরি হবে না।',
+          fpNotSupported: 'আপনার ডিভাইস/ব্রাউজারে ফিঙ্গারপ্রিন্ট (WebAuthn) সাপোর্ট করে না।',
           sendOtp: 'Send OTP',
           sendingOtp: 'OTP পাঠানো হচ্ছে...',
-          resendIn: 'আবার পাঠান ({s}s)',
+          resendOtp: 'আবার Send OTP পাঠান',
+          resendIn: 'মেয়াদ {s} সেকেন্ড',
+          otpExpired: '১ মিনিট শেষ! নতুন করে Send OTP পাঠান।',
           signup: 'Signup',
           creatingAccount: 'Neon-এ অ্যাকাউন্ট তৈরি হচ্ছে...',
           accountCreated: 'অ্যাকাউন্ট তৈরি হয়েছে! যাচ্ছি...',
-          otpSent: 'আপনার ইমেইলে OTP পাঠানো হয়েছে।',
+          otpSent: 'OTP পাঠানো হয়েছে! মেয়াদ ১ মিনিট।',
           emailRequired: 'দয়া করে সঠিক ইমেইল ঠিকানা লিখুন।',
+          emailDisposable: 'ভুয়া বা টেম্পোরারি ইমেইল দিয়ে অ্যাকাউন্ট খোলা যাবে না।',
           otpRequired: 'দয়া করে ৬ সংখ্যার OTP দিন।',
           otpInvalid: 'ভুল অথবা মেয়াদোত্তীর্ণ OTP।',
           sendFailed: 'OTP পাঠানো যায়নি। আবার চেষ্টা করুন।',
@@ -930,170 +1045,250 @@
         },
         hi: {
           contactTitle: 'अपना ईमेल सत्यापित करें',
-          contactSubtitle: '6-अंकीय OTP प्राप्त करने के लिए अपना ईमेल दर्ज करें।',
+          contactSubtitle: 'अपना ईमेल दर्ज करें, फ़िंगरप्रिंट सत्यापित करें और 1 मिनट के भीतर 6-अंकीय OTP डालें।',
           emailLabel: 'ईमेल',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'आपका OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'फ़िंगरप्रिंट सत्यापन (अनिवार्य)',
+          fpVerifyBtn: 'Google फ़िंगरप्रिंट सत्यापित करें',
+          fpRequiredState: 'अनिवार्य',
+          fpVerifiedState: 'सत्यापित',
+          fpVerifiedMsg: 'फ़िंगरप्रिंट सत्यापित हो गया।',
+          fpNeededMsg: 'कृपया पहले अपना Google फ़िंगरप्रिंट सत्यापित करें।',
+          fpNotSupported: 'इस डिवाइस/ब्राउज़र पर फ़िंगरप्रिंट (WebAuthn) समर्थित नहीं है।',
+          sendOtp: 'OTP भेजें',
           sendingOtp: 'OTP भेजा जा रहा है...',
-          resendIn: 'पुनः भेजें ({s}s)',
-          signup: 'Signup',
-          creatingAccount: 'Neon में खाता बन रहा है...',
+          resendOtp: 'OTP फिर से भेजें',
+          resendIn: '{s} सेकंड में समाप्त',
+          otpExpired: 'OTP समाप्त हो गया! कृपया नया OTP भेजें।',
+          signup: 'साइन अप',
+          creatingAccount: 'Neon में आपका खाता बन रहा है...',
           accountCreated: 'खाता बन गया! रीडायरेक्ट हो रहा है...',
-          otpSent: 'आपके ईमेल पर OTP भेजा गया।',
-          emailRequired: 'कृपया सही ईमेल दर्ज करें।',
+          otpSent: 'OTP भेज दिया गया! 1 मिनट के लिए मान्य।',
+          emailRequired: 'कृपया सही ईमेल पता दर्ज करें।',
+          emailDisposable: 'अस्थायी/नकली ईमेल की अनुमति नहीं है।',
           otpRequired: 'कृपया 6-अंकीय OTP दर्ज करें।',
           otpInvalid: 'गलत या समय-समाप्त OTP।',
-          sendFailed: 'OTP नहीं भेजा जा सका।',
-          rateLimited: 'बहुत अधिक प्रयास। कृपया प्रतीक्षा करें।'
+          sendFailed: 'OTP नहीं भेजा जा सका। फिर कोशिश करें।',
+          rateLimited: 'बहुत अधिक प्रयास। कृपया कुछ देर प्रतीक्षा करें।'
         },
         ar: {
           contactTitle: 'تحقق من بريدك الإلكتروني',
-          contactSubtitle: 'أدخل بريدك الإلكتروني لتلقي رمز OTP مكون من 6 أرقام.',
+          contactSubtitle: 'أدخل بريدك الإلكتروني، وتحقق من بصمة الإصبع، وأدخل رمز OTP المكون من 6 أرقام خلال دقيقة واحدة.',
           emailLabel: 'البريد الإلكتروني',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'رمز OTP الخاص بك',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'التحقق من البصمة (إلزامي)',
+          fpVerifyBtn: 'التحقق من بصمة Google',
+          fpRequiredState: 'إلزامي',
+          fpVerifiedState: 'تم التحقق',
+          fpVerifiedMsg: 'تم التحقق من البصمة بنجاح.',
+          fpNeededMsg: 'يرجى التحقق من بصمة Google أولاً.',
+          fpNotSupported: 'بصمة الإصبع (WebAuthn) غير مدعومة على هذا الجهاز.',
+          sendOtp: 'إرسال OTP',
           sendingOtp: 'جارٍ إرسال الرمز...',
-          resendIn: 'إعادة الإرسال ({s}s)',
-          signup: 'Signup',
-          creatingAccount: 'جارٍ إنشاء الحساب في Neon...',
+          resendOtp: 'إعادة إرسال OTP',
+          resendIn: 'ينتهي خلال {s}ث',
+          otpExpired: 'انتهت صلاحية OTP! يرجى إرسال رمز جديد.',
+          signup: 'إنشاء حساب',
+          creatingAccount: 'جارٍ إنشاء حسابك في Neon...',
           accountCreated: 'تم إنشاء الحساب! جارٍ التحويل...',
-          otpSent: 'تم إرسال الرمز إلى بريدك الإلكتروني.',
+          otpSent: 'تم إرسال OTP! صالح لمدة دقيقة واحدة.',
           emailRequired: 'يرجى إدخال بريد إلكتروني صحيح.',
-          otpRequired: 'يرجى إدخال الرمز المكون من 6 أرقام.',
-          otpInvalid: 'الرمز غير صحيح أو منتهي الصلاحية.',
-          sendFailed: 'تعذر إرسال الرمز.',
-          rateLimited: 'محاولات كثيرة جدًا. يرجى الانتظار.'
+          emailDisposable: 'غير مسموح بالبريد المؤقت أو الوهمي.',
+          otpRequired: 'يرجى إدخال رمز OTP المكون من 6 أرقام.',
+          otpInvalid: 'رمز OTP غير صحيح أو منتهي الصلاحية.',
+          sendFailed: 'تعذر إرسال OTP. حاول مرة أخرى.',
+          rateLimited: 'محاولات كثيرة جدًا. يرجى الانتظار قليلًا.'
         },
         es: {
           contactTitle: 'Verifica tu correo',
-          contactSubtitle: 'Ingresa tu correo para recibir un código OTP de 6 dígitos.',
+          contactSubtitle: 'Ingresa tu correo, verifica tu huella y escribe el código OTP de 6 dígitos en 1 minuto.',
           emailLabel: 'Correo',
           emailPlaceholder: 'tu@ejemplo.com',
           otpLabel: 'Tu OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'Verificación de huella (Obligatorio)',
+          fpVerifyBtn: 'Verificar huella de Google',
+          fpRequiredState: 'Obligatorio',
+          fpVerifiedState: 'Verificado',
+          fpVerifiedMsg: 'Huella verificada.',
+          fpNeededMsg: 'Por favor verifica tu huella de Google primero.',
+          fpNotSupported: 'La huella (WebAuthn) no es compatible en este dispositivo.',
+          sendOtp: 'Enviar OTP',
           sendingOtp: 'Enviando OTP...',
-          resendIn: 'Reenviar ({s}s)',
-          signup: 'Signup',
+          resendOtp: 'Enviar OTP de nuevo',
+          resendIn: 'Expira en {s}s',
+          otpExpired: '¡OTP expirado! Envía un nuevo OTP.',
+          signup: 'Registrarse',
           creatingAccount: 'Creando tu cuenta en Neon...',
           accountCreated: '¡Cuenta creada! Redirigiendo...',
-          otpSent: 'OTP enviado a tu correo.',
-          emailRequired: 'Ingresa un correo válido.',
-          otpRequired: 'Ingresa el OTP de 6 dígitos.',
-          otpInvalid: 'OTP inválido o vencido.',
-          sendFailed: 'No se pudo enviar el OTP.',
+          otpSent: '¡OTP enviado! Válido por 1 minuto.',
+          emailRequired: 'Ingresa una dirección de correo válida.',
+          emailDisposable: 'No se permiten correos temporales o falsos.',
+          otpRequired: 'Ingresa el código OTP de 6 dígitos.',
+          otpInvalid: 'OTP inválido o expirado.',
+          sendFailed: 'No se pudo enviar el OTP. Intenta de nuevo.',
           rateLimited: 'Demasiados intentos. Espera un momento.'
         },
         fr: {
           contactTitle: 'Vérifiez votre e-mail',
-          contactSubtitle: 'Entrez votre e-mail pour recevoir un code OTP à 6 chiffres.',
+          contactSubtitle: 'Entrez votre e-mail, vérifiez votre empreinte et saisissez le code OTP à 6 chiffres en 1 minute.',
           emailLabel: 'E-mail',
           emailPlaceholder: 'vous@exemple.com',
           otpLabel: 'Votre OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
-          sendingOtp: 'Envoi du code...',
-          resendIn: 'Renvoyer ({s}s)',
-          signup: 'Signup',
-          creatingAccount: 'Création du compte dans Neon...',
+          fpLabel: 'Vérification par empreinte (Obligatoire)',
+          fpVerifyBtn: 'Vérifier l’empreinte Google',
+          fpRequiredState: 'Obligatoire',
+          fpVerifiedState: 'Vérifié',
+          fpVerifiedMsg: 'Empreinte vérifiée.',
+          fpNeededMsg: 'Veuillez d’abord vérifier votre empreinte Google.',
+          fpNotSupported: 'L’empreinte (WebAuthn) n’est pas prise en charge sur cet appareil.',
+          sendOtp: 'Envoyer OTP',
+          sendingOtp: 'Envoi de l’OTP...',
+          resendOtp: 'Renvoyer OTP',
+          resendIn: 'Expire dans {s}s',
+          otpExpired: 'OTP expiré ! Veuillez envoyer un nouveau code.',
+          signup: 'S’inscrire',
+          creatingAccount: 'Création de votre compte dans Neon...',
           accountCreated: 'Compte créé ! Redirection...',
-          otpSent: 'OTP envoyé à votre e-mail.',
-          emailRequired: 'Entrez une adresse e-mail valide.',
-          otpRequired: 'Entrez le code OTP à 6 chiffres.',
+          otpSent: 'OTP envoyé ! Valable 1 minute.',
+          emailRequired: 'Veuillez entrer une adresse e-mail valide.',
+          emailDisposable: 'Les e-mails temporaires ou factices sont interdits.',
+          otpRequired: 'Veuillez saisir le code OTP à 6 chiffres.',
           otpInvalid: 'OTP invalide ou expiré.',
-          sendFailed: 'Échec de l’envoi du code.',
-          rateLimited: 'Trop de tentatives. Patientez.'
+          sendFailed: 'Impossible d’envoyer l’OTP. Réessayez.',
+          rateLimited: 'Trop de tentatives. Patientez un instant.'
         },
         de: {
           contactTitle: 'E-Mail bestätigen',
-          contactSubtitle: 'Gib deine E-Mail ein, um einen 6-stelligen OTP-Code zu erhalten.',
+          contactSubtitle: 'Gib deine E-Mail ein, bestätige deinen Fingerabdruck und gib den 6-stelligen OTP innerhalb von 1 Minute ein.',
           emailLabel: 'E-Mail',
           emailPlaceholder: 'du@beispiel.de',
           otpLabel: 'Dein OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'Fingerabdruck-Verifizierung (Erforderlich)',
+          fpVerifyBtn: 'Google-Fingerabdruck prüfen',
+          fpRequiredState: 'Erforderlich',
+          fpVerifiedState: 'Verifiziert',
+          fpVerifiedMsg: 'Fingerabdruck verifiziert.',
+          fpNeededMsg: 'Bitte verifiziere zuerst deinen Google-Fingerabdruck.',
+          fpNotSupported: 'Fingerabdruck (WebAuthn) wird auf diesem Gerät nicht unterstützt.',
+          sendOtp: 'OTP senden',
           sendingOtp: 'OTP wird gesendet...',
-          resendIn: 'Erneut senden ({s}s)',
-          signup: 'Signup',
+          resendOtp: 'OTP erneut senden',
+          resendIn: 'Läuft in {s}s ab',
+          otpExpired: 'OTP abgelaufen! Bitte sende einen neuen Code.',
+          signup: 'Registrieren',
           creatingAccount: 'Konto wird in Neon erstellt...',
           accountCreated: 'Konto erstellt! Weiterleitung...',
-          otpSent: 'OTP wurde an deine E-Mail gesendet.',
-          emailRequired: 'Bitte gültige E-Mail eingeben.',
-          otpRequired: 'Bitte 6-stelligen OTP eingeben.',
+          otpSent: 'OTP gesendet! 1 Minute gültig.',
+          emailRequired: 'Bitte eine gültige E-Mail-Adresse eingeben.',
+          emailDisposable: 'Temporäre oder gefälschte E-Mails sind nicht erlaubt.',
+          otpRequired: 'Bitte den 6-stelligen OTP eingeben.',
           otpInvalid: 'Ungültiger oder abgelaufener OTP.',
           sendFailed: 'OTP konnte nicht gesendet werden.',
-          rateLimited: 'Zu viele Versuche. Bitte warten.'
+          rateLimited: 'Zu viele Versuche. Bitte kurz warten.'
         },
         pt: {
           contactTitle: 'Verifique seu e-mail',
-          contactSubtitle: 'Digite seu e-mail para receber um código OTP de 6 dígitos.',
+          contactSubtitle: 'Digite seu e-mail, verifique a digital e insira o código OTP de 6 dígitos em 1 minuto.',
           emailLabel: 'E-mail',
           emailPlaceholder: 'voce@exemplo.com',
           otpLabel: 'Seu OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'Verificação por Digital (Obrigatório)',
+          fpVerifyBtn: 'Verificar Digital do Google',
+          fpRequiredState: 'Obrigatório',
+          fpVerifiedState: 'Verificado',
+          fpVerifiedMsg: 'Digital verificada.',
+          fpNeededMsg: 'Verifique sua digital do Google primeiro.',
+          fpNotSupported: 'Digital (WebAuthn) não é suportada neste dispositivo.',
+          sendOtp: 'Enviar OTP',
           sendingOtp: 'Enviando OTP...',
-          resendIn: 'Reenviar ({s}s)',
-          signup: 'Signup',
+          resendOtp: 'Enviar OTP novamente',
+          resendIn: 'Expira em {s}s',
+          otpExpired: 'OTP expirado! Envie um novo OTP.',
+          signup: 'Cadastrar',
           creatingAccount: 'Criando sua conta no Neon...',
           accountCreated: 'Conta criada! Redirecionando...',
-          otpSent: 'OTP enviado para seu e-mail.',
-          emailRequired: 'Digite um e-mail válido.',
+          otpSent: 'OTP enviado! Válido por 1 minuto.',
+          emailRequired: 'Digite um endereço de e-mail válido.',
+          emailDisposable: 'E-mails temporários ou falsos não são permitidos.',
           otpRequired: 'Digite o OTP de 6 dígitos.',
           otpInvalid: 'OTP inválido ou expirado.',
           sendFailed: 'Não foi possível enviar o OTP.',
-          rateLimited: 'Muitas tentativas. Aguarde.'
+          rateLimited: 'Muitas tentativas. Aguarde um momento.'
         },
         ru: {
           contactTitle: 'Подтвердите email',
-          contactSubtitle: 'Введите email, чтобы получить 6-значный код OTP.',
+          contactSubtitle: 'Введите email, подтвердите отпечаток пальца и введите 6-значный OTP за 1 минуту.',
           emailLabel: 'Email',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'Ваш OTP',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
+          fpLabel: 'Проверка отпечатка (Обязательно)',
+          fpVerifyBtn: 'Подтвердить отпечаток Google',
+          fpRequiredState: 'Обязательно',
+          fpVerifiedState: 'Подтверждено',
+          fpVerifiedMsg: 'Отпечаток подтверждён.',
+          fpNeededMsg: 'Сначала подтвердите отпечаток Google.',
+          fpNotSupported: 'Отпечаток (WebAuthn) не поддерживается на этом устройстве.',
+          sendOtp: 'Отправить OTP',
           sendingOtp: 'Отправка OTP...',
-          resendIn: 'Повторить ({s}s)',
-          signup: 'Signup',
+          resendOtp: 'Отправить OTP снова',
+          resendIn: 'Истекает через {s}с',
+          otpExpired: 'OTP истёк! Отправьте новый код.',
+          signup: 'Регистрация',
           creatingAccount: 'Создание аккаунта в Neon...',
           accountCreated: 'Аккаунт создан! Перенаправление...',
-          otpSent: 'OTP отправлен на ваш email.',
+          otpSent: 'OTP отправлен! Действует 1 минуту.',
           emailRequired: 'Введите корректный email.',
+          emailDisposable: 'Временные и фейковые email запрещены.',
           otpRequired: 'Введите 6-значный OTP.',
           otpInvalid: 'Неверный или истёкший OTP.',
-          sendFailed: 'Не удалось отправить OTP.',
-          rateLimited: 'Слишком много попыток. Подождите.'
+          sendFailed: 'Не удалось отправить OTP. Попробуйте снова.',
+          rateLimited: 'Слишком много попыток. Подождите немного.'
         },
         ja: {
           contactTitle: 'メールを確認',
-          contactSubtitle: '6桁のOTPを受け取るためにメールアドレスを入力してください。',
+          contactSubtitle: 'メールを入力し、指紋認証を完了して、1分以内に6桁のOTPを入力してください。',
           emailLabel: 'メール',
           emailPlaceholder: 'you@example.com',
           otpLabel: 'OTPコード',
           otpPlaceholder: '000000',
-          sendOtp: 'Send OTP',
-          sendingOtp: 'OTP送信中...',
-          resendIn: '再送信 ({s}s)',
-          signup: 'Signup',
-          creatingAccount: 'Neonでアカウント作成中...',
-          accountCreated: '作成完了！移動中...',
-          otpSent: 'メールにOTPを送信しました。',
+          fpLabel: '指紋認証（必須）',
+          fpVerifyBtn: 'Google指紋を認証',
+          fpRequiredState: '必須',
+          fpVerifiedState: '認証済み',
+          fpVerifiedMsg: '指紋認証が完了しました。',
+          fpNeededMsg: '先にGoogle指紋認証を完了してください。',
+          fpNotSupported: 'この端末/ブラウザは指紋認証（WebAuthn）に対応していません。',
+          sendOtp: 'OTPを送信',
+          sendingOtp: 'OTPを送信中...',
+          resendOtp: 'OTPを再送信',
+          resendIn: 'あと{s}秒で期限切れ',
+          otpExpired: 'OTPの有効期限が切れました！再送信してください。',
+          signup: '登録する',
+          creatingAccount: 'Neonでアカウントを作成中...',
+          accountCreated: 'アカウントを作成しました！移動中...',
+          otpSent: 'OTPを送信しました！有効期限は1分です。',
           emailRequired: '有効なメールアドレスを入力してください。',
+          emailDisposable: '使い捨て/偽のメールアドレスは使用できません。',
           otpRequired: '6桁のOTPを入力してください。',
           otpInvalid: 'OTPが無効または期限切れです。',
-          sendFailed: 'OTPを送信できませんでした。',
-          rateLimited: '試行回数が多すぎます。お待ちください。'
+          sendFailed: 'OTPを送信できませんでした。再試行してください。',
+          rateLimited: '試行回数が多すぎます。しばらくお待ちください。'
         }
       });
 
       const DRAFT_KEY = 'plivqo_signup_draft_v1';
       const USER_SESSION_KEY = 'plivqo_user_session_v1';
       const SEND_OTP_API = window.PLIVQO_SEND_OTP_API || '/api/send-otp';
-      const VERIFY_SIGNUP_API = window.PLIVQO_VERIFY_SIGNUP_API || '/api/neon/auth/verify-signup';
+      const VERIFY_OTP_API = window.PLIVQO_VERIFY_OTP_API || '/api/verify-otp';
 
       const logoFrame = document.getElementById('logoFrame');
       const brandLogo = document.getElementById('brandLogo');
@@ -1109,17 +1304,23 @@
       const form = document.getElementById('signupContactForm');
       const emailInput = document.getElementById('emailInput');
       const otpInput = document.getElementById('otpInput');
+      const otpTimerBadge = document.getElementById('otpTimerBadge');
       const emailHint = document.getElementById('emailHint');
       const otpHint = document.getElementById('otpHint');
+      const fpBtn = document.getElementById('fpBtn');
+      const fpState = document.getElementById('fpState');
+      const fpHint = document.getElementById('fpHint');
       const syncStatus = document.getElementById('neonSyncStatus');
       const actionBtn = document.getElementById('actionBtn');
 
       let pendingLang = I18n.getCode();
-      let cooldownLeft = 0;
+      let cooldownLeft = 0; // 60 seconds strictly
       let cooldownTimer = null;
-      let isBusy = false;
+      let otpExpired = false;
       let otpSentOnce = false;
+      let isBusy = false;
       let lastAutoVerifiedOtp = '';
+      let fingerprintData = null; // { credentialId, deviceHash }
 
       brandLogo.addEventListener('error', () => logoFrame.classList.add('fallback'));
       if (brandLogo.complete && brandLogo.naturalWidth === 0) logoFrame.classList.add('fallback');
@@ -1128,6 +1329,7 @@
         const code = I18n.getCode();
         langCurrentLabel.textContent = I18n.LANGS[code] || 'English';
         langSvgCode.textContent = code.toUpperCase();
+        fpState.textContent = fingerprintData ? I18n.t('fpVerifiedState') : I18n.t('fpRequiredState');
         refreshActionButtonLabel();
       }
 
@@ -1146,7 +1348,7 @@
       function refreshActionButtonLabel() {
         if (isBusy) return;
         const otp = Guard.sanitizeOtp(otpInput.value);
-        if (otp.length === 6) {
+        if (otp.length === 6 && !otpExpired) {
           actionBtn.disabled = false;
           setBtnContent(I18n.t('signup'), false);
           return;
@@ -1157,19 +1359,31 @@
           return;
         }
         actionBtn.disabled = false;
-        setBtnContent(I18n.t('sendOtp'), false);
+        setBtnContent(otpSentOnce ? I18n.t('resendOtp') : I18n.t('sendOtp'), false);
       }
 
-      function startCooldown(seconds = 45) {
+      function startOneMinuteTimer() {
         clearInterval(cooldownTimer);
-        cooldownLeft = seconds;
+        cooldownLeft = 60;
+        otpExpired = false;
+        otpTimerBadge.className = 'timer-badge';
+        otpTimerBadge.textContent = `${cooldownLeft}s`;
         refreshActionButtonLabel();
+
         cooldownTimer = setInterval(() => {
           cooldownLeft -= 1;
           if (cooldownLeft <= 0) {
             cooldownLeft = 0;
+            otpExpired = true;
             clearInterval(cooldownTimer);
+            otpTimerBadge.className = 'timer-badge expired';
+            otpTimerBadge.textContent = '0s';
+            otpHint.className = 'hint error';
+            otpHint.textContent = I18n.t('otpExpired');
+            refreshActionButtonLabel();
+            return;
           }
+          otpTimerBadge.textContent = `${cooldownLeft}s`;
           refreshActionButtonLabel();
         }, 1000);
       }
@@ -1209,10 +1423,7 @@
       langBtn.addEventListener('click', openLangModal);
       closeLangModal.addEventListener('click', closeModal);
       cancelLangBtn.addEventListener('click', closeModal);
-      langModal.addEventListener('click', (e) => {
-        if (e.target === langModal) closeModal();
-      });
-
+      langModal.addEventListener('click', (e) => { if (e.target === langModal) closeModal(); });
       saveLangBtn.addEventListener('click', () => {
         I18n.setLang(pendingLang);
         syncLangHeader();
@@ -1225,9 +1436,7 @@
           if (!raw) return {};
           const parsed = JSON.parse(raw);
           return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (_) {
-          return {};
-        }
+        } catch (_) { return {}; }
       }
 
       function saveDraft(extra) {
@@ -1239,11 +1448,38 @@
         return merged;
       }
 
-      // Restore email if present
       const existingDraft = readDraft();
-      if (existingDraft.email) {
-        emailInput.value = Guard.sanitizeEmail(existingDraft.email);
-      }
+      if (existingDraft.email) emailInput.value = Guard.sanitizeEmail(existingDraft.email);
+
+      // Fingerprint button click
+      fpBtn.addEventListener('click', async () => {
+        const email = Guard.sanitizeEmail(emailInput.value);
+        if (!Guard.isValidEmail(email)) {
+          emailHint.className = 'hint error';
+          emailHint.textContent = I18n.t('emailRequired');
+          emailInput.focus();
+          return;
+        }
+        fpHint.textContent = '';
+        fpHint.className = 'hint';
+
+        try {
+          const data = await Guard.verifyGoogleFingerprint(email);
+          fingerprintData = data;
+          fpBtn.classList.add('verified');
+          fpState.textContent = I18n.t('fpVerifiedState');
+          fpHint.className = 'hint ok';
+          fpHint.textContent = I18n.t('fpVerifiedMsg');
+        } catch (err) {
+          fingerprintData = null;
+          fpBtn.classList.remove('verified');
+          fpState.textContent = I18n.t('fpRequiredState');
+          fpHint.className = 'hint error';
+          fpHint.textContent = err && err.message === 'NO_WEBAUTHN'
+            ? I18n.t('fpNotSupported')
+            : I18n.t('fpNeededMsg');
+        }
+      });
 
       async function sendOtp() {
         if (isBusy || cooldownLeft > 0) return;
@@ -1257,7 +1493,7 @@
         const email = Guard.sanitizeEmail(emailInput.value);
         emailInput.value = email;
         emailHint.textContent = '';
-        emailHint.className = 'hint';
+        otpHint.textContent = '';
         syncStatus.textContent = '';
         syncStatus.className = 'sync-status';
 
@@ -1268,13 +1504,20 @@
           return;
         }
 
-        saveDraft({ email, lang: I18n.getCode() });
+        if (Guard.isDisposableEmail(email)) {
+          emailHint.className = 'hint error';
+          emailHint.textContent = I18n.t('emailDisposable');
+          emailInput.focus();
+          return;
+        }
 
+        saveDraft({ email, lang: I18n.getCode() });
         isBusy = true;
         actionBtn.disabled = true;
         setBtnContent(I18n.t('sendingOtp'), true);
 
         try {
+          const deviceHash = await Guard.getDeviceFingerprintHash();
           const res = await fetch(SEND_OTP_API, {
             method: 'POST',
             credentials: 'include',
@@ -1286,26 +1529,32 @@
             },
             body: JSON.stringify({
               email,
+              deviceHash,
               purpose: 'signup',
               nonce: Guard.getNonce(),
               lang: I18n.getCode()
             })
           });
 
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error('OTP_SEND_FAILED');
+            throw new Error(data.error || 'OTP_SEND_FAILED');
           }
 
           otpSentOnce = true;
+          otpInput.value = '';
+          lastAutoVerifiedOtp = '';
           syncStatus.className = 'sync-status ok';
           syncStatus.textContent = I18n.t('otpSent');
           otpInput.focus();
           isBusy = false;
-          startCooldown(45);
-        } catch (_) {
+          startOneMinuteTimer();
+        } catch (err) {
           isBusy = false;
           syncStatus.className = 'sync-status error';
-          syncStatus.textContent = I18n.t('sendFailed');
+          syncStatus.textContent = err.message && err.message !== 'OTP_SEND_FAILED'
+            ? err.message
+            : I18n.t('sendFailed');
           refreshActionButtonLabel();
         }
       }
@@ -1336,6 +1585,19 @@
           return;
         }
 
+        if (Guard.isDisposableEmail(email)) {
+          emailHint.className = 'hint error';
+          emailHint.textContent = I18n.t('emailDisposable');
+          emailInput.focus();
+          return;
+        }
+
+        if (otpExpired) {
+          otpHint.className = 'hint error';
+          otpHint.textContent = I18n.t('otpExpired');
+          return;
+        }
+
         if (otp.length !== 6) {
           otpHint.className = 'hint error';
           otpHint.textContent = I18n.t('otpRequired');
@@ -1343,15 +1605,22 @@
           return;
         }
 
-        const draft = saveDraft({ email, lang: I18n.getCode() });
+        // Strict requirement: Google Fingerprint must be verified before account creation
+        if (!fingerprintData || !fingerprintData.credentialId) {
+          fpHint.className = 'hint error';
+          fpHint.textContent = I18n.t('fpNeededMsg');
+          fpBtn.focus();
+          return;
+        }
 
+        const draft = saveDraft({ email, lang: I18n.getCode() });
         isBusy = true;
         actionBtn.disabled = true;
         setBtnContent(I18n.t('signup'), true);
         syncStatus.textContent = I18n.t('creatingAccount');
 
         try {
-          const res = await fetch(VERIFY_SIGNUP_API, {
+          const res = await fetch(VERIFY_OTP_API, {
             method: 'POST',
             credentials: 'include',
             cache: 'no-store',
@@ -1366,7 +1635,9 @@
               email,
               otp,
               lang: I18n.getCode(),
-              nonce: Guard.getNonce()
+              nonce: Guard.getNonce(),
+              fingerprintCredentialId: fingerprintData.credentialId,
+              deviceHash: fingerprintData.deviceHash
             })
           });
 
@@ -1375,29 +1646,28 @@
             throw new Error(data.error || 'OTP_INVALID');
           }
 
-          if (data.user || data.token) {
-            try {
-              localStorage.setItem(USER_SESSION_KEY, JSON.stringify({
-                user: data.user || { name: draft.name, username: draft.username, email },
-                synced_at: new Date().toISOString()
-              }));
-              localStorage.removeItem(DRAFT_KEY);
-              sessionStorage.removeItem(DRAFT_KEY);
-            } catch (_) {}
-          }
+          clearInterval(cooldownTimer);
+          try {
+            localStorage.setItem(USER_SESSION_KEY, JSON.stringify({
+              user: data.user || { name: draft.name, username: draft.username, email },
+              synced_at: new Date().toISOString()
+            }));
+            localStorage.removeItem(DRAFT_KEY);
+            sessionStorage.removeItem(DRAFT_KEY);
+          } catch (_) {}
 
           syncStatus.className = 'sync-status ok';
           syncStatus.textContent = I18n.t('accountCreated');
 
           setTimeout(() => {
             Guard.safeRedirect('index.html');
-          }, 900);
-        } catch (_) {
+          }, 800);
+        } catch (err) {
           isBusy = false;
           otpHint.className = 'hint error';
-          otpHint.textContent = I18n.t('otpInvalid');
+          otpHint.textContent = err.message || I18n.t('otpInvalid');
           syncStatus.className = 'sync-status error';
-          syncStatus.textContent = I18n.t('otpInvalid');
+          syncStatus.textContent = err.message || I18n.t('otpInvalid');
           refreshActionButtonLabel();
         }
       }
@@ -1408,10 +1678,10 @@
         otpHint.textContent = '';
         refreshActionButtonLabel();
 
-        if (clean.length === 6 && clean !== lastAutoVerifiedOtp) {
+        if (clean.length === 6 && !otpExpired && clean !== lastAutoVerifiedOtp && fingerprintData) {
           lastAutoVerifiedOtp = clean;
           setTimeout(() => {
-            if (Guard.sanitizeOtp(otpInput.value).length === 6 && Guard.isValidEmail(Guard.sanitizeEmail(emailInput.value))) {
+            if (Guard.sanitizeOtp(otpInput.value).length === 6 && !otpExpired && fingerprintData) {
               verifyAndSignup();
             }
           }, 250);
@@ -1429,7 +1699,7 @@
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const otp = Guard.sanitizeOtp(otpInput.value);
-        if (otp.length === 6) {
+        if (otp.length === 6 && !otpExpired) {
           verifyAndSignup();
         } else {
           sendOtp();
@@ -1438,7 +1708,6 @@
 
       window.addEventListener('autro:lang-changed', syncLangHeader);
       window.addEventListener('autro:lang-updated', syncLangHeader);
-
       syncLangHeader();
       I18n.applyDOM();
     })();
