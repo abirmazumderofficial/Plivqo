@@ -1554,6 +1554,143 @@ commentSheet?.addEventListener('click', (e) => {
   }
 });
 
+function playReactionSound(isUndo) {
+  try {
+    const aud = isUndo ? undoAudio : doAudio;
+    aud.currentTime = 0;
+    aud.play().catch(() => {});
+  } catch (_) {}
+}
+
+function isOwnCommentItem(c) {
+  const myId = String(currentUser?.id || '').trim();
+  const cId = String(c?.userId || '').trim();
+  if (myId && cId) return myId === cId;
+  const myName = String(currentUser?.name || '').trim().toLowerCase();
+  const cName = String(c?.author || '').trim().toLowerCase();
+  return Boolean(myName && cName && myName === cName);
+}
+
+function renderCommentsList() {
+  if (!commentSheetBody) return;
+  const comments = getPostComments(activeCommentPostId).slice();
+  if (commentSheetCount) commentSheetCount.textContent = String(comments.length);
+
+  const sorted = comments.sort((a, b) => {
+    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+    return commentSortMode === 'new'
+      ? Number(b.createdAt || 0) - Number(a.createdAt || 0)
+      : Number(a.createdAt || 0) - Number(b.createdAt || 0);
+  });
+
+  document.querySelectorAll('.comment-sort-option').forEach((opt) => {
+    opt.classList.toggle('active', opt.dataset.sort === commentSortMode);
+  });
+
+  if (!sorted.length) {
+    commentSheetBody.innerHTML = `
+      <div class="comment-empty">
+        <h3>No comments yet</h3>
+        <p>Say something to start the conversation</p>
+      </div>
+    `;
+    return;
+  }
+
+  commentSheetBody.innerHTML = sorted.map((c) => {
+    const isOwn = isOwnCommentItem(c);
+    const author = escapeHTML(c.author || currentUser?.name || FALLBACK_NAME);
+    const avatar = isSafeUrl(c.avatar)
+      ? `<img src="${escapeHTML(c.avatar)}" alt="${author}" />`
+      : escapeHTML(getInitial(author));
+    const loveCount = Number(c.loveCount || 0);
+    const dislikeCount = Number(c.dislikeCount || 0);
+    const isLove = c.userReaction === 'love';
+    const isDislike = c.userReaction === 'dislike';
+
+    return `
+      <div class="comment-item" data-comment-id="${escapeHTML(c.id)}">
+        <div class="comment-avatar">${avatar}</div>
+        <div class="comment-content">
+          <div class="comment-meta">
+            <span class="comment-author">${author}</span>
+            ${isOwn ? '<span class="comment-badge">Author</span>' : ''}
+            ${c.pinned ? '<span class="comment-badge pinned">Pinned</span>' : ''}
+            <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
+          </div>
+          <div class="comment-text">${escapeHTML(c.text)}</div>
+          <div class="comment-actions">
+            <button type="button" class="comment-react-btn comment-love-btn ${isLove ? 'active-love' : ''}" data-comment-id="${escapeHTML(c.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>${loveCount > 0 ? loveCount : ''}</span>
+            </button>
+            <button type="button" class="comment-react-btn comment-dislike-btn ${isDislike ? 'active-dislike' : ''}" data-comment-id="${escapeHTML(c.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+              <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
+            </button>
+            ${isOwn ? `
+              <button type="button" class="comment-pin-btn" data-comment-id="${escapeHTML(c.id)}">
+                ${c.pinned ? 'Unpin' : 'Pin'}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+commentSheetBody?.addEventListener('click', (e) => {
+  if (!activeCommentPostId) return;
+  const loveBtn = e.target.closest('.comment-love-btn');
+  const dislikeBtn = e.target.closest('.comment-dislike-btn');
+  const pinBtn = e.target.closest('.comment-pin-btn');
+
+  const map = readCommentsMap();
+  const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
+
+  if (loveBtn || dislikeBtn) {
+    const type = loveBtn ? 'love' : 'dislike';
+    const cid = (loveBtn || dislikeBtn).dataset.commentId;
+    const item = list.find((x) => String(x.id) === String(cid));
+    if (!item) return;
+
+    const prev = item.userReaction || null;
+    let isUndo = false;
+    if (prev === type) {
+      item.userReaction = null;
+      if (type === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
+      else item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
+      isUndo = true;
+    } else {
+      if (prev === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
+      if (prev === 'dislike') item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
+      item.userReaction = type;
+      if (type === 'love') item.loveCount = Number(item.loveCount || 0) + 1;
+      else item.dislikeCount = Number(item.dislikeCount || 0) + 1;
+    }
+
+    map[activeCommentPostId] = list;
+    saveCommentsMap(map);
+    playReactionSound(isUndo);
+    renderCommentsList();
+    return;
+  }
+
+  if (pinBtn) {
+    const cid = pinBtn.dataset.commentId;
+    const item = list.find((x) => String(x.id) === String(cid));
+    if (!item || !isOwnCommentItem(item)) return;
+    const nextPin = !item.pinned;
+    list.forEach((x) => { x.pinned = false; });
+    item.pinned = nextPin;
+    map[activeCommentPostId] = list;
+    saveCommentsMap(map);
+    renderCommentsList();
+    showToast(nextPin ? 'Comment pinned' : 'Comment unpinned');
+  }
+});
+
 commentForm?.addEventListener('submit', (e) => {
   e.preventDefault();
   if (!commentInput || !activeCommentPostId) return;
@@ -1564,9 +1701,14 @@ commentForm?.addEventListener('submit', (e) => {
   const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
   list.push({
     id: 'c_' + Date.now(),
+    userId: currentUser?.id || '',
     author: currentUser?.name || FALLBACK_NAME,
     avatar: currentUser?.avatar_url || '',
     text,
+    pinned: false,
+    loveCount: 0,
+    dislikeCount: 0,
+    userReaction: null,
     createdAt: Date.now()
   });
   map[activeCommentPostId] = list;
