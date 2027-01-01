@@ -146,6 +146,10 @@
       background: var(--surface);
     }
 
+    html[dir="rtl"] .back-btn svg {
+      transform: rotate(180deg);
+    }
+
     .page-title {
       font-size: 1.2rem;
       font-weight: 700;
@@ -306,7 +310,7 @@
       cursor: pointer;
     }
 
-    /* Bottom Sheet Editor (3rd Screenshot Style) */
+    /* Bottom Sheet Editor */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -381,6 +385,7 @@
       color: var(--link);
       text-decoration: none;
       font-weight: 500;
+      margin-inline-start: 4px;
     }
 
     .sheet-cooldown {
@@ -425,7 +430,7 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Bottom Navigation (2nd Screenshot Design: NO border around Profile avatar) */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -611,7 +616,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Bottom Navigation (2nd Screenshot Design: NO border around Profile avatar) -->
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Primary">
     <a href="own-profile.html" class="nav-item active" id="navProfile">
       <span class="nav-avatar-slot" id="navProfileAvatar">
@@ -665,6 +670,8 @@
           usernameRule: 'You can change your username once every 15 days.',
           bioRule: 'You can update your bio anytime.',
           cooldownMsg: 'You can change this again in {days} day(s).',
+          invalidName: 'Please enter a valid name.',
+          invalidUsername: 'Username must be 3–30 chars (a-z, 0-9, _, .).',
           copied: 'Profile link copied', saved: 'Saved'
         },
         bn: {
@@ -676,6 +683,8 @@
           usernameRule: '১৫ দিন পর পর ইউজারনেম পরিবর্তন করতে পারবেন।',
           bioRule: 'Bio যখন তখন পরিবর্তন করা যাবে।',
           cooldownMsg: '{days} দিন পর আবার পরিবর্তন করতে পারবেন।',
+          invalidName: 'সঠিক নাম লিখুন।',
+          invalidUsername: 'ইউজারনেম ৩–৩০ অক্ষরের হতে হবে (a-z, 0-9, _, .)।',
           copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে', saved: 'সেভ হয়েছে'
         },
         hi: {
@@ -687,6 +696,8 @@
           usernameRule: 'आप हर 15 दिन में अपना यूज़रनेम बदल सकते हैं।',
           bioRule: 'आप Bio कभी भी बदल सकते हैं।',
           cooldownMsg: '{days} दिन बाद फिर बदल सकेंगे।',
+          invalidName: 'कृपया सही नाम दर्ज करें।',
+          invalidUsername: 'यूज़रनेम 3–30 अक्षरों का होना चाहिए (a-z, 0-9, _, .)।',
           copied: 'लिंक कॉपी किया गया', saved: 'सहेजा गया'
         },
         ar: {
@@ -698,6 +709,8 @@
           usernameRule: 'يمكنك تغيير اسم المستخدم مرة كل 15 يومًا.',
           bioRule: 'يمكنك تغيير Bio في أي وقت.',
           cooldownMsg: 'يمكنك التغيير مرة أخرى بعد {days} يوم.',
+          invalidName: 'يرجى إدخال اسم صحيح.',
+          invalidUsername: 'يجب أن يكون اسم المستخدم من 3 إلى 30 حرفًا.',
           copied: 'تم نسخ الرابط', saved: 'تم الحفظ'
         },
         es: {
@@ -709,6 +722,8 @@
           usernameRule: 'Puedes cambiar tu nombre de usuario cada 15 días.',
           bioRule: 'Puedes cambiar tu Bio cuando quieras.',
           cooldownMsg: 'Podrás cambiarlo de nuevo en {days} día(s).',
+          invalidName: 'Ingresa un nombre válido.',
+          invalidUsername: 'El usuario debe tener entre 3 y 30 caracteres.',
           copied: 'Enlace copiado', saved: 'Guardado'
         },
         fr: {
@@ -720,6 +735,8 @@
           usernameRule: 'Vous pouvez modifier votre nom d’utilisateur tous les 15 jours.',
           bioRule: 'Vous pouvez modifier votre Bio à tout moment.',
           cooldownMsg: 'Modification possible dans {days} jour(s).',
+          invalidName: 'Veuillez entrer un nom valide.',
+          invalidUsername: 'Le nom d’utilisateur doit contenir 3 à 30 caractères.',
           copied: 'Lien copié', saved: 'Enregistré'
         },
         de: {
@@ -731,6 +748,8 @@
           usernameRule: 'Du kannst deinen Benutzernamen alle 15 Tage ändern.',
           bioRule: 'Du kannst deine Bio jederzeit ändern.',
           cooldownMsg: 'Erneut möglich in {days} Tag(en).',
+          invalidName: 'Bitte einen gültigen Namen eingeben.',
+          invalidUsername: 'Der Benutzername muss 3–30 Zeichen lang sein.',
           copied: 'Link kopiert', saved: 'Gespeichert'
         },
         pt: {
@@ -742,6 +761,8 @@
           usernameRule: 'Você pode alterar seu nome de usuário a cada 15 dias.',
           bioRule: 'Você pode alterar sua Bio quando quiser.',
           cooldownMsg: 'Disponível novamente em {days} dia(s).',
+          invalidName: 'Digite um nome válido.',
+          invalidUsername: 'O usuário deve ter de 3 a 30 caracteres.',
           copied: 'Link copiado', saved: 'Salvo'
         },
         ru: {
@@ -753,6 +774,8 @@
           usernameRule: 'Имя пользователя можно менять раз в 15 дней.',
           bioRule: 'Bio можно менять в любое время.',
           cooldownMsg: 'Повторно доступно через {days} дн.',
+          invalidName: 'Введите корректное имя.',
+          invalidUsername: 'Имя пользователя должно быть от 3 до 30 символов.',
           copied: 'Ссылка скопирована', saved: 'Сохранено'
         },
         ja: {
@@ -764,6 +787,8 @@
           usernameRule: 'ユーザー名は15日に1回変更できます。',
           bioRule: 'Bioはいつでも変更できます。',
           cooldownMsg: 'あと{days}日で変更できます。',
+          invalidName: '有効な名前を入力してください。',
+          invalidUsername: 'ユーザー名は3〜30文字で入力してください。',
           copied: 'リンクをコピーしました', saved: '保存しました'
         }
       };
@@ -822,7 +847,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Editor + Auto-Save Gallery Uploads + 15-Day Cooldown -->
+  <!-- Plivqo Neon Profile Editor + Same Name/Username Sync + 15-Day Cooldown -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -836,11 +861,23 @@
       const UPLOAD_API = window.PLIVQO_NEON_UPLOAD_API || '/api/neon/upload';
       const COOLDOWN_MS = 15 * 24 * 60 * 60 * 1000;
       const FALLBACK_NAME = 'Plivqo user';
+      const FALLBACK_USERNAME = 'plivqo_user';
+
+      const USER_JSON_KEYS = [
+        'plivqo_user_session_v1',
+        'plivqo_neon_user',
+        'pikra_neon_user',
+        'plivqo_profile',
+        'autro_profile',
+        'plivqo_user'
+      ];
+      const DRAFT_JSON_KEYS = ['plivqo_signup_draft_v1'];
 
       let state = {
         id: '',
+        email: '',
         name: FALLBACK_NAME,
-        username: 'plivqo_user',
+        username: FALLBACK_USERNAME,
         bio: '',
         avatar_url: '',
         cover_url: '',
@@ -882,13 +919,40 @@
       }
 
       function sanitizeUsername(raw) {
-        const clean = String(raw || '').toLowerCase().trim().replace(/^@+/, '').replace(/[^a-z0-9._]/g, '');
-        return clean || 'plivqo_user';
+        const clean = String(raw || '')
+          .toLowerCase()
+          .trim()
+          .replace(/^@+/, '')
+          .replace(/[^a-z0-9._]/g, '')
+          .slice(0, 30);
+        return clean || FALLBACK_USERNAME;
+      }
+
+      function isValidUsername(raw) {
+        const clean = String(raw || '').toLowerCase().trim().replace(/^@+/, '');
+        return /^[a-z0-9._]{3,30}$/.test(clean);
       }
 
       function getInitial(name) {
         const clean = String(name || '').trim();
         return clean ? clean.charAt(0).toUpperCase() : 'P';
+      }
+
+      function extractUserObj(raw) {
+        if (!raw) return null;
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed.user || parsed.profile || parsed;
+      }
+
+      function readStorageString(keys) {
+        for (let i = 0; i < keys.length; i++) {
+          try {
+            const v = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
+            if (v && String(v).trim()) return String(v).trim();
+          } catch (_) {}
+        }
+        return '';
       }
 
       function applyAvatar(slot, url, name) {
@@ -931,29 +995,106 @@
 
       function persistCache() {
         try {
-          localStorage.setItem('plivqo_neon_user', JSON.stringify(state));
-          localStorage.setItem('plivqo_neon_name', state.name || FALLBACK_NAME);
+          const payload = {
+            id: state.id || '',
+            email: state.email || '',
+            name: state.name || FALLBACK_NAME,
+            username: state.username || FALLBACK_USERNAME,
+            bio: state.bio || '',
+            avatar_url: state.avatar_url || '',
+            cover_url: state.cover_url || '',
+            name_changed_at: Number(state.name_changed_at || 0),
+            username_changed_at: Number(state.username_changed_at || 0)
+          };
+          localStorage.setItem('plivqo_neon_user', JSON.stringify(payload));
+          localStorage.setItem('plivqo_neon_name', payload.name);
+          localStorage.setItem('plivqo_neon_username', payload.username);
+
+          const rawSession = localStorage.getItem('plivqo_user_session_v1');
+          if (rawSession) {
+            const parsed = JSON.parse(rawSession);
+            if (parsed && typeof parsed === 'object') {
+              parsed.user = {
+                ...(parsed.user || {}),
+                id: payload.id || parsed.user?.id || '',
+                email: payload.email || parsed.user?.email || '',
+                name: payload.name,
+                username: payload.username
+              };
+              localStorage.setItem('plivqo_user_session_v1', JSON.stringify(parsed));
+            }
+          }
+
           if (state.avatar_url) localStorage.setItem('plivqo_neon_avatar_url', state.avatar_url);
           else localStorage.removeItem('plivqo_neon_avatar_url');
+
+          if (state.cover_url) localStorage.setItem('plivqo_neon_cover_url', state.cover_url);
+          else localStorage.removeItem('plivqo_neon_cover_url');
         } catch (_) {}
       }
 
       async function syncNeonPatch(patch) {
         try {
-          await fetch(PROFILE_API, {
+          const res = await fetch(PROFILE_API, {
             method: 'PATCH',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(patch)
           });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            const u = data?.user || data?.profile || data;
+            if (u && typeof u === 'object') {
+              if (u.name) state.name = String(u.name).trim();
+              if (u.username) state.username = sanitizeUsername(u.username);
+              if (typeof u.bio === 'string') state.bio = u.bio;
+            }
+          }
         } catch (_) {}
       }
 
+      function hydrateFromStorage() {
+        for (let i = 0; i < USER_JSON_KEYS.length; i++) {
+          try {
+            const raw = localStorage.getItem(USER_JSON_KEYS[i]) || sessionStorage.getItem(USER_JSON_KEYS[i]);
+            if (!raw) continue;
+            const u = extractUserObj(raw);
+            if (!u || typeof u !== 'object') continue;
+            state = {
+              ...state,
+              id: u.id || state.id,
+              email: u.email || state.email,
+              name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
+              username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
+              bio: u.bio ?? state.bio ?? '',
+              avatar_url: u.avatar_url || u.avatar || u.photo_url || state.avatar_url || '',
+              cover_url: u.cover_url || u.banner_url || u.cover_image || u.cover || state.cover_url || '',
+              name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
+              username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
+            };
+            if (u.name || u.username) break;
+          } catch (_) {}
+        }
+
+        for (let k = 0; k < DRAFT_JSON_KEYS.length; k++) {
+          try {
+            const rawDraft = localStorage.getItem(DRAFT_JSON_KEYS[k]) || sessionStorage.getItem(DRAFT_JSON_KEYS[k]);
+            if (!rawDraft) continue;
+            const d = JSON.parse(rawDraft);
+            if (!d || typeof d !== 'object') continue;
+            if (d.name && state.name === FALLBACK_NAME) state.name = String(d.name).trim();
+            if (d.username && state.username === FALLBACK_USERNAME) state.username = sanitizeUsername(d.username);
+          } catch (_) {}
+        }
+
+        const directName = readStorageString(['plivqo_neon_name', 'plivqo_name', 'autro_name']);
+        const directUser = readStorageString(['plivqo_neon_username', 'plivqo_username', 'autro_username']);
+        if (directName) state.name = directName;
+        if (directUser) state.username = sanitizeUsername(directUser);
+      }
+
       async function loadInitialUser() {
-        try {
-          const raw = localStorage.getItem('plivqo_neon_user');
-          if (raw) Object.assign(state, JSON.parse(raw) || {});
-        } catch (_) {}
+        hydrateFromStorage();
         renderUI();
 
         for (const ep of AUTH_ENDPOINTS) {
@@ -961,16 +1102,17 @@
             const res = await fetch(ep, { credentials: 'include', headers: { Accept: 'application/json' } });
             if (!res.ok) continue;
             const d = await res.json();
-            const u = d?.user || d?.profile || d;
+            const u = extractUserObj(d);
             if (u && (u.id || u.name || u.username || u.avatar_url)) {
               state = {
                 ...state,
                 id: u.id || state.id,
-                name: String(u.name || '').trim() || FALLBACK_NAME,
-                username: sanitizeUsername(u.username || state.username),
+                email: u.email || state.email,
+                name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
+                username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
                 bio: u.bio ?? state.bio ?? '',
-                avatar_url: u.avatar_url ?? state.avatar_url ?? '',
-                cover_url: u.cover_url ?? state.cover_url ?? '',
+                avatar_url: u.avatar_url ?? u.avatar ?? u.photo_url ?? state.avatar_url ?? '',
+                cover_url: u.cover_url ?? u.banner_url ?? u.cover_image ?? u.cover ?? state.cover_url ?? '',
                 name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
                 username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
               };
@@ -1078,12 +1220,19 @@
       });
 
       sheetSaveBtn.addEventListener('click', async () => {
+        const tr = window.PlivqoI18n.t;
+        sheetCooldown.textContent = '';
+
         if (editingField === 'bio') {
           state.bio = sheetTextarea.value.trim();
           await syncNeonPatch({ bio: state.bio });
         } else if (editingField === 'username') {
           const days = getRemainingDays(state.username_changed_at);
           if (days > 0) return;
+          if (!isValidUsername(sheetInput.value)) {
+            sheetCooldown.textContent = tr('invalidUsername');
+            return;
+          }
           const nextUser = sanitizeUsername(sheetInput.value);
           if (nextUser !== state.username) {
             state.username = nextUser;
@@ -1093,7 +1242,11 @@
         } else if (editingField === 'name') {
           const days = getRemainingDays(state.name_changed_at);
           if (days > 0) return;
-          const nextName = sheetInput.value.trim() || FALLBACK_NAME;
+          const nextName = sheetInput.value.trim();
+          if (nextName.length < 1) {
+            sheetCooldown.textContent = tr('invalidName');
+            return;
+          }
           if (nextName !== state.name) {
             state.name = nextName;
             state.name_changed_at = Date.now();
@@ -1104,7 +1257,7 @@
         persistCache();
         renderUI();
         editorSheet.classList.remove('open');
-        showToast(window.PlivqoI18n.t('saved'));
+        showToast(tr('saved'));
       });
 
       async function copyProfileLink() {
@@ -1114,6 +1267,13 @@
       }
       document.getElementById('copyLinkRow').addEventListener('click', copyProfileLink);
       document.getElementById('copyLinkBtn').addEventListener('click', (e) => { e.stopPropagation(); copyProfileLink(); });
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || USER_JSON_KEYS.includes(e.key) || DRAFT_JSON_KEYS.includes(e.key) || e.key.startsWith('plivqo_neon_')) {
+          hydrateFromStorage();
+          renderUI();
+        }
+      });
 
       loadInitialUser();
     })();
