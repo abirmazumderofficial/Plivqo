@@ -1802,22 +1802,33 @@ commentForm?.addEventListener('submit', (e) => {
         return parsed.user || parsed.profile || parsed;
       }
 
+      function normalizeTabName(raw) {
+        const key = String(raw || '').trim().toLowerCase();
+        if (key === 'clips' || key === 'videos' || key === 'mini-videos' || key === 'mini_video' || key === 'mini video') {
+          return 'mini-video';
+        }
+        return key;
+      }
+
       function getPersistedTab() {
-        const valid = ['home', 'Mini video', 'live', 'post'];
+        const valid = ['home', 'mini-video', 'live', 'post'];
         try {
-          const hash = (location.hash || '').replace(/^#/, '').replace(/^tab=/, '').trim().toLowerCase();
+          const hash = normalizeTabName((location.hash || '').replace(/^#/, '').replace(/^tab=/, ''));
           if (valid.includes(hash)) return hash;
-          const q = new URLSearchParams(location.search).get('tab');
-          if (q && valid.includes(q.toLowerCase())) return q.toLowerCase();
-          const saved = (localStorage.getItem(TAB_STORAGE_KEY) || '').toLowerCase();
+
+          const q = normalizeTabName(new URLSearchParams(location.search).get('tab'));
+          if (valid.includes(q)) return q;
+
+          const saved = normalizeTabName(localStorage.getItem(TAB_STORAGE_KEY));
           if (valid.includes(saved)) return saved;
         } catch (_) {}
         return 'home';
       }
 
       function setActiveTabUI(tab) {
-        const valid = ['home', 'Mini video', 'live', 'post'];
-        const nextTab = valid.includes(tab) ? tab : 'home';
+        const valid = ['home', 'mini-video', 'live', 'post'];
+        const normalized = normalizeTabName(tab);
+        const nextTab = valid.includes(normalized) ? normalized : 'home';
         activeTab = nextTab;
         try {
           localStorage.setItem(TAB_STORAGE_KEY, nextTab);
@@ -1825,7 +1836,7 @@ commentForm?.addEventListener('submit', (e) => {
             history.replaceState(null, '', '#tab=' + nextTab);
           }
         } catch (_) {}
-
+      }
         tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
           const isMatch = btn.dataset.tab === nextTab;
           btn.classList.toggle('active', isMatch);
