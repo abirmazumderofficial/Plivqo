@@ -2300,23 +2300,31 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
       tabsEl.addEventListener('pointerup', stopTabDrag);
       tabsEl.addEventListener('pointercancel', stopTabDrag);
 
-      tabsEl.querySelectorAll('.tab-btn').forEach((link) => {
-  link.addEventListener('click', (e) => {
-    if (moved) { e.preventDefault(); return; }
-    const tabName = link.dataset.tab || 'home';
-    const href = link.getAttribute('href');
-    setActiveTabUI(tabName);
+      function handleTabClick(e) {
+        const link = e.currentTarget;
+        if (moved) {
+          e.preventDefault();
+          return;
+        }
+        const tabName = normalizeTabName(link.dataset.tab || 'home');
+        const href = link.getAttribute('href');
+        setActiveTabUI(tabName);
 
-    e.preventDefault();
-    if (tabName === 'post') {
-      loadTabContent('post');
-      return;
-    }
-    if (href) {
-      location.assign(href);
-    }
-  });
-});
+        if (tabName === 'post') {
+          e.preventDefault();
+          loadTabContent('post');
+          return;
+        }
+        if (href) {
+          e.preventDefault();
+          location.assign(href);
+        }
+      }
+
+      tabsEl.querySelectorAll('.tab-btn').forEach((link) => {
+        link.removeEventListener('click', handleTabClick);
+        link.addEventListener('click', handleTabClick);
+      });
 
       // 3-line menu sheet
       document.getElementById('menuBtn').addEventListener('click', () => menuSheet.classList.add('open'));
