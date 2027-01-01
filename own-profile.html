@@ -465,10 +465,13 @@
 
     .post-media {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      height: auto;
+      max-height: 520px;
       object-fit: cover;
+      object-position: center top;
       display: block;
-      background: var(--surface);
+      border: none;
+      background: transparent;
     }
 
     .post-actions {
