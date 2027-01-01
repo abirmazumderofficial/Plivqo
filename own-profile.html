@@ -1458,7 +1458,6 @@ document.addEventListener('click', (e) => {
 closeCommentSheetBtn?.addEventListener('click', () => {
   commentSortMenu?.classList.remove('open');
   commentSheet?.classList.remove('open');
-  location.assign('own-profile.html#tab=post');
 });
 
 commentSheet?.addEventListener('click', (e) => {
@@ -1702,12 +1701,12 @@ function renderPostCardsFeed(list) {
     const createdTs = post.createdAt || post.created_at || Date.now();
 
     const avatarHtml = avatar
-      ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" onerror="this.parentElement.textContent='${escapeHTML(getInitial(author))}';" /></div>`
-      : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
-    const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
-    const mediaHtml = isSafeUrl(media)
-      ? `<a href="post.html?postId=${encodeURIComponent(post.id || '')}"><img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" /></a>`
-      : '';
+  ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" onerror="this.parentElement.textContent='${escapeHTML(getInitial(author))}';" /></div>`
+  : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
+const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
+const mediaHtml = isSafeUrl(media)
+  ? `<img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" />`
+  : '';
 
     return `
       <article class="post-card" data-post-id="${escapeHTML(post.id)}">
@@ -2080,19 +2079,22 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
       tabsEl.addEventListener('pointercancel', stopTabDrag);
 
       tabsEl.querySelectorAll('.tab-btn').forEach((link) => {
-        link.addEventListener('click', (e) => {
-          if (moved) { e.preventDefault(); return; }
-          const tabName = link.dataset.tab || 'home';
-          const href = link.getAttribute('href');
-          setActiveTabUI(tabName);
+  link.addEventListener('click', (e) => {
+    if (moved) { e.preventDefault(); return; }
+    const tabName = link.dataset.tab || 'home';
+    const href = link.getAttribute('href');
+    setActiveTabUI(tabName);
 
-          if (tabName === 'post') preloadPostsFast();
-          if (href) {
-            e.preventDefault();
-            location.assign(href);
-          }
-        });
-      });
+    e.preventDefault();
+    if (tabName === 'post') {
+      loadTabContent('post');
+      return;
+    }
+    if (href) {
+      location.assign(href);
+    }
+  });
+});
 
       // 3-line menu sheet
       document.getElementById('menuBtn').addEventListener('click', () => menuSheet.classList.add('open'));
