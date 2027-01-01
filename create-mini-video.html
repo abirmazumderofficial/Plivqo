@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>Plivqo — Create mini video</title>
+
+  <style id="plivqo-flash-blocker">
+    html, body { background: #202124 !important; color-scheme: dark; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
+    body { opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+      try {
+        var lKeys = ['plivqo_lang', 'plivqo_language', 'plivqo_lang_code', 'lang', 'language'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
+      document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var blocker = document.getElementById('plivqo-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.opacity = '1';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 200);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #0F1012;
+      --surface: rgba(255, 255, 255, 0.12);
+      --text: #FFFFFF;
+      --muted: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 255, 255, 0.2);
+      --accent: #FFFFFF;
+      --accent-text: #111315;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .fs-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .video-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000000;
+      display: none;
+      transition: filter 0.2s ease;
+    }
+
+    .video-bg.has-video { display: block; }
+    .video-bg.enhanced { filter: contrast(1.08) saturate(1.14) brightness(1.04); }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 19, 21, 0.65);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+
+    html[dir="rtl"] .icon-btn svg.rot { transform: rotate(180deg); }
+
+    .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Icon-only Send button */
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .center-picker {
+      position: relative;
+      z-index: 15;
+      margin: auto;
+      padding: 28px 24px;
+      border-radius: 22px;
+      background: rgba(24, 26, 30, 0.85);
+      border: 1.5px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .center-picker.hidden { display: none; }
+
+    .bottom-dock {
+      position: relative;
+      z-index: 20;
+      padding: 14px 14px calc(18px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 65%, transparent);
+    }
+
+    .caption-input {
+      width: 100%;
+      min-height: 46px;
+      max-height: 110px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(17, 19, 21, 0.72);
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      resize: none;
+      outline: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .chip-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 19, 21, 0.72);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .status-text {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    /* Compact bottom toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 90;
+      background: rgba(17, 19, 21, 0.92);
+      color: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="fs-stage">
+    <video id="previewVideo" class="video-bg enhanced" playsinline muted loop controls></video>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="create-video.html" class="icon-btn" data-i18n-aria-label="back" aria-label="Back">
+          <svg class="rot" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+        <h1 class="title" data-i18n="createMiniVideo">Create mini video</h1>
+      </div>
+
+      <button type="button" class="send-btn" id="sendBtn" disabled data-i18n-aria-label="send" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </header>
+
+    <button type="button" class="center-picker" id="centerPicker">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+        <polygon points="10,9 15,12 10,15"></polygon>
+      </svg>
+      <strong data-i18n="pickGalleryVideo">Select video from gallery</strong>
+    </button>
+
+    <div class="bottom-dock">
+      <textarea class="caption-input" id="captionInput" maxlength="1000" data-i18n-placeholder="captionPlaceholder" placeholder="Write a caption..."></textarea>
+      <div class="controls-row">
+        <div class="chip-group">
+          <button type="button" class="chip-btn" id="changeVideoBtn" data-i18n="changeVideo">Change video</button>
+          <button type="button" class="chip-btn active" id="enhanceBtn" data-i18n="autoEnhance">Auto enhance</button>
+        </div>
+        <div class="status-text" id="statusText"></div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="galleryVideoInput" accept="video/*" hidden />
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+      const RTL_LANGS = new Set(['ar']);
+      const I18N = {
+        en: {
+          back: 'Back', createMiniVideo: 'Create mini video', send: 'Send',
+          pickGalleryVideo: 'Select video from gallery', captionPlaceholder: 'Write a caption...',
+          changeVideo: 'Change video', autoEnhance: 'Auto enhance',
+          videoOnly: 'Only gallery videos are allowed.', tooLarge: 'Video must be 45 MB or smaller.',
+          uploading: 'Uploading to Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'Upload failed'
+        },
+        bn: {
+          back: 'ফিরে যান', createMiniVideo: 'মিনি ভিডিও তৈরি করুন', send: 'সেন্ড',
+          pickGalleryVideo: 'গ্যালারি থেকে ভিডিও নির্বাচন করুন', captionPlaceholder: 'ক্যাপশন লিখুন...',
+          changeVideo: 'ভিডিও পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স',
+          videoOnly: 'শুধু গ্যালারির ভিডিও অনুমোদিত।', tooLarge: 'ভিডিওর সাইজ ৪৫ MB বা তার কম হতে হবে।',
+          uploading: 'Cloudinary-তে আপলোড হচ্ছে...', uploadToast: 'Upload',
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+        },
+        hi: {
+          back: 'वापस', createMiniVideo: 'मिनी वीडियो बनाएं', send: 'भेजें',
+          pickGalleryVideo: 'गैलरी से वीडियो चुनें', captionPlaceholder: 'कैप्शन लिखें...',
+          changeVideo: 'वीडियो बदलें', autoEnhance: 'ऑटो एन्हांस',
+          videoOnly: 'केवल गैलरी के वीडियो मान्य हैं।', tooLarge: 'वीडियो 45 MB या उससे छोटा होना चाहिए।',
+          uploading: 'Cloudinary पर अपलोड हो रहा है...', uploadToast: 'Upload',
+          uploadFailed: 'अपलोड विफल रहा'
+        },
+        ar: {
+          back: 'رجوع', createMiniVideo: 'إنشاء فيديو قصير', send: 'إرسال',
+          pickGalleryVideo: 'اختر فيديو من المعرض', captionPlaceholder: 'اكتب وصفًا...',
+          changeVideo: 'تغيير الفيديو', autoEnhance: 'تحسين تلقائي',
+          videoOnly: 'يُسمح بفيديوهات المعرض فقط.', tooLarge: 'يجب أن يكون حجم الفيديو 45 ميجابايت أو أقل.',
+          uploading: 'جارٍ الرفع إلى Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'فشل الرفع'
+        },
+        es: {
+          back: 'Atrás', createMiniVideo: 'Crear mini video', send: 'Enviar',
+          pickGalleryVideo: 'Seleccionar video de la galería', captionPlaceholder: 'Escribe una leyenda...',
+          changeVideo: 'Cambiar video', autoEnhance: 'Auto mejora',
+          videoOnly: 'Solo se permiten videos de la galería.', tooLarge: 'El video debe pesar 45 MB o menos.',
+          uploading: 'Subiendo a Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'Error al subir'
+        },
+        fr: {
+          back: 'Retour', createMiniVideo: 'Créer un mini-vidéo', send: 'Envoyer',
+          pickGalleryVideo: 'Choisir une vidéo dans la galerie', captionPlaceholder: 'Écrire une légende...',
+          changeVideo: 'Changer de vidéo', autoEnhance: 'Amélioration auto',
+          videoOnly: 'Seules les vidéos de la galerie sont autorisées.', tooLarge: 'La vidéo doit faire 45 Mo maximum.',
+          uploading: 'Envoi vers Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'Échec de l’envoi'
+        },
+        de: {
+          back: 'Zurück', createMiniVideo: 'Mini-Video erstellen', send: 'Senden',
+          pickGalleryVideo: 'Video aus Galerie wählen', captionPlaceholder: 'Beschreibung schreiben...',
+          changeVideo: 'Video ändern', autoEnhance: 'Auto-Optimierung',
+          videoOnly: 'Nur Galerievideos sind erlaubt.', tooLarge: 'Das Video darf maximal 45 MB groß sein.',
+          uploading: 'Wird auf Cloudinary hochgeladen...', uploadToast: 'Upload',
+          uploadFailed: 'Upload fehlgeschlagen'
+        },
+        pt: {
+          back: 'Voltar', createMiniVideo: 'Criar mini vídeo', send: 'Enviar',
+          pickGalleryVideo: 'Selecionar vídeo da galeria', captionPlaceholder: 'Escreva uma legenda...',
+          changeVideo: 'Trocar vídeo', autoEnhance: 'Melhoria auto',
+          videoOnly: 'Apenas vídeos da galeria são permitidos.', tooLarge: 'O vídeo deve ter no máximo 45 MB.',
+          uploading: 'Enviando para o Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'Falha no envio'
+        },
+        ru: {
+          back: 'Назад', createMiniVideo: 'Создать мини-видео', send: 'Отправить',
+          pickGalleryVideo: 'Выберите видео из галереи', captionPlaceholder: 'Напишите подпись...',
+          changeVideo: 'Сменить видео', autoEnhance: 'Автоулучшение',
+          videoOnly: 'Разрешены только видео из галереи.', tooLarge: 'Размер видео должен быть не более 45 МБ.',
+          uploading: 'Загрузка в Cloudinary...', uploadToast: 'Upload',
+          uploadFailed: 'Ошибка загрузки'
+        },
+        ja: {
+          back: '戻る', createMiniVideo: 'ミニ動画を作成', send: '送信',
+          pickGalleryVideo: 'ギャラリーから動画を選択', captionPlaceholder: 'キャプションを入力...',
+          changeVideo: '動画を変更', autoEnhance: '自動補正',
+          videoOnly: 'ギャラリーの動画のみ許可されています。', tooLarge: '動画は45MB以下にしてください。',
+          uploading: 'Cloudinaryにアップロード中...', uploadToast: 'Upload',
+          uploadFailed: 'アップロードに失敗しました'
+        }
+      };
+
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'plivqo_lang_code', 'lang', 'language'];
+      const normalize = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        return LANGS[clean] ? clean : (LANGS[base] ? base : 'en');
+      };
+      const getCode = () => {
+        for (const k of KEYS) {
+          try { const v = localStorage.getItem(k); if (v && v.trim()) return normalize(v); } catch (_) {}
+        }
+        return 'en';
+      };
+      const t = (key) => {
+        const code = getCode();
+        return (I18N[code] && I18N[code][key]) || I18N.en[key] || key;
+      };
+      const applyDOM = () => {
+        const code = getCode();
+        document.documentElement.lang = code;
+        document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k) el.textContent = t(k);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (k) el.setAttribute('placeholder', t(k));
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-aria-label');
+          if (k) el.setAttribute('aria-label', t(k));
+        });
+      };
+      window.PlivqoI18n = { LANGS, I18N, getCode, t, applyDOM };
+      applyDOM();
+
+      const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
+      const MINI_STORAGE_KEY = 'plivqo_mini_videos_v1';
+      const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
+      const VIDEO_EXT_RE = /\.(mp4|mov|webm|mkv|avi|m4v|3gp)$/i;
+      const publishedAudio = new Audio('sounds/post-published.mp3');
+      publishedAudio.preload = 'auto';
+
+      const previewVideo = document.getElementById('previewVideo');
+      const centerPicker = document.getElementById('centerPicker');
+      const galleryInput = document.getElementById('galleryVideoInput');
+      const changeVideoBtn = document.getElementById('changeVideoBtn');
+      const enhanceBtn = document.getElementById('enhanceBtn');
+      const sendBtn = document.getElementById('sendBtn');
+      const captionInput = document.getElementById('captionInput');
+      const statusText = document.getElementById('statusText');
+      const toast = document.getElementById('toast');
+
+      let selectedFile = null;
+      let objectUrl = '';
+      let autoEnhance = true;
+      let isSending = false;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+      }
+
+      function isVideoFile(file) {
+        if (!file) return false;
+        const mime = String(file.type || '').toLowerCase();
+        if (mime.startsWith('video/')) return true;
+        return VIDEO_EXT_RE.test(String(file.name || ''));
+      }
+
+      function openGallery() {
+        if (isSending) return;
+        galleryInput.value = '';
+        galleryInput.click();
+      }
+
+      function setPreview(file) {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        previewVideo.src = objectUrl;
+        previewVideo.classList.add('has-video');
+        previewVideo.classList.toggle('enhanced', autoEnhance);
+        previewVideo.load();
+        previewVideo.play().catch(() => {});
+        centerPicker.classList.add('hidden');
+        sendBtn.disabled = false;
+      }
+
+      centerPicker.addEventListener('click', openGallery);
+      changeVideoBtn.addEventListener('click', openGallery);
+
+      enhanceBtn.addEventListener('click', () => {
+        autoEnhance = !autoEnhance;
+        enhanceBtn.classList.toggle('active', autoEnhance);
+        previewVideo.classList.toggle('enhanced', autoEnhance);
+      });
+
+      galleryInput.addEventListener('change', () => {
+        const file = galleryInput.files && galleryInput.files[0];
+        if (!file) return;
+        if (!isVideoFile(file)) {
+          showToast(t('videoOnly'));
+          return;
+        }
+        if (file.size <= 0 || file.size > MAX_VIDEO_BYTES) {
+          showToast(t('tooLarge'));
+          return;
+        }
+        selectedFile = file;
+        setPreview(file);
+      });
+
+      sendBtn.addEventListener('click', async () => {
+        if (!selectedFile || isSending) return;
+        isSending = true;
+        sendBtn.disabled = true;
+        statusText.textContent = t('uploading');
+
+        try {
+          const fd = new FormData();
+          fd.append('file', selectedFile, selectedFile.name || `mini_${Date.now()}.mp4`);
+          fd.append('type', 'video');
+          fd.append('purpose', 'mini');
+          fd.append('provider', 'cloudinary');
+
+          const res = await fetch(MEDIA_API, { method: 'POST', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data?.ok || !data?.url) {
+            throw new Error(data?.error || t('uploadFailed'));
+          }
+
+          const now = Date.now();
+          const item = {
+            id: `mini_${now}_${Math.random().toString(36).slice(2, 7)}`,
+            caption: captionInput.value.trim(),
+            video_url: data.url,
+            provider: 'cloudinary',
+            public_id: data.public_id || '',
+            enhanced: autoEnhance,
+            createdAt: now
+          };
+
+          const raw = localStorage.getItem(MINI_STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          const arr = Array.isArray(list) ? list : [];
+          arr.unshift(item);
+          localStorage.setItem(MINI_STORAGE_KEY, JSON.stringify(arr));
+
+          try {
+            if ('BroadcastChannel' in window) {
+              const ch = new BroadcastChannel('plivqo_mini_sync');
+              ch.postMessage({ type: 'NEW_MINI', item });
+              ch.close();
+            }
+          } catch (_) {}
+
+          try { publishedAudio.currentTime = 0; publishedAudio.play().catch(() => {}); } catch (_) {}
+          showToast('Upload');
+          setTimeout(() => {
+            window.location.replace('mini-video.html');
+          }, 300);
+        } catch (err) {
+          statusText.textContent = err?.message || t('uploadFailed');
+          isSending = false;
+          sendBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      });
+    })();
+  </script>
+</body>
+</html>
