@@ -2377,6 +2377,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         document.querySelectorAll('.live-time').forEach((el) => {
           if (el.dataset.created) el.textContent = formatLiveTime(el.dataset.created);
         });
+        refreshCommentCountsUI();
       }, 5000);
     })();
   </script>
