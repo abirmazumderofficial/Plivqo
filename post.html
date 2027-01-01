@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,9 @@
 
   <!-- Reload Flash Block: Theme (#FFFFFF / #202124) + Lang + RTL before first paint -->
   <style id="plivqo-flash-blocker">
-    html { visibility: hidden; opacity: 0; }
+    html, body { background: #202124 !important; color-scheme: dark; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
+    body { opacity: 0; }
   </style>
   <script>
     (function () {
@@ -43,30 +45,35 @@
 
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.lang = lang;
       document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
 
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
 
+      // Keep active tab synced as 'post' for own-profile.html reload memory
+      try {
+        localStorage.setItem('plivqo_profile_active_tab_v1', 'post');
+      } catch (_) {}
+
       function reveal() {
         var blocker = document.getElementById('plivqo-flash-blocker');
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
-        document.documentElement.style.visibility = 'visible';
-        document.documentElement.style.opacity = '1';
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.opacity = '1';
+        }
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', reveal, { once: true });
       } else {
         reveal();
       }
-      setTimeout(reveal, 350);
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 220);
     })();
   </script>
 
@@ -112,6 +119,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       padding-bottom: calc(78px + var(--safe-bottom));
+      transition: opacity 0.12s ease;
     }
 
     /* Header */
@@ -149,13 +157,8 @@
       flex-shrink: 0;
     }
 
-    .icon-btn:hover {
-      background: var(--surface);
-    }
-
-    html[dir="rtl"] .back-svg {
-      transform: rotate(180deg);
-    }
+    .icon-btn:hover { background: var(--surface); }
+    html[dir="rtl"] .back-svg { transform: rotate(180deg); }
 
     .header-title {
       font-size: 1.12rem;
@@ -325,29 +328,13 @@
       transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
-    .action-pill:active {
-      transform: scale(0.95);
-    }
+    .action-pill:active { transform: scale(0.95); }
 
-    .action-pill.active-love {
-      border-color: var(--love);
-      color: var(--love);
-    }
+    .action-pill.active-love { border-color: var(--love); color: var(--love); }
+    .action-pill.active-love svg { fill: var(--love); stroke: var(--love); }
 
-    .action-pill.active-love svg {
-      fill: var(--love);
-      stroke: var(--love);
-    }
-
-    .action-pill.active-dislike {
-      border-color: var(--dislike);
-      color: var(--dislike);
-    }
-
-    .action-pill.active-dislike svg {
-      fill: var(--dislike);
-      stroke: var(--dislike);
-    }
+    .action-pill.active-dislike { border-color: var(--dislike); color: var(--dislike); }
+    .action-pill.active-dislike svg { fill: var(--dislike); stroke: var(--dislike); }
 
     .comment-btn {
       height: 36px;
@@ -362,11 +349,9 @@
       cursor: pointer;
     }
 
-    .comment-btn:hover {
-      background: var(--surface);
-    }
+    .comment-btn:hover { background: var(--surface); }
 
-    /* Bottom Sheet (Three-dot & Edit) */
+    /* Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -375,10 +360,7 @@
       display: none;
       align-items: flex-end;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -413,10 +395,7 @@
       cursor: pointer;
       text-align: start;
     }
-
-    .sheet-option:hover {
-      background: var(--surface);
-    }
+    .sheet-option:hover { background: var(--surface); }
 
     .sheet-title {
       font-size: 1.05rem;
@@ -436,10 +415,7 @@
       resize: vertical;
       outline: none;
     }
-
-    .edit-textarea:focus {
-      border-color: var(--text);
-    }
+    .edit-textarea:focus { border-color: var(--text); }
 
     .sheet-actions {
       display: flex;
@@ -498,10 +474,7 @@
       font-weight: 600;
       padding: 4px 0;
     }
-
-    .nav-item.active {
-      color: var(--text);
-    }
+    .nav-item.active { color: var(--text); }
 
     .nav-avatar-wrap {
       width: 26px;
@@ -516,13 +489,7 @@
       overflow: hidden;
       border: none;
     }
-
-    .nav-avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .nav-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .toast {
       position: fixed;
@@ -546,7 +513,7 @@
 
   <header class="topbar">
     <div class="topbar-left">
-      <a href="own-profile.html" class="icon-btn" aria-label="Back">
+      <a href="own-profile.html#tab=post" class="icon-btn" aria-label="Back">
         <svg class="back-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
@@ -612,7 +579,7 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Primary navigation">
-    <a href="own-profile.html" class="nav-item active">
+    <a href="own-profile.html#tab=post" class="nav-item active">
       <span class="nav-avatar-wrap" id="navAvatarWrap">P</span>
       <span data-i18n="profile">Profile</span>
     </a>
@@ -848,12 +815,13 @@
     })();
   </script>
 
-  <!-- Plivqo Posts Engine: Neon user_id Sync, Empty -> own-profile.html, Real Name & Avatar -->
+  <!-- Plivqo Posts Engine: Synced with own-profile.html (Pin-Safe Merge + Live Cache) -->
   <script>
     (() => {
       const STORAGE_KEY = 'plivqo_posts_v1';
       const NEON_USER_KEY = 'plivqo_neon_user';
-      const PROFILE_PAGE = 'own-profile.html';
+      const PROFILE_PAGE = 'own-profile.html#tab=post';
+      const PROFILE_BASE = 'own-profile.html';
       const POSTS_API_URL = '/api/posts';
       const DO_SOUND_SRC = 'sounds/reaction-do.mp3';
       const UNDO_SOUND_SRC = 'sounds/reaction-undo.mp3';
@@ -912,6 +880,34 @@
         } catch (_) {
           return [];
         }
+      }
+
+      function mergePostsPreservingPins(apiRows, localRows) {
+        const localMap = new Map();
+        (Array.isArray(localRows) ? localRows : []).forEach((p) => {
+          if (p && p.id != null) localMap.set(String(p.id), p);
+        });
+
+        const merged = (Array.isArray(apiRows) ? apiRows : []).map((row) => {
+          const local = localMap.get(String(row.id));
+          const pinned =
+            typeof local?.pinned === 'boolean'
+              ? local.pinned
+              : Boolean(row.pinned ?? row.is_pinned);
+          return {
+            ...row,
+            pinned,
+            userReaction: local?.userReaction ?? row.userReaction ?? null,
+            loveCount: Math.max(Number(local?.loveCount ?? 0), Number(row.loveCount ?? row.love_count ?? 0)),
+            dislikeCount: Math.max(Number(local?.dislikeCount ?? 0), Number(row.dislikeCount ?? row.dislike_count ?? 0))
+          };
+        });
+
+        localMap.forEach((local, id) => {
+          if (!merged.some((m) => String(m.id) === id)) merged.push(local);
+        });
+
+        return normalizePosts(merged);
       }
 
       function savePosts() {
@@ -1037,7 +1033,7 @@
       function redirectToOwnProfileIfEmpty(list) {
         if (!list.length) {
           const current = (window.location.pathname || '').split('/').pop().toLowerCase();
-          if (current !== PROFILE_PAGE) {
+          if (current !== PROFILE_BASE) {
             window.location.replace(PROFILE_PAGE);
           }
           return true;
@@ -1067,10 +1063,7 @@
             : `<div class="author-avatar">${escapeHTML(initial)}</div>`;
 
           const pinBadge = post.pinned
-            ? `<span class="pin-badge">
-                ${getPinBadgeSVG(true)}
-                <span>${escapeHTML(tr('pinned'))}</span>
-              </span>`
+            ? `<span class="pin-badge">${getPinBadgeSVG(true)}<span>${escapeHTML(tr('pinned'))}</span></span>`
             : '';
 
           const mediaHtml = mediaSrc
@@ -1165,11 +1158,11 @@
       async function fetchNeonPosts() {
         try {
           const qs = neonUser.id ? `?user_id=${encodeURIComponent(neonUser.id)}` : '';
-          const res = await fetch(`${POSTS_API_URL}${qs}`, { cache: 'no-store' });
+          const res = await fetch(`${POSTS_API_URL}${qs}`, { cache: 'no-store', credentials: 'include' });
           if (!res.ok) return;
           const data = await res.json();
           const rows = Array.isArray(data) ? data : (Array.isArray(data.posts) ? data.posts : []);
-          posts = normalizePosts(rows);
+          posts = mergePostsPreservingPins(rows, posts);
           savePosts();
           renderFeed();
         } catch (_) {}
@@ -1219,9 +1212,7 @@
         editCaptionInput.focus();
       });
 
-      document.getElementById('cancelEditBtn').addEventListener('click', () => {
-        editSheet.classList.remove('open');
-      });
+      document.getElementById('cancelEditBtn').addEventListener('click', () => editSheet.classList.remove('open'));
 
       document.getElementById('saveEditBtn').addEventListener('click', () => {
         const post = posts.find((p) => String(p.id) === String(activeEditPostId));
@@ -1245,15 +1236,17 @@
       });
 
       window.addEventListener('storage', (e) => {
-        if (!e.key || e.key === NEON_USER_KEY) {
+        if (!e.key || e.key === NEON_USER_KEY || e.key === STORAGE_KEY) {
           syncNeonUI();
           posts = loadPosts();
           renderFeed();
         }
-        if (!e.key || e.key === STORAGE_KEY) {
-          posts = loadPosts();
-          renderFeed();
-        }
+      });
+
+      window.addEventListener('pageshow', () => {
+        syncNeonUI();
+        posts = loadPosts();
+        renderFeed();
       });
 
       window.addEventListener('plivqo:neon-user-updated', () => {
@@ -1265,6 +1258,7 @@
       syncNeonUI();
       renderFeed();
       fetchNeonPosts();
+
       window.addEventListener('plivqo:lang-changed', () => {
         renderFeed();
         const activePost = posts.find((p) => String(p.id) === String(activeMenuPostId));
