@@ -2,11 +2,12 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Create a video</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>Plivqo — Create a video</title>
 
-  <!-- Reload Flash Block: Theme (#FFFFFF / #202124) + RTL/Lang + Hide until ready -->
-  <style id="autro-flash-blocker">
+  <!-- Plivqo Reload Flash Block: Theme (#FFFFFF / #202124) + RTL/Lang + Hide until ready -->
+  <style id="plivqo-flash-blocker">
     html { visibility: hidden; opacity: 0; }
   </style>
   <script>
@@ -14,7 +15,7 @@
       var theme = 'dark';
       var foundTheme = false;
       try {
-        var tKeys = ['autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var tKeys = ['plivqo_theme', 'plivqo_dark_mode', 'theme'];
         for (var i = 0; i < tKeys.length; i++) {
           var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
           if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
@@ -28,12 +29,12 @@
       var lang = 'en';
       var rtlSet = { ar: 1 };
       try {
-        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+        var lKeys = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
+        var valid = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
         for (var j = 0; j < lKeys.length; j++) {
           var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
           if (lv) {
             var base = lv.split('-')[0];
-            var valid = { en:1, bn:1, hi:1, ar:1, es:1, fr:1, de:1, pt:1, ru:1, ja:1 };
             if (valid[lv]) { lang = lv; break; }
             if (valid[base]) { lang = base; break; }
           }
@@ -42,13 +43,20 @@
 
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') document.documentElement.classList.add('dark');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
       document.documentElement.lang = lang;
       document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
 
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
       function reveal() {
-        var blocker = document.getElementById('autro-flash-blocker');
+        var blocker = document.getElementById('plivqo-flash-blocker');
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
         document.documentElement.style.visibility = 'visible';
         document.documentElement.style.opacity = '1';
@@ -73,6 +81,7 @@
       --pill-active-text: #FFFFFF;
       --sheet-bg: #FFFFFF;
       --card-bg: #F2F3F5;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     html[data-theme="dark"] {
@@ -107,13 +116,14 @@
     .app {
       position: relative;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       background: var(--bg);
     }
 
-    /* Top Bar with Title (Right Video Filter Removed) */
+    /* Top Bar */
     .topbar {
       height: 54px;
       padding: 0 14px;
@@ -167,6 +177,7 @@
       display: flex;
       width: 100%;
       height: 100%;
+      direction: ltr;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
@@ -180,10 +191,14 @@
       width: 100%;
       height: 100%;
       overflow-y: auto;
-      padding: 10px 14px 104px;
+      padding: 10px 14px calc(104px + var(--safe-bottom));
       scrollbar-width: none;
     }
     .sheet-panel::-webkit-scrollbar { display: none; }
+
+    html[dir="rtl"] .sheet-panel {
+      direction: rtl;
+    }
 
     .drag-handle {
       width: 36px;
@@ -264,6 +279,10 @@
       text-align: left;
     }
 
+    html[dir="rtl"] .title-tag {
+      text-align: right;
+    }
+
     .panel-placeholder {
       height: calc(100% - 28px);
       display: flex;
@@ -297,8 +316,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 76px;
-      padding: 0 12px 12px;
+      height: calc(76px + var(--safe-bottom));
+      padding: 0 12px calc(12px + var(--safe-bottom));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -327,7 +346,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 92px;
+      bottom: calc(92px + var(--safe-bottom));
       transform: translateX(-50%);
       padding: 9px 16px;
       border-radius: 999px;
@@ -344,7 +363,7 @@
 </head>
 <body>
   <div class="app">
-    <!-- Top bar with title & without right video filter -->
+    <!-- Top bar -->
     <header class="topbar">
       <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Cancel">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -415,7 +434,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 10-Language AutroI18n -->
+  <!-- Plivqo 10-Language Translation Engine -->
   <script>
     (() => {
       const LANGS = {
@@ -435,89 +454,79 @@
 
       const I18N = {
         en: {
+          pageTitle: 'Plivqo — Create a video',
           home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
           language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
-          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
-          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares',
           createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Create mini videos', openLive: 'Go live on Plivqo', openPost: 'Create a post'
         },
         bn: {
+          pageTitle: 'Plivqo — ভিডিও তৈরি করুন',
           home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
           language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
-          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
-          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'ভিডিও তৈরি করুন', video: 'ভিডিও', short: 'শর্ট', live: 'লাইভ', post: 'পোস্ট',
+          pickGalleryVideo: 'গ্যালারি', openMiniVideos: 'মিনি ভিডিও তৈরি করুন', openLive: 'Plivqo-তে লাইভে যান', openPost: 'একটি পোস্ট তৈরি করুন'
         },
         hi: {
+          pageTitle: 'Plivqo — वीडियो बनाएं',
           home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
           language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
-          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
-          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'वीडियो बनाएं', video: 'वीडियो', short: 'शॉर्ट', live: 'लाइव', post: 'पोस्ट',
+          pickGalleryVideo: 'गैलरी', openMiniVideos: 'मिनी वीडियो बनाएं', openLive: 'Plivqo पर लाइव जाएं', openPost: 'पोस्ट बनाएं'
         },
         ar: {
+          pageTitle: 'Plivqo — إنشاء فيديو',
           home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
           language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
-          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
-          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'إنشاء فيديو', video: 'فيديو', short: 'قصير', live: 'بث مباشر', post: 'منشور',
+          pickGalleryVideo: 'المعرض', openMiniVideos: 'إنشاء فيديوهات قصيرة', openLive: 'ابدأ البث المباشر على Plivqo', openPost: 'إنشاء منشور'
         },
         es: {
+          pageTitle: 'Plivqo — Crear un video',
           home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
           language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
-          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
-          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'Crear un video', video: 'Video', short: 'Corto', live: 'En vivo', post: 'Publicar',
+          pickGalleryVideo: 'Galería', openMiniVideos: 'Crear minivideos', openLive: 'Transmitir en vivo en Plivqo', openPost: 'Crear una publicación'
         },
         fr: {
+          pageTitle: 'Plivqo — Créer une vidéo',
           home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
           language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
-          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
-          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'Créer une vidéo', video: 'Vidéo', short: 'Court', live: 'Direct', post: 'Publication',
+          pickGalleryVideo: 'Galerie', openMiniVideos: 'Créer des mini-vidéos', openLive: 'Passer en direct sur Plivqo', openPost: 'Créer une publication'
         },
         de: {
+          pageTitle: 'Plivqo — Video erstellen',
           home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
           language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
-          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
-          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'Video erstellen', video: 'Video', short: 'Kurz', live: 'Live', post: 'Beitrag',
+          pickGalleryVideo: 'Galerie', openMiniVideos: 'Minivideos erstellen', openLive: 'Auf Plivqo live gehen', openPost: 'Beitrag erstellen'
         },
         pt: {
+          pageTitle: 'Plivqo — Criar um vídeo',
           home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
           language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
-          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
-          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'Criar um vídeo', video: 'Vídeo', short: 'Curto', live: 'Ao vivo', post: 'Publicação',
+          pickGalleryVideo: 'Galeria', openMiniVideos: 'Criar minivídeos', openLive: 'Entrar ao vivo no Plivqo', openPost: 'Criar uma publicação'
         },
         ru: {
+          pageTitle: 'Plivqo — Создать видео',
           home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
           language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
-          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
-          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: 'Создать видео', video: 'Видео', short: 'Короткое', live: 'Эфир', post: 'Пост',
+          pickGalleryVideo: 'Галерея', openMiniVideos: 'Создать мини-видео', openLive: 'Начать эфир в Plivqo', openPost: 'Создать пост'
         },
         ja: {
+          pageTitle: 'Plivqo — 動画を作成',
           home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
           language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
-          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
-          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件',
-          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
-          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+          createVideo: '動画を作成', video: '動画', short: 'ショート', live: 'ライブ', post: '投稿',
+          pickGalleryVideo: 'ギャラリー', openMiniVideos: 'ミニ動画を作成', openLive: 'Plivqoでライブ配信', openPost: '投稿を作成'
         }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
-      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       let pageDict = {};
       let channel = null;
 
@@ -545,8 +554,8 @@
         return 'en';
       };
 
-      const t = (key, vars = {}) => {
-        const code = getCode();
+      const t = (key, vars = {}, langOverride = null) => {
+        const code = normalizeCode(langOverride || getCode());
         const dict =
           pageDict[code] && pageDict[code][key] != null ? pageDict[code]
             : I18N[code] && I18N[code][key] != null ? I18N[code]
@@ -569,30 +578,31 @@
       };
 
       const applyDOM = () => {
-        applyDir(getCode());
-        document.title = t('createVideo');
+        const code = getCode();
+        applyDir(code);
+        document.title = t('pageTitle', {}, code);
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
-          if (k) el.textContent = t(k);
+          if (k) el.textContent = t(k, {}, code);
         });
         document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
           const k = el.getAttribute('data-i18n-placeholder');
-          if (k) el.setAttribute('placeholder', t(k));
+          if (k) el.setAttribute('placeholder', t(k, {}, code));
         });
         document.querySelectorAll('[data-i18n-title]').forEach((el) => {
           const k = el.getAttribute('data-i18n-title');
-          if (k) el.setAttribute('title', t(k));
+          if (k) el.setAttribute('title', t(k, {}, code));
         });
         document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
           const k = el.getAttribute('data-i18n-aria-label');
-          if (k) el.setAttribute('aria-label', t(k));
+          if (k) el.setAttribute('aria-label', t(k, {}, code));
         });
       };
 
       const emitChange = (code) => {
         const detail = { code, lang: code, label: LANGS[code] || 'English' };
-        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-updated', { detail }));
       };
 
       const setLang = (code) => {
@@ -629,21 +639,19 @@
       document.addEventListener('DOMContentLoaded', applyDOM);
       applyDir(getCode());
 
-      const api = {
+      window.PlivqoI18n = {
         LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
         registerPageDict, registerPage: registerPageDict
       };
-      window.AutroI18n = api;
-      window.AutroI18N = api;
     })();
   </script>
 
-  <!-- Neon Sync + Swipeable Sheet + Direct Gallery Video -> next-video.html -->
+  <!-- Plivqo Neon Sync + Swipeable Sheet + Direct Gallery Video -> next-video.html -->
   <script>
     (() => {
-      const NEON_AUTH_API = '/api/neon/auth/me';
-      const NEON_DRAFTS_API = '/api/neon/videos/drafts';
-      const PENDING_DB_NAME = 'autro_video_draft_db';
+      const NEON_AUTH_API = window.PLIVQO_NEON_AUTH_API || '/api/neon/auth/me';
+      const NEON_DRAFTS_API = window.PLIVQO_NEON_DRAFTS_API || '/api/neon/videos/drafts';
+      const PENDING_DB_NAME = 'plivqo_video_draft_db';
       const PENDING_STORE = 'drafts';
 
       const ROUTES = {
@@ -685,6 +693,16 @@
         if (!url || typeof url !== 'string') return false;
         const t = url.trim();
         return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
 
       function setActiveIndex(idx, animate = true) {
@@ -816,7 +834,7 @@
         const blobUrl = URL.createObjectURL(file);
 
         try {
-          sessionStorage.setItem('autro_next_video_meta', JSON.stringify({
+          sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
             name: file.name,
             type: file.type,
             size: file.size,
@@ -826,7 +844,7 @@
         } catch (_) {}
 
         try {
-          fetch(NEON_DRAFTS_API, {
+          fetchWithTimeout(NEON_DRAFTS_API, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -845,7 +863,10 @@
       // Neon Auth Sync
       async function loadNeonUser() {
         try {
-          const res = await fetch(NEON_AUTH_API, { credentials: 'include', headers: { Accept: 'application/json' } });
+          const res = await fetchWithTimeout(NEON_AUTH_API, {
+            credentials: 'include',
+            headers: { Accept: 'application/json' }
+          });
           if (res.ok) {
             const d = await res.json();
             currentUser = d?.user || d || null;
@@ -856,7 +877,10 @@
       // Neon Recent/Synced Video Drafts
       async function loadNeonDrafts() {
         try {
-          const res = await fetch(NEON_DRAFTS_API, { credentials: 'include', headers: { Accept: 'application/json' } });
+          const res = await fetchWithTimeout(NEON_DRAFTS_API, {
+            credentials: 'include',
+            headers: { Accept: 'application/json' }
+          });
           if (!res.ok) return;
           const data = await res.json();
           const items = Array.isArray(data?.drafts) ? data.drafts : (Array.isArray(data) ? data : []);
@@ -869,12 +893,12 @@
             btn.className = 'media-tile';
             const dur = item.duration ? `<span class="duration-tag">${escapeHTML(item.duration)}</span>` : '';
             const title = item.title ? `<span class="title-tag">${escapeHTML(item.title)}</span>` : '';
-            btn.innerHTML = `<video src="${escapeHTML(url)}" preload="metadata" muted></video>${dur}${title}`;
+            btn.innerHTML = `<video src="${escapeHTML(url.trim())}" preload="metadata" muted></video>${dur}${title}`;
             btn.addEventListener('click', () => {
               try {
-                sessionStorage.setItem('autro_next_video_meta', JSON.stringify({
+                sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
                   draft_id: item.id || null,
-                  video_url: url,
+                  video_url: url.trim(),
                   title: item.title || '',
                   user_id: currentUser?.id || null
                 }));
