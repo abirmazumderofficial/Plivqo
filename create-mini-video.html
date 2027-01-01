@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Plivqo — Create mini video</title>
 
+  <link rel="prefetch" href="create-video.html" />
+  <link rel="prefetch" href="mini-video.html" />
+
   <style id="plivqo-flash-blocker">
     html, body { background: #202124 !important; color-scheme: dark; }
     html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
@@ -295,12 +298,11 @@
 </head>
 <body>
   <div class="fs-stage">
-    <!-- muted সরানো হয়েছে যাতে অটো সাউন্ড আসে -->
     <video id="previewVideo" class="video-bg enhanced" playsinline loop controls preload="auto"></video>
 
     <header class="topbar">
       <div class="topbar-left">
-        <a href="create-video.html" class="icon-btn" data-i18n-aria-label="back" aria-label="Back">
+        <a href="create-video.html" id="backLink" class="icon-btn" data-i18n-aria-label="back" aria-label="Back">
           <svg class="rot" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
@@ -349,6 +351,7 @@
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
         en: {
+          pageTitle: 'Plivqo — Create mini video',
           back: 'Back', createMiniVideo: 'Create mini video', send: 'Send',
           pickGalleryVideo: 'Select video from gallery', captionPlaceholder: 'Write a caption...',
           changeVideo: 'Change video', autoEnhance: 'Auto enhance', clearSound: 'Clear sound',
@@ -357,6 +360,7 @@
           uploadFailed: 'Upload failed', tapForSound: 'Tap video for sound'
         },
         bn: {
+          pageTitle: 'Plivqo — মিনি ভিডিও তৈরি করুন',
           back: 'ফিরে যান', createMiniVideo: 'মিনি ভিডিও তৈরি করুন', send: 'সেন্ড',
           pickGalleryVideo: 'গ্যালারি থেকে ভিডিও নির্বাচন করুন', captionPlaceholder: 'ক্যাপশন লিখুন...',
           changeVideo: 'ভিডিও পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স', clearSound: 'ক্লিয়ার সাউন্ড',
@@ -365,6 +369,7 @@
           uploadFailed: 'আপলোড ব্যর্থ হয়েছে', tapForSound: 'সাউন্ডের জন্য ভিডিওতে ট্যাপ করুন'
         },
         hi: {
+          pageTitle: 'Plivqo — मिनी वीडियो बनाएं',
           back: 'वापस', createMiniVideo: 'मिनी वीडियो बनाएं', send: 'भेजें',
           pickGalleryVideo: 'गैलरी से वीडियो चुनें', captionPlaceholder: 'कैप्शन लिखें...',
           changeVideo: 'वीडियो बदलें', autoEnhance: 'ऑटो एन्हांस', clearSound: 'क्लियर साउंड',
@@ -373,6 +378,7 @@
           uploadFailed: 'अपलोड विफल रहा', tapForSound: 'साउंड के लिए वीडियो टैप करें'
         },
         ar: {
+          pageTitle: 'Plivqo — إنشاء فيديو قصير',
           back: 'رجوع', createMiniVideo: 'إنشاء فيديو قصير', send: 'إرسال',
           pickGalleryVideo: 'اختر فيديو من المعرض', captionPlaceholder: 'اكتب وصفًا...',
           changeVideo: 'تغيير الفيديو', autoEnhance: 'تحسين تلقائي', clearSound: 'صوت نقي',
@@ -381,6 +387,7 @@
           uploadFailed: 'فشل الرفع', tapForSound: 'اضغط على الفيديو للصوت'
         },
         es: {
+          pageTitle: 'Plivqo — Crear mini video',
           back: 'Atrás', createMiniVideo: 'Crear mini video', send: 'Enviar',
           pickGalleryVideo: 'Seleccionar video de la galería', captionPlaceholder: 'Escribe una leyenda...',
           changeVideo: 'Cambiar video', autoEnhance: 'Auto mejora', clearSound: 'Sonido claro',
@@ -389,6 +396,7 @@
           uploadFailed: 'Error al subir', tapForSound: 'Toca el video para activar el sonido'
         },
         fr: {
+          pageTitle: 'Plivqo — Créer un mini-vidéo',
           back: 'Retour', createMiniVideo: 'Créer un mini-vidéo', send: 'Envoyer',
           pickGalleryVideo: 'Choisir une vidéo dans la galerie', captionPlaceholder: 'Écrire une légende...',
           changeVideo: 'Changer de vidéo', autoEnhance: 'Amélioration auto', clearSound: 'Son clair',
@@ -397,6 +405,7 @@
           uploadFailed: 'Échec de l’envoi', tapForSound: 'Touchez la vidéo pour le son'
         },
         de: {
+          pageTitle: 'Plivqo — Mini-Video erstellen',
           back: 'Zurück', createMiniVideo: 'Mini-Video erstellen', send: 'Senden',
           pickGalleryVideo: 'Video aus Galerie wählen', captionPlaceholder: 'Beschreibung schreiben...',
           changeVideo: 'Video ändern', autoEnhance: 'Auto-Optimierung', clearSound: 'Klarer Ton',
@@ -405,6 +414,7 @@
           uploadFailed: 'Upload fehlgeschlagen', tapForSound: 'Video für Ton antippen'
         },
         pt: {
+          pageTitle: 'Plivqo — Criar mini vídeo',
           back: 'Voltar', createMiniVideo: 'Criar mini vídeo', send: 'Enviar',
           pickGalleryVideo: 'Selecionar vídeo da galeria', captionPlaceholder: 'Escreva uma legenda...',
           changeVideo: 'Trocar vídeo', autoEnhance: 'Melhoria auto', clearSound: 'Som limpo',
@@ -413,6 +423,7 @@
           uploadFailed: 'Falha no envio', tapForSound: 'Toque no vídeo para ouvir'
         },
         ru: {
+          pageTitle: 'Plivqo — Создать мини-видео',
           back: 'Назад', createMiniVideo: 'Создать мини-видео', send: 'Отправить',
           pickGalleryVideo: 'Выберите видео из галереи', captionPlaceholder: 'Напишите подпись...',
           changeVideo: 'Сменить видео', autoEnhance: 'Автоулучшение', clearSound: 'Чистый звук',
@@ -421,6 +432,7 @@
           uploadFailed: 'Ошибка загрузки', tapForSound: 'Нажмите на видео для звука'
         },
         ja: {
+          pageTitle: 'Plivqo — ミニ動画を作成',
           back: '戻る', createMiniVideo: 'ミニ動画を作成', send: '送信',
           pickGalleryVideo: 'ギャラリーから動画を選択', captionPlaceholder: 'キャプションを入力...',
           changeVideo: '動画を変更', autoEnhance: '自動補正', clearSound: 'クリア音声',
@@ -431,6 +443,10 @@
       };
 
       const KEYS = ['plivqo_lang', 'plivqo_language', 'plivqo_lang_code', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
+      let langChannel = null;
+      try { if ('BroadcastChannel' in window) langChannel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+
       const normalize = (raw) => {
         const clean = String(raw || 'en').toLowerCase().trim();
         const base = clean.split('-')[0];
@@ -450,6 +466,7 @@
         const code = getCode();
         document.documentElement.lang = code;
         document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+        document.title = t('pageTitle');
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k);
@@ -463,7 +480,28 @@
           if (k) el.setAttribute('aria-label', t(k));
         });
       };
-      window.PlivqoI18n = { LANGS, I18N, getCode, t, applyDOM };
+      const setLang = (code) => {
+        const finalCode = normalize(code);
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
+        applyDOM();
+        try { if (langChannel) langChannel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
+        return finalCode;
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) applyDOM();
+      });
+      if (langChannel) {
+        langChannel.onmessage = (ev) => {
+          if (ev?.data?.code) {
+            const incoming = normalize(ev.data.code);
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
+            applyDOM();
+          }
+        };
+      }
+
+      window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, t, setLang, applyDOM };
       applyDOM();
 
       const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
@@ -474,6 +512,7 @@
       const miniVideoAudio = new Audio('sounds/mini-video.mp3');
       miniVideoAudio.preload = 'auto';
 
+      const backLink = document.getElementById('backLink');
       const previewVideo = document.getElementById('previewVideo');
       const centerPicker = document.getElementById('centerPicker');
       const galleryInput = document.getElementById('galleryVideoInput');
@@ -485,13 +524,17 @@
       const statusText = document.getElementById('statusText');
       const toast = document.getElementById('toast');
 
+      backLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.replace('create-video.html');
+      });
+
       let selectedFile = null;
       let objectUrl = '';
       let autoEnhance = true;
       let clearSoundEnabled = true;
       let isSending = false;
 
-      // Web Audio API দিয়ে ক্লিয়ার সাউন্ড (High-pass + Presence boost + Compressor)
       let audioCtx = null;
       let audioSource = null;
       let clearGain = null;
@@ -531,9 +574,7 @@
           if (audioCtx.state === 'suspended') {
             audioCtx.resume().catch(() => {});
           }
-        } catch (_) {
-          // CORS বা ব্রাউজার রেস্ট্রিকশনে fallback হিসেবে সরাসরি video volume কাজ করবে
-        }
+        } catch (_) {}
       }
 
       function showToast(msg) {
@@ -642,12 +683,10 @@
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = URL.createObjectURL(file);
 
-        // সাথে সাথে শো করবে
         centerPicker.classList.add('hidden');
         previewVideo.classList.add('has-video');
         previewVideo.classList.toggle('enhanced', autoEnhance);
 
-        // সাউন্ড অন ও ক্লিয়ার মোড
         previewVideo.muted = false;
         previewVideo.volume = 1;
         previewVideo.src = objectUrl;
@@ -658,7 +697,6 @@
         const playPromise = previewVideo.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
-            // কিছু ব্রাউজারে ইউজার জেসচার ছাড়া অটো-সাউন্ড ব্লক হলে ইউজারকে জানানো
             showToast(t('tapForSound'));
           });
         }
