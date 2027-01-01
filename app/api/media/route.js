@@ -1,26 +1,18 @@
 import crypto from "crypto";
-import { v2 as cloudinary } from "cloudinary";
 
 export const runtime = "nodejs";
 
-const hasCloudinary =
-  process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET;
-
-const hasImageKit =
+const hasImageKit = Boolean(
   process.env.IMAGEKIT_PRIVATE_KEY &&
-  process.env.IMAGEKIT_PUBLIC_KEY &&
-  process.env.IMAGEKIT_URL_ENDPOINT;
+    process.env.IMAGEKIT_PUBLIC_KEY &&
+    process.env.IMAGEKIT_URL_ENDPOINT
+);
 
-if (hasCloudinary) {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-    secure: true,
-  });
-}
+const hasCloudinary = Boolean(
+  process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+);
 
 const LIMITS = {
   image: 6 * 1024 * 1024,  // 6 MB
@@ -42,41 +34,13 @@ function getFolder(kind, purpose) {
   return map[purpose] || (kind === "video" ? "plivqo/videos" : "plivqo/images");
 }
 
-async function uploadToCloudinary(buffer, mime, kind, folder) {
-  const dataUri = `data:${mime || (kind === "video" ? "video/mp4" : "image/jpeg")};base64,${buffer.toString("base64")}`;
-
-  const options = {
-    folder,
-    resource_type: kind,
-    overwrite: false,
-    ...(kind === "image"
-      ? {
-          transformation: [
-            { width: 1080, height: 1080, crop: "limit", quality: "auto:eco", fetch_format: "auto" },
-          ],
-        }
-      : {
-          eager: [{ width: 720, crop: "limit", quality: "auto:eco", format: "mp4" }],
-          eager_async: true,
-        }),
-  };
-
-  const res = await cloudinary.uploader.upload(dataUri, options);
-  return {
-    provider: "cloudinary",
-    url: res.secure_url,
-    public_id: res.public_id,
-    bytes: res.bytes,
-  };
-}
-
 async function uploadToImageKit(buffer, mime, fileName, folder) {
   const auth = Buffer.from(`${process.env.IMAGEKIT_PRIVATE_KEY}:`).toString("base64");
   const safeName = fileName || `upload_${Date.now()}.jpg`;
-  const fileObj = new File([buffer], safeName, { type: mime || "image/jpeg" });
+  const fileBlob = new Blob([buffer], { type: mime || "image/jpeg" });
 
   const body = new FormData();
-  body.append("file", fileObj);
+  body.append("file", fileBlob, safeName);
   body.append("fileName", safeName);
   body.append("folder", `/${folder}`);
   body.append("useUniqueFileName", "true");
@@ -88,15 +52,55 @@ async function uploadToImageKit(buffer, mime, fileName, folder) {
   });
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
+  if (!res.ok || !data?.url) {
     throw new Error(data?.message || `ImageKit upload failed (${res.status})`);
   }
 
   return {
     provider: "imagekit",
     url: data.url,
-    file_id: data.fileId,
-    bytes: data.size,
+    file_id: data.fileId || "",
+    bytes: Number(data.size || buffer.length),
+  };
+}
+
+async function uploadToCloudinaryRest(buffer, mime, kind, folder) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  const paramsToSign = `folder=${folder}&timestamp=${timestamp}`;
+  const signature = crypto
+    .createHash("sha1")
+    .update(paramsToSign + apiSecret)
+    .digest("hex");
+
+  const safeName = `${crypto.randomUUID()}.${kind === "video" ? "mp4" : "jpg"}`;
+  const fileBlob = new Blob([buffer], {
+    type: mime || (kind === "video" ? "video/mp4" : "image/jpeg"),
+  });
+
+  const body = new FormData();
+  body.append("file", fileBlob, safeName);
+  body.append("api_key", apiKey);
+  body.append("timestamp", String(timestamp));
+  body.append("signature", signature);
+  body.append("folder", folder);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${kind}/upload`;
+  const res = await fetch(endpoint, { method: "POST", body });
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok || !data?.secure_url) {
+    throw new Error(data?.error?.message || `Cloudinary upload failed (${res.status})`);
+  }
+
+  return {
+    provider: "cloudinary",
+    url: data.secure_url,
+    public_id: data.public_id || "",
+    bytes: Number(data.bytes || buffer.length),
   };
 }
 
@@ -130,13 +134,19 @@ export async function POST(req) {
     if (useImageKit && hasImageKit) {
       uploaded = await uploadToImageKit(buffer, file.type, safeName, folder);
     } else if (hasCloudinary) {
-      uploaded = await uploadToCloudinary(buffer, file.type, kind, folder);
+      uploaded = await uploadToCloudinaryRest(buffer, file.type, kind, folder);
     } else {
-      return Response.json({ error: "Media provider not configured" }, { status: 500 });
+      return Response.json(
+        { error: "Media provider env vars missing (ImageKit or Cloudinary)" },
+        { status: 500 }
+      );
     }
 
     return Response.json({ ok: true, kind, ...uploaded });
   } catch (error) {
-    return Response.json({ error: error?.message || "Upload failed" }, { status: 500 });
+    return Response.json(
+      { error: error?.message || "Upload failed" },
+      { status: 500 }
+    );
   }
 }
