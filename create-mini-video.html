@@ -168,7 +168,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Icon-only Send button */
     .send-btn {
       width: 44px;
       height: 44px;
@@ -265,9 +264,12 @@
       font-weight: 600;
       color: var(--muted);
       min-height: 20px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* Compact bottom toast */
     .toast {
       position: fixed;
       left: 50%;
@@ -347,7 +349,7 @@
           pickGalleryVideo: 'Select video from gallery', captionPlaceholder: 'Write a caption...',
           changeVideo: 'Change video', autoEnhance: 'Auto enhance',
           videoOnly: 'Only gallery videos are allowed.', tooLarge: 'Video must be 45 MB or smaller.',
-          uploading: 'Uploading to Cloudinary...', uploadToast: 'Upload',
+          uploading: 'Uploading to Cloudinary...', uploadSuccess: 'Upload success',
           uploadFailed: 'Upload failed'
         },
         bn: {
@@ -355,7 +357,7 @@
           pickGalleryVideo: 'গ্যালারি থেকে ভিডিও নির্বাচন করুন', captionPlaceholder: 'ক্যাপশন লিখুন...',
           changeVideo: 'ভিডিও পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স',
           videoOnly: 'শুধু গ্যালারির ভিডিও অনুমোদিত।', tooLarge: 'ভিডিওর সাইজ ৪৫ MB বা তার কম হতে হবে।',
-          uploading: 'Cloudinary-তে আপলোড হচ্ছে...', uploadToast: 'Upload',
+          uploading: 'Cloudinary-তে আপলোড হচ্ছে...', uploadSuccess: 'আপলোড সাকসেস',
           uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
         },
         hi: {
@@ -363,7 +365,7 @@
           pickGalleryVideo: 'गैलरी से वीडियो चुनें', captionPlaceholder: 'कैप्शन लिखें...',
           changeVideo: 'वीडियो बदलें', autoEnhance: 'ऑटो एन्हांस',
           videoOnly: 'केवल गैलरी के वीडियो मान्य हैं।', tooLarge: 'वीडियो 45 MB या उससे छोटा होना चाहिए।',
-          uploading: 'Cloudinary पर अपलोड हो रहा है...', uploadToast: 'Upload',
+          uploading: 'Cloudinary पर अपलोड हो रहा है...', uploadSuccess: 'अपलोड सफल',
           uploadFailed: 'अपलोड विफल रहा'
         },
         ar: {
@@ -371,7 +373,7 @@
           pickGalleryVideo: 'اختر فيديو من المعرض', captionPlaceholder: 'اكتب وصفًا...',
           changeVideo: 'تغيير الفيديو', autoEnhance: 'تحسين تلقائي',
           videoOnly: 'يُسمح بفيديوهات المعرض فقط.', tooLarge: 'يجب أن يكون حجم الفيديو 45 ميجابايت أو أقل.',
-          uploading: 'جارٍ الرفع إلى Cloudinary...', uploadToast: 'Upload',
+          uploading: 'جارٍ الرفع إلى Cloudinary...', uploadSuccess: 'تم الرفع بنجاح',
           uploadFailed: 'فشل الرفع'
         },
         es: {
@@ -379,7 +381,7 @@
           pickGalleryVideo: 'Seleccionar video de la galería', captionPlaceholder: 'Escribe una leyenda...',
           changeVideo: 'Cambiar video', autoEnhance: 'Auto mejora',
           videoOnly: 'Solo se permiten videos de la galería.', tooLarge: 'El video debe pesar 45 MB o menos.',
-          uploading: 'Subiendo a Cloudinary...', uploadToast: 'Upload',
+          uploading: 'Subiendo a Cloudinary...', uploadSuccess: 'Subida exitosa',
           uploadFailed: 'Error al subir'
         },
         fr: {
@@ -387,7 +389,7 @@
           pickGalleryVideo: 'Choisir une vidéo dans la galerie', captionPlaceholder: 'Écrire une légende...',
           changeVideo: 'Changer de vidéo', autoEnhance: 'Amélioration auto',
           videoOnly: 'Seules les vidéos de la galerie sont autorisées.', tooLarge: 'La vidéo doit faire 45 Mo maximum.',
-          uploading: 'Envoi vers Cloudinary...', uploadToast: 'Upload',
+          uploading: 'Envoi vers Cloudinary...', uploadSuccess: 'Envoi réussi',
           uploadFailed: 'Échec de l’envoi'
         },
         de: {
@@ -395,7 +397,7 @@
           pickGalleryVideo: 'Video aus Galerie wählen', captionPlaceholder: 'Beschreibung schreiben...',
           changeVideo: 'Video ändern', autoEnhance: 'Auto-Optimierung',
           videoOnly: 'Nur Galerievideos sind erlaubt.', tooLarge: 'Das Video darf maximal 45 MB groß sein.',
-          uploading: 'Wird auf Cloudinary hochgeladen...', uploadToast: 'Upload',
+          uploading: 'Wird auf Cloudinary hochgeladen...', uploadSuccess: 'Upload erfolgreich',
           uploadFailed: 'Upload fehlgeschlagen'
         },
         pt: {
@@ -403,7 +405,7 @@
           pickGalleryVideo: 'Selecionar vídeo da galeria', captionPlaceholder: 'Escreva uma legenda...',
           changeVideo: 'Trocar vídeo', autoEnhance: 'Melhoria auto',
           videoOnly: 'Apenas vídeos da galeria são permitidos.', tooLarge: 'O vídeo deve ter no máximo 45 MB.',
-          uploading: 'Enviando para o Cloudinary...', uploadToast: 'Upload',
+          uploading: 'Enviando para o Cloudinary...', uploadSuccess: 'Upload concluído',
           uploadFailed: 'Falha no envio'
         },
         ru: {
@@ -411,7 +413,7 @@
           pickGalleryVideo: 'Выберите видео из галереи', captionPlaceholder: 'Напишите подпись...',
           changeVideo: 'Сменить видео', autoEnhance: 'Автоулучшение',
           videoOnly: 'Разрешены только видео из галереи.', tooLarge: 'Размер видео должен быть не более 45 МБ.',
-          uploading: 'Загрузка в Cloudinary...', uploadToast: 'Upload',
+          uploading: 'Загрузка в Cloudinary...', uploadSuccess: 'Загрузка успешна',
           uploadFailed: 'Ошибка загрузки'
         },
         ja: {
@@ -419,7 +421,7 @@
           pickGalleryVideo: 'ギャラリーから動画を選択', captionPlaceholder: 'キャプションを入力...',
           changeVideo: '動画を変更', autoEnhance: '自動補正',
           videoOnly: 'ギャラリーの動画のみ許可されています。', tooLarge: '動画は45MB以下にしてください。',
-          uploading: 'Cloudinaryにアップロード中...', uploadToast: 'Upload',
+          uploading: 'Cloudinaryにアップロード中...', uploadSuccess: 'アップロード成功',
           uploadFailed: 'アップロードに失敗しました'
         }
       };
@@ -464,8 +466,9 @@
       const MINI_STORAGE_KEY = 'plivqo_mini_videos_v1';
       const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
       const VIDEO_EXT_RE = /\.(mp4|mov|webm|mkv|avi|m4v|3gp)$/i;
-      const publishedAudio = new Audio('sounds/post-published.mp3');
-      publishedAudio.preload = 'auto';
+
+      const miniVideoAudio = new Audio('sounds/mini-video.mp3');
+      miniVideoAudio.preload = 'auto';
 
       const previewVideo = document.getElementById('previewVideo');
       const centerPicker = document.getElementById('centerPicker');
@@ -486,7 +489,89 @@
         toast.textContent = msg;
         toast.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      function playMiniVideoSound() {
+        return new Promise((resolve) => {
+          try {
+            miniVideoAudio.currentTime = 0;
+            const p = miniVideoAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => setTimeout(resolve, 450)).catch(() => resolve());
+            } else {
+              setTimeout(resolve, 450);
+            }
+          } catch (_) {
+            resolve();
+          }
+        });
+      }
+
+      function getCloudinaryConfig() {
+        let cloudName = window.PLIVQO_CLOUDINARY_CLOUD_NAME || '';
+        let uploadPreset = window.PLIVQO_CLOUDINARY_UPLOAD_PRESET || '';
+        try {
+          cloudName = cloudName || localStorage.getItem('plivqo_cloudinary_cloud_name') || '';
+          uploadPreset = uploadPreset || localStorage.getItem('plivqo_cloudinary_upload_preset') || '';
+        } catch (_) {}
+        return {
+          cloudName: String(cloudName || '').trim(),
+          uploadPreset: String(uploadPreset || '').trim()
+        };
+      }
+
+      async function uploadToCloudinaryDirect(file) {
+        const { cloudName, uploadPreset } = getCloudinaryConfig();
+        if (!cloudName || !uploadPreset) return null;
+
+        const fd = new FormData();
+        fd.append('file', file, file.name || `mini_${Date.now()}.mp4`);
+        fd.append('upload_preset', uploadPreset);
+        fd.append('folder', 'plivqo/mini-videos');
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/video/upload`, {
+          method: 'POST',
+          body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.secure_url) {
+          throw new Error(data?.error?.message || `Cloudinary HTTP ${res.status}`);
+        }
+        return {
+          url: data.secure_url,
+          public_id: data.public_id || ''
+        };
+      }
+
+      async function uploadVideo(file) {
+        const fd = new FormData();
+        fd.append('file', file, file.name || `mini_${Date.now()}.mp4`);
+        fd.append('type', 'video');
+        fd.append('purpose', 'mini');
+        fd.append('provider', 'cloudinary');
+
+        try {
+          const res = await fetch(MEDIA_API, { method: 'POST', body: fd });
+          const rawText = await res.text();
+          let data = {};
+          try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) {}
+
+          const url = data?.url || data?.secure_url || data?.video_url || '';
+          if (res.ok && (data?.ok !== false) && url) {
+            return { url, public_id: data?.public_id || '' };
+          }
+
+          const direct = await uploadToCloudinaryDirect(file);
+          if (direct) return direct;
+
+          const reason = data?.error || data?.message || rawText?.slice(0, 120) || `HTTP ${res.status}`;
+          throw new Error(reason);
+        } catch (apiErr) {
+          const direct = await uploadToCloudinaryDirect(file);
+          if (direct) return direct;
+          throw apiErr;
+        }
       }
 
       function isVideoFile(file) {
@@ -535,6 +620,7 @@
           return;
         }
         selectedFile = file;
+        statusText.textContent = '';
         setPreview(file);
       });
 
@@ -545,25 +631,15 @@
         statusText.textContent = t('uploading');
 
         try {
-          const fd = new FormData();
-          fd.append('file', selectedFile, selectedFile.name || `mini_${Date.now()}.mp4`);
-          fd.append('type', 'video');
-          fd.append('purpose', 'mini');
-          fd.append('provider', 'cloudinary');
-
-          const res = await fetch(MEDIA_API, { method: 'POST', body: fd });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data?.ok || !data?.url) {
-            throw new Error(data?.error || t('uploadFailed'));
-          }
+          const uploaded = await uploadVideo(selectedFile);
 
           const now = Date.now();
           const item = {
             id: `mini_${now}_${Math.random().toString(36).slice(2, 7)}`,
             caption: captionInput.value.trim(),
-            video_url: data.url,
+            video_url: uploaded.url,
             provider: 'cloudinary',
-            public_id: data.public_id || '',
+            public_id: uploaded.public_id,
             enhanced: autoEnhance,
             createdAt: now
           };
@@ -582,13 +658,14 @@
             }
           } catch (_) {}
 
-          try { publishedAudio.currentTime = 0; publishedAudio.play().catch(() => {}); } catch (_) {}
-          showToast('Upload');
-          setTimeout(() => {
-            window.location.replace('mini-video.html');
-          }, 300);
+          statusText.textContent = t('uploadSuccess');
+          showToast(t('uploadSuccess'));
+          await playMiniVideoSound();
+          window.location.replace('mini-video.html');
         } catch (err) {
-          statusText.textContent = err?.message || t('uploadFailed');
+          const msg = err?.message || t('uploadFailed');
+          statusText.textContent = `${t('uploadFailed')}: ${msg}`;
+          showToast(t('uploadFailed'));
           isSending = false;
           sendBtn.disabled = false;
         }
