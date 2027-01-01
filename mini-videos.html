@@ -2,14 +2,15 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini videos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>Plivqo — Mini videos</title>
 
-  <!-- Theme Detection Script (#FFFFFF / #202124) -->
+  <!-- Plivqo Theme Detection Script (#FFFFFF / #202124) -->
   <script>
     (function () {
       try {
-        var keys = ['autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var keys = ['plivqo_theme', 'plivqo_dark_mode', 'theme'];
         var theme = null;
         for (var i = 0; i < keys.length; i++) {
           var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
@@ -21,8 +22,14 @@
         }
         if (!theme) theme = 'dark';
         document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') document.documentElement.classList.add('dark');
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
         document.documentElement.style.backgroundColor = theme === 'dark' ? '#202124' : '#FFFFFF';
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#202124' : '#FFFFFF');
       } catch (_) {}
     })();
   </script>
@@ -38,6 +45,8 @@
       --sheet-hover: #F2F3F5;
       --overlay-text: #FFFFFF;
       --overlay-pill: rgba(255, 255, 255, 0.18);
+      --nav-height: 60px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     html[data-theme="dark"] {
@@ -65,10 +74,12 @@
       background: var(--bg);
       color: var(--text);
       overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .feed {
-      height: calc(100vh - 60px);
+      height: calc(100vh - var(--nav-height) - var(--safe-bottom));
+      height: calc(100dvh - var(--nav-height) - var(--safe-bottom));
       overflow-y: scroll;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
@@ -78,12 +89,13 @@
 
     body.clear-mode .feed {
       height: 100vh;
+      height: 100dvh;
     }
 
     body.clear-mode .topbar,
     body.clear-mode .rail,
     body.clear-mode .meta,
-    body.clear-mode #autroBottomNav {
+    body.clear-mode #plivqoBottomNav {
       display: none !important;
     }
 
@@ -165,13 +177,18 @@
     .rail {
       position: fixed;
       right: 10px;
-      bottom: 86px;
+      bottom: calc(84px + var(--safe-bottom));
       z-index: 35;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
       color: var(--overlay-text);
+    }
+
+    html[dir="rtl"] .rail {
+      right: auto;
+      left: 10px;
     }
 
     .rail-item {
@@ -230,12 +247,17 @@
       position: fixed;
       left: 14px;
       right: 72px;
-      bottom: 78px;
+      bottom: calc(76px + var(--safe-bottom));
       z-index: 35;
       color: var(--overlay-text);
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    html[dir="rtl"] .meta {
+      left: 72px;
+      right: 14px;
     }
 
     .author-row {
@@ -252,6 +274,13 @@
       color: var(--overlay-text);
       font-weight: 700;
       font-size: 0.96rem;
+      min-width: 0;
+    }
+
+    .author-link span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .avatar {
@@ -261,6 +290,7 @@
       object-fit: cover;
       border: 1.5px solid #FFFFFF;
       background: #2C2E33;
+      flex-shrink: 0;
     }
 
     .follow-btn {
@@ -272,6 +302,7 @@
       cursor: pointer;
       background: #FFFFFF;
       color: #111315;
+      flex-shrink: 0;
     }
 
     .follow-btn.following {
@@ -319,7 +350,7 @@
       color: var(--text);
       border-top-left-radius: 18px;
       border-top-right-radius: 18px;
-      padding: 10px 0 22px;
+      padding: 10px 0 calc(22px + var(--safe-bottom));
       max-height: 80vh;
       overflow-y: auto;
     }
@@ -348,6 +379,10 @@
       text-decoration: none;
     }
 
+    html[dir="rtl"] .sheet-item {
+      text-align: right;
+    }
+
     .sheet-item:hover { background: var(--sheet-hover); }
 
     .sheet-item-left {
@@ -372,7 +407,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 80px;
+      bottom: calc(80px + var(--safe-bottom));
       transform: translateX(-50%);
       z-index: 220;
       background: #111315;
@@ -389,7 +424,7 @@
 </head>
 <body data-nav-active="mini">
 
-  <!-- Top Bar (Gemini removed, Search -> search.html) -->
+  <!-- Top Bar -->
   <header class="topbar">
     <div class="brand-title" data-i18n="miniVideos">Mini videos</div>
     <div class="top-actions">
@@ -416,7 +451,6 @@
   <aside class="rail" id="rail">
     <div class="rail-item">
       <button type="button" class="rail-btn" id="careBtn" aria-label="Care">
-        <!-- Care SVG Icon -->
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21s-7.5-4.8-9.5-9.4C1 8.1 3.4 4.5 7.1 4.5c2.1 0 3.8 1.1 4.9 2.6 1.1-1.5 2.8-2.6 4.9-2.6 3.7 0 6.1 3.6 4.6 7.1C19.5 16.2 12 21 12 21z"></path>
           <circle cx="9.2" cy="10.8" r="0.9" fill="currentColor" stroke="none"></circle>
@@ -457,7 +491,6 @@
 
     <div class="rail-item">
       <button type="button" class="rail-btn" id="repostBtn" aria-label="Repost">
-        <!-- Repost SVG Icon -->
         <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="17 1 21 5 17 9"></polyline>
           <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -507,7 +540,7 @@
         <span class="sheet-item-left"><span data-i18n="notInterested">Not interested</span></span>
       </button>
       <button type="button" class="sheet-item" id="dontRecommendOption">
-        <span class="sheet-item-left"><span data-i18n="dontRecommended">Don’t recommended</span></span>
+        <span class="sheet-item-left"><span data-i18n="dontRecommended">Don’t recommend</span></span>
       </button>
       <a class="sheet-item" id="reportLink" href="report.html">
         <span class="sheet-item-left"><span data-i18n="report">Report</span></span>
@@ -542,7 +575,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 10-Language AutroI18n -->
+  <!-- Plivqo 10-Language Translation Engine -->
   <script>
     (() => {
       const LANGS = {
@@ -552,125 +585,162 @@
       const RTL = new Set(['ar']);
       const I18N = {
         en: {
+          pageTitle: 'Plivqo — Mini videos',
           profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
           follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'No videos available.',
+          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', on: 'On', unavailable: 'Unavailable',
+          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommend',
+          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'No videos available on Plivqo.',
           reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
         },
         bn: {
+          pageTitle: 'Plivqo — মিনি ভিডিও',
           profile: 'প্রোফাইল', home: 'হোম', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'কোনো ভিডিও নেই।',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          follow: 'ফলো করুন', following: 'ফলোয়িং', share: 'শেয়ার',
+          about: 'বিস্তারিত', clearScreen: 'স্ক্রিন পরিষ্কার', captions: 'ক্যাপশন', on: 'চালু', unavailable: 'পাওয়া যায়নি',
+          quality: 'কোয়ালিটি', notInterested: 'আগ্রহী নই', dontRecommended: 'সাজেস্ট করবেন না',
+          report: 'রিপোর্ট', sendFeedback: 'ফিডব্যাক পাঠান', noVideos: 'Plivqo-তে এখনো কোনো ভিডিও নেই।',
+          reposted: 'রিপোস্ট করা হয়েছে', saved: 'সেভ করা হয়েছে', copied: 'লিঙ্ক কপি হয়েছে'
         },
         hi: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'कोई वीडियो नहीं है।',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — मिनी वीडियो',
+          profile: 'प्रोफ़ाइल', home: 'होम', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
+          follow: 'फ़ॉलो करें', following: 'फ़ॉलो किया', share: 'शेयर',
+          about: 'विवरण', clearScreen: 'स्क्रीन साफ़ करें', captions: 'कैप्शन', on: 'चालू', unavailable: 'अनुपलब्ध',
+          quality: 'क्वालिटी', notInterested: 'दिलचस्पी नहीं', dontRecommended: 'सुझाव न दें',
+          report: 'रिपोर्ट', sendFeedback: 'फ़ीडबैक भेजें', noVideos: 'Plivqo पर कोई वीडियो नहीं है।',
+          reposted: 'रीपोस्ट किया गया', saved: 'सहेजा गया', copied: 'लिंक कॉपी किया गया'
         },
         ar: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'لا توجد فيديوهات.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — فيديوهات قصيرة',
+          profile: 'الملف', home: 'الرئيسية', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
+          follow: 'متابعة', following: 'تتابع', share: 'مشاركة',
+          about: 'حول', clearScreen: 'مسح الشاشة', captions: 'الترجمة', on: 'تشغيل', unavailable: 'غير متاح',
+          quality: 'الجودة', notInterested: 'غير مهتم', dontRecommended: 'لا توصِ بهذا',
+          report: 'إبلاغ', sendFeedback: 'إرسال ملاحظات', noVideos: 'لا توجد فيديوهات على Plivqo.',
+          reposted: 'تمت إعادة النشر', saved: 'تم الحفظ', copied: 'تم نسخ الرابط'
         },
         es: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'No hay videos.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — Minivideos',
+          profile: 'Perfil', home: 'Inicio', miniVideos: 'Minivideos', create: 'Crear',
+          follow: 'Seguir', following: 'Siguiendo', share: 'Compartir',
+          about: 'Acerca de', clearScreen: 'Limpiar pantalla', captions: 'Subtítulos', on: 'Activado', unavailable: 'No disponible',
+          quality: 'Calidad', notInterested: 'No me interesa', dontRecommended: 'No recomendar',
+          report: 'Reportar', sendFeedback: 'Enviar comentarios', noVideos: 'No hay videos en Plivqo.',
+          reposted: 'Republicado', saved: 'Guardado', copied: 'Enlace copiado'
         },
         fr: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Aucune vidéo.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — Mini-vidéos',
+          profile: 'Profil', home: 'Accueil', miniVideos: 'Mini-vidéos', create: 'Créer',
+          follow: 'Suivre', following: 'Abonné', share: 'Partager',
+          about: 'À propos', clearScreen: 'Écran épuré', captions: 'Sous-titres', on: 'Activé', unavailable: 'Indisponible',
+          quality: 'Qualité', notInterested: 'Pas intéressé', dontRecommended: 'Ne pas recommander',
+          report: 'Signaler', sendFeedback: 'Envoyer un avis', noVideos: 'Aucune vidéo sur Plivqo.',
+          reposted: 'Republié', saved: 'Enregistré', copied: 'Lien copié'
         },
         de: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Keine Videos.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — Minivideos',
+          profile: 'Profil', home: 'Start', miniVideos: 'Minivideos', create: 'Erstellen',
+          follow: 'Folgen', following: 'Gefolgt', share: 'Teilen',
+          about: 'Über', clearScreen: 'Vollbild leeren', captions: 'Untertitel', on: 'An', unavailable: 'Nicht verfügbar',
+          quality: 'Qualität', notInterested: 'Kein Interesse', dontRecommended: 'Nicht empfehlen',
+          report: 'Melden', sendFeedback: 'Feedback senden', noVideos: 'Keine Videos auf Plivqo.',
+          reposted: 'Erneut gepostet', saved: 'Gespeichert', copied: 'Link kopiert'
         },
         pt: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Sem vídeos.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — Minivídeos',
+          profile: 'Perfil', home: 'Início', miniVideos: 'Minivídeos', create: 'Criar',
+          follow: 'Seguir', following: 'Seguindo', share: 'Compartilhar',
+          about: 'Sobre', clearScreen: 'Limpar tela', captions: 'Legendas', on: 'Ativado', unavailable: 'Indisponível',
+          quality: 'Qualidade', notInterested: 'Sem interesse', dontRecommended: 'Não recomendar',
+          report: 'Denunciar', sendFeedback: 'Enviar feedback', noVideos: 'Sem vídeos no Plivqo.',
+          reposted: 'Repostado', saved: 'Salvo', copied: 'Link copiado'
         },
         ru: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: 'Нет видео.',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — Мини-видео',
+          profile: 'Профиль', home: 'Главная', miniVideos: 'Мини-видео', create: 'Создать',
+          follow: 'Подписаться', following: 'Вы подписаны', share: 'Поделиться',
+          about: 'О видео', clearScreen: 'Очистить экран', captions: 'Субтитры', on: 'Вкл.', unavailable: 'Недоступно',
+          quality: 'Качество', notInterested: 'Не интересно', dontRecommended: 'Не рекомендовать',
+          report: 'Пожаловаться', sendFeedback: 'Отправить отзыв', noVideos: 'На Plivqo пока нет видео.',
+          reposted: 'Репостнуто', saved: 'Сохранено', copied: 'Ссылка скопирована'
         },
         ja: {
-          profile: 'Profile', home: 'Home', miniVideos: 'Mini videos', create: 'Create',
-          follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', captions: 'Captions', unavailable: 'Unavailable',
-          quality: 'Quality', notInterested: 'Not interested', dontRecommended: 'Don’t recommended',
-          report: 'Report', sendFeedback: 'Send feedback', noVideos: '動画がありません。',
-          reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
+          pageTitle: 'Plivqo — ミニ動画',
+          profile: 'プロフィール', home: 'ホーム', miniVideos: 'ミニ動画', create: '作成',
+          follow: 'フォロー', following: 'フォロー中', share: 'シェア',
+          about: '詳細', clearScreen: '画面をクリア', captions: '字幕', on: 'オン', unavailable: '利用不可',
+          quality: '画質', notInterested: '興味なし', dontRecommended: 'おすすめしない',
+          report: '報告', sendFeedback: 'フィードバック', noVideos: 'Plivqoに動画がありません。',
+          reposted: 'リポストしました', saved: '保存しました', copied: 'リンクをコピーしました'
         }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const KEYS = ['plivqo_lang', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       let channel = null;
-      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel('autrobook_lang_sync'); } catch (_) {}
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
 
       const norm = (r) => {
         const c = String(r || 'en').toLowerCase().trim().split('-')[0];
         return LANGS[c] ? c : 'en';
       };
+
       const getCode = () => {
         for (const k of KEYS) {
           try { const v = localStorage.getItem(k); if (v) return norm(v); } catch (_) {}
         }
         return 'en';
       };
-      const t = (k) => (I18N[getCode()] && I18N[getCode()][k]) || I18N.en[k] || k;
+
+      const t = (k, langOverride = null) => {
+        const code = norm(langOverride || getCode());
+        return (I18N[code] && I18N[code][k]) || I18N.en[k] || k;
+      };
+
       const applyDOM = () => {
         const code = getCode();
         document.documentElement.lang = code;
         document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
-        document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-        if (typeof window.onLangApplied === 'function') window.onLangApplied();
+        document.title = t('pageTitle', code);
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n, code);
+        });
+        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail: { code } }));
+        if (typeof window.onLangApplied === 'function') window.onLangApplied(code);
       };
-      window.addEventListener('storage', (e) => { if (!e.key || KEYS.includes(e.key)) applyDOM(); });
-      if (channel) channel.onmessage = (ev) => {
-        if (ev?.data?.code) {
-          KEYS.forEach((k) => { try { localStorage.setItem(k, norm(ev.data.code)); } catch (_) {} });
-          applyDOM();
-        }
+
+      const setLang = (code) => {
+        const finalCode = norm(code);
+        KEYS.forEach((k) => { try { localStorage.setItem(k, finalCode); } catch (_) {} });
+        applyDOM();
+        try { if (channel) channel.postMessage({ code: finalCode }); } catch (_) {}
+        return finalCode;
       };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) applyDOM();
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev?.data?.code) {
+            const incoming = norm(ev.data.code);
+            KEYS.forEach((k) => { try { localStorage.setItem(k, incoming); } catch (_) {} });
+            applyDOM();
+          }
+        };
+      }
+
       document.addEventListener('DOMContentLoaded', applyDOM);
-      window.AutroI18n = { LANGS, I18N, getCode, t, applyDOM };
+      window.PlivqoI18n = { LANGS, I18N, getCode, t, setLang, applyDOM };
     })();
   </script>
 
-  <!-- Neon Mini Videos Sync -->
+  <!-- Plivqo Neon Mini Videos Sync -->
   <script>
-    const API_BASE = '/api/neon/mini-videos';
-    const API_AUTH = '/api/neon/auth/me';
+    const API_BASE = window.PLIVQO_NEON_MINI_API || '/api/neon/mini-videos';
+    const API_AUTH = window.PLIVQO_NEON_AUTH_API || '/api/neon/auth/me';
 
     let currentUser = null;
     let videos = [];
@@ -680,6 +750,10 @@
 
     const feed = document.getElementById('feed');
     const toast = document.getElementById('toast');
+
+    function tr(key) {
+      return window.PlivqoI18n ? window.PlivqoI18n.t(key) : key;
+    }
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -700,6 +774,16 @@
       return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     function openSheet(el) { el.classList.add('open'); }
     function closeSheet(el) { el.classList.remove('open'); }
 
@@ -709,7 +793,7 @@
 
     async function loadUser() {
       try {
-        const res = await fetch(API_AUTH, { credentials: 'include' });
+        const res = await fetchWithTimeout(API_AUTH, { credentials: 'include' });
         if (res.ok) {
           const d = await res.json();
           currentUser = d?.user || d || null;
@@ -722,7 +806,7 @@
       const targetUserId = params.get('user_id') || '';
       try {
         const qs = targetUserId ? `?user_id=${encodeURIComponent(targetUserId)}` : '';
-        const res = await fetch(`${API_BASE}${qs}`, { credentials: 'include' });
+        const res = await fetchWithTimeout(`${API_BASE}${qs}`, { credentials: 'include' });
         if (!res.ok) throw new Error('fetch failed');
         const data = await res.json();
         const list = Array.isArray(data?.videos) ? data.videos : (Array.isArray(data) ? data : []);
@@ -745,7 +829,6 @@
     function renderFeed() {
       feed.innerHTML = '';
       if (!videos.length) {
-        const tr = window.AutroI18n ? window.AutroI18n.t : (k) => k;
         feed.innerHTML = `<div class="empty-feed">${escapeHTML(tr('noVideos'))}</div>`;
         syncOverlay();
         return;
@@ -754,8 +837,9 @@
       videos.forEach((v, idx) => {
         const art = document.createElement('article');
         art.className = 'reel';
-        const src = isSafeUrl(getVideoSource(v)) ? escapeHTML(getVideoSource(v)) : '';
-        art.innerHTML = `<video src="${src}" playsinline loop muted ${idx === 0 ? 'autoplay' : ''}></video>`;
+        const rawSrc = getVideoSource(v);
+        const src = isSafeUrl(rawSrc) ? escapeHTML(rawSrc.trim()) : '';
+        art.innerHTML = `<video src="${src}" playsinline loop muted ${idx === 0 ? 'autoplay' : ''} preload="metadata"></video>`;
 
         const vid = art.querySelector('video');
         vid.addEventListener('click', () => {
@@ -770,12 +854,11 @@
         feed.appendChild(art);
       });
 
-      currentIndex = Math.min(currentIndex, videos.length - 1);
+      currentIndex = Math.max(0, Math.min(currentIndex, videos.length - 1));
       syncOverlay();
     }
 
     function syncOverlay() {
-      const tr = window.AutroI18n ? window.AutroI18n.t : (k) => k;
       const v = videos[currentIndex];
       const rail = document.getElementById('rail');
       const meta = document.getElementById('metaBox');
@@ -824,11 +907,12 @@
       document.getElementById('captionText').textContent = v.caption || '';
       document.getElementById('reportLink').href = `report.html?video_id=${id}`;
       document.getElementById('feedbackLink').href = `feedback.html?video_id=${id}`;
+      document.getElementById('captionsStatus').textContent = captionsEnabled ? tr('on') : tr('unavailable');
     }
 
     async function postAction(path, payload) {
       try {
-        await fetch(`${API_BASE}/${path}`, {
+        await fetchWithTimeout(`${API_BASE}/${path}`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -852,7 +936,7 @@
       v.saved = !v.saved;
       v.saves_count = Math.max(0, (v.saves_count || 0) + (v.saved ? 1 : -1));
       syncOverlay();
-      showToast((window.AutroI18n ? window.AutroI18n.t('saved') : 'Saved'));
+      showToast(tr('saved'));
       await postAction('save', { video_id: v.id, active: v.saved });
     });
 
@@ -861,10 +945,10 @@
       if (!v) return;
       const shareUrl = `${location.origin}/mini-videos.html?video_id=${encodeURIComponent(v.id)}`;
       if (navigator.share) {
-        try { await navigator.share({ title: 'Mini videos', url: shareUrl }); return; } catch (_) {}
+        try { await navigator.share({ title: 'Plivqo Mini videos', url: shareUrl }); return; } catch (_) {}
       }
       try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
-      showToast((window.AutroI18n ? window.AutroI18n.t('copied') : 'Link copied'));
+      showToast(tr('copied'));
     });
 
     document.getElementById('repostBtn').addEventListener('click', async () => {
@@ -873,7 +957,7 @@
       v.reposted = !v.reposted;
       v.reposts_count = Math.max(0, (v.reposts_count || 0) + (v.reposted ? 1 : -1));
       syncOverlay();
-      showToast((window.AutroI18n ? window.AutroI18n.t('reposted') : 'Reposted'));
+      showToast(tr('reposted'));
       await postAction('repost', { video_id: v.id, user_id: currentUser?.id || null, active: v.reposted });
     });
 
@@ -909,7 +993,7 @@
       if (vid?.textTracks?.length) {
         vid.textTracks[0].mode = captionsEnabled ? 'showing' : 'hidden';
       }
-      document.getElementById('captionsStatus').textContent = captionsEnabled ? 'On' : 'Unavailable';
+      document.getElementById('captionsStatus').textContent = captionsEnabled ? tr('on') : tr('unavailable');
     });
 
     document.getElementById('qualityOption').addEventListener('click', () => {
@@ -970,11 +1054,11 @@
     })();
   </script>
 
-  <!-- Autro Bottom Navigation Module -->
+  <!-- Plivqo Bottom Navigation Module -->
   <script>
     (() => {
-      const STYLE_ID = 'autro-bottom-nav-style';
-      const NAV_ID = 'autroBottomNav';
+      const STYLE_ID = 'plivqo-bottom-nav-style';
+      const NAV_ID = 'plivqoBottomNav';
 
       const LANGS = {
         en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
@@ -994,10 +1078,10 @@
         ja: { profile: 'プロフィール', home: 'ホーム', miniVideos: 'ミニ動画', create: '作成' }
       };
 
-      const LANG_KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
-      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const LANG_KEYS = ['plivqo_lang', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       const AUTH_ENDPOINTS = [
-        window.PICRA_NEON_AUTH_API,
+        window.PLIVQO_NEON_AUTH_API,
         '/api/neon/auth/me',
         '/api/neon/profile',
         '/api/auth/me'
@@ -1054,7 +1138,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            height: 60px;
+            height: calc(60px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: env(safe-area-inset-bottom, 0px);
             background: var(--nav-bg);
             border-top: 1px solid var(--nav-border);
             display: grid;
@@ -1069,7 +1154,7 @@
             --nav-active: #F1F3F4;
             --nav-avatar-bg: #3C4043;
           }
-          #${NAV_ID} .autro-nav-item {
+          #${NAV_ID} .plivqo-nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1081,10 +1166,10 @@
             font-weight: 600;
             height: 100%;
           }
-          #${NAV_ID} .autro-nav-item.active {
+          #${NAV_ID} .plivqo-nav-item.active {
             color: var(--nav-active);
           }
-          #${NAV_ID} .autro-nav-avatar {
+          #${NAV_ID} .plivqo-nav-avatar {
             position: relative;
             width: 26px;
             height: 26px;
@@ -1098,19 +1183,19 @@
             font-weight: 700;
             overflow: hidden;
           }
-          #${NAV_ID} .autro-nav-item.active .autro-nav-avatar {
+          #${NAV_ID} .plivqo-nav-item.active .plivqo-nav-avatar {
             border-color: var(--nav-active);
           }
-          #${NAV_ID} .autro-nav-avatar img {
+          #${NAV_ID} .plivqo-nav-avatar img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: none;
           }
-          #${NAV_ID} .autro-nav-avatar.has-image img {
+          #${NAV_ID} .plivqo-nav-avatar.has-image img {
             display: block;
           }
-          #${NAV_ID} .autro-nav-avatar.has-image .autro-nav-initial {
+          #${NAV_ID} .plivqo-nav-avatar.has-image .plivqo-nav-initial {
             display: none;
           }
         `;
@@ -1128,9 +1213,9 @@
       }
 
       function applyAvatar(nav, url, label) {
-        const slot = nav.querySelector('#autroNavAvatar');
-        const initialEl = nav.querySelector('#autroNavInitial');
-        const imgEl = nav.querySelector('#autroNavImg');
+        const slot = nav.querySelector('#plivqoNavAvatar');
+        const initialEl = nav.querySelector('#plivqoNavInitial');
+        const imgEl = nav.querySelector('#plivqoNavImg');
         if (!slot || !initialEl || !imgEl) return;
 
         initialEl.textContent = getInitial(label);
@@ -1145,20 +1230,23 @@
           slot.classList.remove('has-image');
         };
         imgEl.src = url.trim();
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          slot.classList.add('has-image');
+        }
       }
 
       async function syncProfileFromNeon(nav) {
         let cachedName = 'P';
         let cachedAvatar = '';
         try {
-          const raw = localStorage.getItem('pikra_neon_user');
+          const raw = localStorage.getItem('plivqo_neon_user');
           if (raw) {
             const u = JSON.parse(raw);
             cachedName = u?.name || u?.username || u?.email || 'P';
             cachedAvatar = u?.avatar_url || u?.image || u?.picture || '';
           } else {
-            cachedName = localStorage.getItem('pikra_neon_name') || 'P';
-            cachedAvatar = localStorage.getItem('pikra_neon_avatar_url') || localStorage.getItem('autro_avatar_url') || '';
+            cachedName = localStorage.getItem('plivqo_neon_name') || 'P';
+            cachedAvatar = localStorage.getItem('plivqo_neon_avatar_url') || '';
           }
         } catch (_) {}
 
@@ -1189,22 +1277,22 @@
         nav.id = NAV_ID;
         nav.setAttribute('aria-label', 'Primary');
         nav.innerHTML = `
-          <a href="own-profile.html" class="autro-nav-item ${active === 'profile' ? 'active' : ''}" id="navProfile">
-            <span class="autro-nav-avatar" id="autroNavAvatar">
-              <span class="autro-nav-initial" id="autroNavInitial">P</span>
-              <img id="autroNavImg" alt="Profile" />
+          <a href="own-profile.html" class="plivqo-nav-item ${active === 'profile' ? 'active' : ''}" id="navProfile">
+            <span class="plivqo-nav-avatar" id="plivqoNavAvatar">
+              <span class="plivqo-nav-initial" id="plivqoNavInitial">P</span>
+              <img id="plivqoNavImg" alt="Profile" />
             </span>
             <span data-nav-key="profile">Profile</span>
           </a>
 
-          <a href="index.html" class="autro-nav-item ${active === 'home' ? 'active' : ''}" id="navHome">
+          <a href="index.html" class="plivqo-nav-item ${active === 'home' ? 'active' : ''}" id="navHome">
             <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1v-9.4L12 3.2z"></path>
             </svg>
             <span data-nav-key="home">Home</span>
           </a>
 
-          <a href="mini-videos.html" class="autro-nav-item ${active === 'mini' ? 'active' : ''}" id="navMini">
+          <a href="mini-videos.html" class="plivqo-nav-item ${active === 'mini' ? 'active' : ''}" id="navMini">
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
               <polygon points="6,4 20,12 6,20"></polygon>
               <line x1="20" y1="5" x2="20" y2="19"></line>
@@ -1212,7 +1300,7 @@
             <span data-nav-key="miniVideos">Mini videos</span>
           </a>
 
-          <a href="create-video.html" class="autro-nav-item ${active === 'create' ? 'active' : ''}" id="navCreate">
+          <a href="create-video.html" class="plivqo-nav-item ${active === 'create' ? 'active' : ''}" id="navCreate">
             <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="9"></circle>
               <line x1="12" y1="8" x2="12" y2="16"></line>
@@ -1228,12 +1316,12 @@
 
         window.addEventListener('storage', (e) => {
           if (!e.key || LANG_KEYS.includes(e.key)) applyLabels(nav);
-          if (!e.key || ['pikra_neon_user', 'pikra_neon_avatar_url', 'pikra_neon_name'].includes(e.key)) {
+          if (!e.key || ['plivqo_neon_user', 'plivqo_neon_avatar_url', 'plivqo_neon_name'].includes(e.key)) {
             syncProfileFromNeon(nav);
           }
         });
 
-        window.addEventListener('autro:lang-changed', () => applyLabels(nav));
+        window.addEventListener('plivqo:lang-changed', () => applyLabels(nav));
 
         try {
           if ('BroadcastChannel' in window) {
@@ -1242,9 +1330,9 @@
           }
         } catch (_) {}
 
-        window.AutroNav = {
+        window.PlivqoNav = {
           setActive(tab) {
-            nav.querySelectorAll('.autro-nav-item').forEach((a) => a.classList.remove('active'));
+            nav.querySelectorAll('.plivqo-nav-item').forEach((a) => a.classList.remove('active'));
             const map = { profile: 'navProfile', home: 'navHome', mini: 'navMini', create: 'navCreate' };
             const el = nav.querySelector('#' + (map[tab] || 'navHome'));
             if (el) el.classList.add('active');
