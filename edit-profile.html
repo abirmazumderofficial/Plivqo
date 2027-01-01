@@ -449,7 +449,7 @@
   </header>
 
   <main class="container">
-    <!-- Cover Banner (Gallery replace-only via camera/edit icon -> /api/media) -->
+    <!-- Cover Banner -->
     <div class="banner-wrap" id="bannerWrap">
       <img class="banner-img" id="bannerImg" alt="Cover" />
       <button type="button" class="cover-edit-btn" id="coverBtn" aria-label="Change cover photo">
@@ -460,7 +460,7 @@
       </button>
     </div>
 
-    <!-- Centered Profile Avatar with Camera (Gallery replace-only -> /api/media) -->
+    <!-- Centered Profile Avatar with Camera -->
     <div class="avatar-center-wrap">
       <div class="avatar-slot" id="profileAvatarSlot">
         <span class="avatar-initial" id="profileAvatarInitial">P</span>
@@ -530,7 +530,7 @@
     </section>
   </main>
 
-  <!-- Gallery-only Replacement Pickers (No capture attribute, no remove option) -->
+  <!-- Gallery-only Replacement Pickers -->
   <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
   <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 
@@ -809,7 +809,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Editor + /api/media Gallery Replace-Only Save -->
+  <!-- Plivqo Neon Profile Editor + Fixed Cover/Avatar /api/media Save -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -884,6 +884,16 @@
         return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:') || t.startsWith('data:image/');
       }
 
+      function pickCoverUrl(obj) {
+        if (!obj || typeof obj !== 'object') return '';
+        return obj.cover_url || obj.coverUrl || obj.banner_url || obj.bannerUrl || obj.cover_image || obj.cover || '';
+      }
+
+      function pickAvatarUrl(obj) {
+        if (!obj || typeof obj !== 'object') return '';
+        return obj.avatar_url || obj.avatarUrl || obj.avatar || obj.photo_url || '';
+      }
+
       function sanitizeUsername(raw) {
         const clean = String(raw || '')
           .toLowerCase()
@@ -921,7 +931,7 @@
         return '';
       }
 
-      function lockReplaceOnlyPhoto(kind, nextUrl, fallbackExisting) {
+      function lockReplaceOnlyPhoto(nextUrl, fallbackExisting) {
         const cleanNext = String(nextUrl || '').trim();
         if (isSafeUrl(cleanNext)) return cleanNext;
         return isSafeUrl(fallbackExisting) ? String(fallbackExisting).trim() : '';
@@ -933,7 +943,7 @@
         const imgEl = slot.querySelector('img');
         if (initEl) initEl.textContent = getInitial(name);
 
-        const safe = lockReplaceOnlyPhoto('avatar', url, slot.dataset.lockedUrl || '');
+        const safe = lockReplaceOnlyPhoto(url, slot.dataset.lockedUrl || '');
         if (!safe || !imgEl) return;
 
         slot.dataset.lockedUrl = safe;
@@ -946,6 +956,19 @@
         if (imgEl.complete && imgEl.naturalWidth > 0) slot.classList.add('has-image');
       }
 
+      function applyCover(url) {
+        const safe = lockReplaceOnlyPhoto(url, bannerWrap.dataset.lockedUrl || '');
+        if (!safe) return;
+        bannerWrap.dataset.lockedUrl = safe;
+        bannerImg.onload = () => bannerWrap.classList.add('has-banner');
+        bannerImg.onerror = () => {
+          if (bannerWrap.classList.contains('has-banner')) return;
+          bannerWrap.classList.remove('has-banner');
+        };
+        bannerImg.src = safe;
+        if (bannerImg.complete && bannerImg.naturalWidth > 0) bannerWrap.classList.add('has-banner');
+      }
+
       function renderUI() {
         const displayName = String(state.name || '').trim() || FALLBACK_NAME;
         const uname = sanitizeUsername(state.username);
@@ -956,22 +979,17 @@
         profileLinkValue.textContent = `plivqo.vercel.app/${uname}`;
         bioValue.textContent = state.bio || '';
 
-        state.avatar_url = lockReplaceOnlyPhoto('avatar', state.avatar_url, '');
-        state.cover_url = lockReplaceOnlyPhoto('cover', state.cover_url, '');
+        state.avatar_url = lockReplaceOnlyPhoto(state.avatar_url, '');
+        state.cover_url = lockReplaceOnlyPhoto(state.cover_url, '');
 
         applyAvatar(avatarSlot, state.avatar_url, displayName);
-
-        if (state.cover_url) {
-          bannerImg.onload = () => bannerWrap.classList.add('has-banner');
-          bannerImg.src = state.cover_url;
-          if (bannerImg.complete && bannerImg.naturalWidth > 0) bannerWrap.classList.add('has-banner');
-        }
+        applyCover(state.cover_url);
       }
 
       function persistCache() {
         try {
-          const safeAvatar = lockReplaceOnlyPhoto('avatar', state.avatar_url, readStorageString(['plivqo_neon_avatar_url', 'plivqo_avatar_url']));
-          const safeCover = lockReplaceOnlyPhoto('cover', state.cover_url, readStorageString(['plivqo_neon_cover_url', 'plivqo_cover_url']));
+          const safeAvatar = lockReplaceOnlyPhoto(state.avatar_url, readStorageString(['plivqo_neon_avatar_url', 'plivqo_avatar_url']));
+          const safeCover = lockReplaceOnlyPhoto(state.cover_url, readStorageString(['plivqo_neon_cover_url', 'plivqo_cover_url']));
           state.avatar_url = safeAvatar;
           state.cover_url = safeCover;
 
@@ -1035,8 +1053,8 @@
               if (u.name) state.name = String(u.name).trim();
               if (u.username) state.username = sanitizeUsername(u.username);
               if (typeof u.bio === 'string') state.bio = u.bio;
-              state.avatar_url = lockReplaceOnlyPhoto('avatar', u.avatar_url || u.avatar, state.avatar_url);
-              state.cover_url = lockReplaceOnlyPhoto('cover', u.cover_url || u.banner_url, state.cover_url);
+              state.avatar_url = lockReplaceOnlyPhoto(pickAvatarUrl(u), state.avatar_url);
+              state.cover_url = lockReplaceOnlyPhoto(pickCoverUrl(u), state.cover_url);
             }
           }
         } catch (_) {}
@@ -1056,8 +1074,8 @@
               name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
               username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
               bio: u.bio ?? state.bio ?? '',
-              avatar_url: lockReplaceOnlyPhoto('avatar', u.avatar_url || u.avatar || u.photo_url, state.avatar_url),
-              cover_url: lockReplaceOnlyPhoto('cover', u.cover_url || u.banner_url || u.cover_image || u.cover, state.cover_url),
+              avatar_url: lockReplaceOnlyPhoto(pickAvatarUrl(u), state.avatar_url),
+              cover_url: lockReplaceOnlyPhoto(pickCoverUrl(u), state.cover_url),
               name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
               username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
             };
@@ -1082,8 +1100,8 @@
 
         if (directName) state.name = directName;
         if (directUser) state.username = sanitizeUsername(directUser);
-        state.avatar_url = lockReplaceOnlyPhoto('avatar', directAvatar, state.avatar_url);
-        state.cover_url = lockReplaceOnlyPhoto('cover', directCover, state.cover_url);
+        state.avatar_url = lockReplaceOnlyPhoto(directAvatar, state.avatar_url);
+        state.cover_url = lockReplaceOnlyPhoto(directCover, state.cover_url);
       }
 
       async function loadInitialUser() {
@@ -1096,7 +1114,7 @@
             if (!res.ok) continue;
             const d = await res.json();
             const u = extractUserObj(d);
-            if (u && (u.id || u.name || u.username || u.avatar_url || u.cover_url)) {
+            if (u && (u.id || u.name || u.username || pickAvatarUrl(u) || pickCoverUrl(u))) {
               state = {
                 ...state,
                 id: u.id || state.id,
@@ -1104,8 +1122,8 @@
                 name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
                 username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
                 bio: u.bio ?? state.bio ?? '',
-                avatar_url: lockReplaceOnlyPhoto('avatar', u.avatar_url ?? u.avatar ?? u.photo_url, state.avatar_url),
-                cover_url: lockReplaceOnlyPhoto('cover', u.cover_url ?? u.banner_url ?? u.cover_image ?? u.cover, state.cover_url),
+                avatar_url: lockReplaceOnlyPhoto(pickAvatarUrl(u), state.avatar_url),
+                cover_url: lockReplaceOnlyPhoto(pickCoverUrl(u), state.cover_url),
                 name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
                 username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
               };
@@ -1140,7 +1158,7 @@
         return data.url;
       }
 
-      // Gallery Replace-Only Handler -> saves to /api/media.js and syncs profile
+      // Gallery Replace-Only Handler -> uploads to /api/media and saves strictly to avatar_url OR cover_url
       async function handleMediaReplace(file, kind) {
         if (!file || isUploadingMedia) return;
 
@@ -1159,27 +1177,35 @@
         coverBtn.disabled = true;
         showToast(window.PlivqoI18n.t('uploading'));
 
+        const prevAvatar = state.avatar_url;
+        const prevCover = state.cover_url;
         const previewUrl = URL.createObjectURL(file);
-        if (kind === 'avatar') state.avatar_url = lockReplaceOnlyPhoto('avatar', previewUrl, state.avatar_url);
-        else state.cover_url = lockReplaceOnlyPhoto('cover', previewUrl, state.cover_url);
-        renderUI();
+
+        if (kind === 'cover') {
+          applyCover(previewUrl);
+        } else {
+          applyAvatar(avatarSlot, previewUrl, state.name);
+        }
 
         try {
           const uploadedUrl = await uploadToMediaApi(file, kind);
 
-          if (kind === 'avatar') {
-            state.avatar_url = lockReplaceOnlyPhoto('avatar', uploadedUrl, state.avatar_url);
-            await syncNeonPatch({ avatar_url: state.avatar_url });
+          if (kind === 'cover') {
+            state.cover_url = uploadedUrl;
+            state.avatar_url = prevAvatar;
+            await syncNeonPatch({ cover_url: uploadedUrl });
           } else {
-            state.cover_url = lockReplaceOnlyPhoto('cover', uploadedUrl, state.cover_url);
-            await syncNeonPatch({ cover_url: state.cover_url });
+            state.avatar_url = uploadedUrl;
+            state.cover_url = prevCover;
+            await syncNeonPatch({ avatar_url: uploadedUrl });
           }
 
           persistCache();
           renderUI();
           showToast(window.PlivqoI18n.t('saved'));
         } catch (err) {
-          hydrateFromStorage();
+          state.avatar_url = prevAvatar;
+          state.cover_url = prevCover;
           renderUI();
           showToast(err?.message || window.PlivqoI18n.t('uploadFailed'));
         } finally {
