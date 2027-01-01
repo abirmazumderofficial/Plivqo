@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>Plivqo — Edit profile</title>
+
+  <!-- Plivqo Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
+  <style id="plivqo-flash-blocker">
+    html { visibility: hidden; opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+      try {
+        var lKeys = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
+      document.documentElement.style.backgroundColor = bg;
+
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var blocker = document.getElementById('plivqo-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        document.documentElement.style.visibility = 'visible';
+        document.documentElement.style.opacity = '1';
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      setTimeout(reveal, 350);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --avatar-bg: #E5E7EB;
+      --avatar-text: #111315;
+      --sheet-bg: #FFFFFF;
+      --save-bg: #111315;
+      --save-text: #FFFFFF;
+      --link: #1A73E8;
+      --nav-height: 60px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --avatar-bg: #3C4043;
+      --avatar-text: #F1F3F4;
+      --sheet-bg: #202124;
+      --save-bg: #F1F3F4;
+      --save-text: #111315;
+      --link: #8AB4F8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
+    }
+
+    /* Top Bar: < own-profile.html + Edit profile (No search, No 3-dot) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 56px;
+      padding: 0 12px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--surface);
+    }
+
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Banner + Centered Avatar with Camera */
+    .banner-wrap {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .banner-wrap.has-banner .banner-img {
+      display: block;
+    }
+
+    .cover-edit-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.58);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    html[dir="rtl"] .cover-edit-btn {
+      right: auto;
+      left: 12px;
+    }
+
+    .avatar-center-wrap {
+      position: relative;
+      margin: -46px auto 12px;
+      width: 96px;
+      height: 96px;
+      z-index: 10;
+    }
+
+    .avatar-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      border: 3px solid var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .avatar-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-slot.has-image img {
+      display: block;
+    }
+
+    .avatar-slot.has-image .avatar-initial {
+      display: none;
+    }
+
+    .avatar-cam-btn {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0, 0, 0, 0.34);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Profile Rows */
+    .field-list {
+      padding: 4px 0 12px;
+    }
+
+    .field-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    html[dir="rtl"] .field-row {
+      text-align: right;
+    }
+
+    .field-row:hover {
+      background: var(--surface);
+    }
+
+    .field-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .field-value {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .field-action {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Bottom Sheet Editor (3rd Screenshot Style) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 240;
+      background: rgba(0, 0, 0, 0.62);
+      display: none;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--sheet-bg);
+      color: var(--text);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 10px 18px calc(22px + var(--safe-bottom));
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .sheet-input,
+    .sheet-textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .sheet-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .sheet-input:focus,
+    .sheet-textarea:focus {
+      border-color: var(--text);
+    }
+
+    .sheet-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .sheet-note a {
+      color: var(--link);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .sheet-cooldown {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: #F28B82;
+      min-height: 18px;
+    }
+
+    .sheet-save-btn {
+      margin-top: 18px;
+      width: 100%;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--save-bg);
+      color: var(--save-text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet-save-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 18px);
+      transform: translateX(-50%);
+      z-index: 280;
+      background: #111315;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Bottom Navigation (2nd Screenshot Design: NO border around Profile avatar) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      z-index: 150;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 600;
+      height: 100%;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+    }
+
+    .nav-avatar-slot {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      border: none !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .nav-avatar-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .nav-avatar-slot.has-image img { display: block; }
+    .nav-avatar-slot.has-image .avatar-initial { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a href="own-profile.html" class="back-btn" aria-label="Back to Profile" title="Profile">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+    <h1 class="page-title" data-i18n="editProfile">Edit profile</h1>
+  </header>
+
+  <main class="container">
+    <!-- Cover Banner -->
+    <div class="banner-wrap" id="bannerWrap">
+      <img class="banner-img" id="bannerImg" alt="Cover" />
+      <button type="button" class="cover-edit-btn" id="coverBtn" aria-label="Change cover photo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Centered Profile Avatar with Camera -->
+    <div class="avatar-center-wrap">
+      <div class="avatar-slot" id="profileAvatarSlot">
+        <span class="avatar-initial" id="profileAvatarInitial">P</span>
+        <img id="profileAvatarImg" alt="Profile" />
+      </div>
+      <button type="button" class="avatar-cam-btn" id="avatarBtn" aria-label="Change profile photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Editable Profile Rows (Name, Username, Profile link, Bio) -->
+    <section class="field-list">
+      <button type="button" class="field-row" id="editNameRow">
+        <div>
+          <div class="field-label" data-i18n="nameLabel">Name</div>
+          <div class="field-value" id="nameValue">Plivqo user</div>
+        </div>
+        <span class="field-action" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="field-row" id="editUsernameRow">
+        <div>
+          <div class="field-label" data-i18n="usernameLabel">Username</div>
+          <div class="field-value" id="usernameValue">plivqo_user</div>
+        </div>
+        <span class="field-action" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </span>
+      </button>
+
+      <div class="field-row" id="copyLinkRow" role="button" tabindex="0">
+        <div>
+          <div class="field-label" data-i18n="profileLinkLabel">Profile link</div>
+          <div class="field-value" id="profileLinkValue">plivqo.vercel.app/plivqo_user</div>
+        </div>
+        <button type="button" class="field-action" id="copyLinkBtn" aria-label="Copy profile link">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="field-row" id="editBioRow">
+        <div>
+          <div class="field-label" data-i18n="bioLabel">Bio</div>
+          <div class="field-value" id="bioValue"></div>
+        </div>
+        <span class="field-action" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Gallery Pickers -->
+  <input type="file" id="avatarInput" accept="image/*" hidden />
+  <input type="file" id="coverInput" accept="image/*" hidden />
+
+  <!-- Bottom Sheet Editor (Name / Username / Bio) -->
+  <div class="sheet-backdrop" id="editorSheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h2 class="sheet-title" id="sheetTitle">Name</h2>
+
+      <input type="text" class="sheet-input" id="sheetInput" maxlength="60" />
+      <textarea class="sheet-textarea" id="sheetTextarea" maxlength="300" style="display:none;"></textarea>
+
+      <div class="sheet-note" id="sheetNote">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div>
+          <span id="sheetNoteText">You can change your name once every 15 days.</span>
+          <a href="plivqo-ai.html" data-i18n="learnMore">Learn more</a>
+        </div>
+      </div>
+
+      <div class="sheet-cooldown" id="sheetCooldown"></div>
+
+      <button type="button" class="sheet-save-btn" id="sheetSaveBtn" data-i18n="save">Save</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Bottom Navigation (2nd Screenshot Design: NO border around Profile avatar) -->
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="own-profile.html" class="nav-item active" id="navProfile">
+      <span class="nav-avatar-slot" id="navProfileAvatar">
+        <span class="avatar-initial" id="navProfileInitial">P</span>
+        <img id="navProfileImg" alt="Profile" />
+      </span>
+      <span data-i18n="profile">Profile</span>
+    </a>
+
+    <a href="index.html" class="nav-item" id="navHome">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1v-9.4L12 3.2z"></path>
+      </svg>
+      <span data-i18n="home">Home</span>
+    </a>
+
+    <a href="mini-videos.html" class="nav-item" id="navMini">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <polygon points="6,4 20,12 6,20"></polygon>
+        <line x1="20" y1="5" x2="20" y2="19"></line>
+      </svg>
+      <span data-i18n="miniVideos">Mini videos</span>
+    </a>
+
+    <a href="create-video.html" class="nav-item" id="navCreate">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="12" y1="8" x2="12" y2="16"></line>
+        <line x1="8" y1="12" x2="16" y2="12"></line>
+      </svg>
+      <span data-i18n="create">Create</span>
+    </a>
+  </nav>
+
+  <!-- 10-Language PlivqoI18n -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          home: 'Home', profile: 'Profile', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Save', cancel: 'Cancel', miniVideos: 'Mini videos', create: 'Create',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'You can change your name once every 15 days.',
+          usernameRule: 'You can change your username once every 15 days.',
+          bioRule: 'You can update your bio anytime.',
+          cooldownMsg: 'You can change this again in {days} day(s).',
+          copied: 'Profile link copied', saved: 'Saved'
+        },
+        bn: {
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'সেভ করুন', cancel: 'বাতিল', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: '১৫ দিন পর পর নাম পরিবর্তন করতে পারবেন।',
+          usernameRule: '১৫ দিন পর পর ইউজারনেম পরিবর্তন করতে পারবেন।',
+          bioRule: 'Bio যখন তখন পরিবর্তন করা যাবে।',
+          cooldownMsg: '{days} দিন পর আবার পরিবর্তন করতে পারবেন।',
+          copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে', saved: 'সেভ হয়েছে'
+        },
+        hi: {
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'सहेजें', cancel: 'रद्द करें', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'आप हर 15 दिन में अपना नाम बदल सकते हैं।',
+          usernameRule: 'आप हर 15 दिन में अपना यूज़रनेम बदल सकते हैं।',
+          bioRule: 'आप Bio कभी भी बदल सकते हैं।',
+          cooldownMsg: '{days} दिन बाद फिर बदल सकेंगे।',
+          copied: 'लिंक कॉपी किया गया', saved: 'सहेजा गया'
+        },
+        ar: {
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'حفظ', cancel: 'إلغاء', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'يمكنك تغيير الاسم مرة كل 15 يومًا.',
+          usernameRule: 'يمكنك تغيير اسم المستخدم مرة كل 15 يومًا.',
+          bioRule: 'يمكنك تغيير Bio في أي وقت.',
+          cooldownMsg: 'يمكنك التغيير مرة أخرى بعد {days} يوم.',
+          copied: 'تم نسخ الرابط', saved: 'تم الحفظ'
+        },
+        es: {
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Guardar', cancel: 'Cancelar', miniVideos: 'Minivideos', create: 'Crear',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'Puedes cambiar tu nombre cada 15 días.',
+          usernameRule: 'Puedes cambiar tu nombre de usuario cada 15 días.',
+          bioRule: 'Puedes cambiar tu Bio cuando quieras.',
+          cooldownMsg: 'Podrás cambiarlo de nuevo en {days} día(s).',
+          copied: 'Enlace copiado', saved: 'Guardado'
+        },
+        fr: {
+          home: 'Accueil', profile: 'Profil', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Enregistrer', cancel: 'Annuler', miniVideos: 'Mini-vidéos', create: 'Créer',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'Vous pouvez modifier votre nom tous les 15 jours.',
+          usernameRule: 'Vous pouvez modifier votre nom d’utilisateur tous les 15 jours.',
+          bioRule: 'Vous pouvez modifier votre Bio à tout moment.',
+          cooldownMsg: 'Modification possible dans {days} jour(s).',
+          copied: 'Lien copié', saved: 'Enregistré'
+        },
+        de: {
+          home: 'Startseite', profile: 'Profil', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Speichern', cancel: 'Abbrechen', miniVideos: 'Minivideos', create: 'Erstellen',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'Du kannst deinen Namen alle 15 Tage ändern.',
+          usernameRule: 'Du kannst deinen Benutzernamen alle 15 Tage ändern.',
+          bioRule: 'Du kannst deine Bio jederzeit ändern.',
+          cooldownMsg: 'Erneut möglich in {days} Tag(en).',
+          copied: 'Link kopiert', saved: 'Gespeichert'
+        },
+        pt: {
+          home: 'Início', profile: 'Perfil', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Salvar', cancel: 'Cancelar', miniVideos: 'Minivídeos', create: 'Criar',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'Você pode alterar seu nome a cada 15 dias.',
+          usernameRule: 'Você pode alterar seu nome de usuário a cada 15 dias.',
+          bioRule: 'Você pode alterar sua Bio quando quiser.',
+          cooldownMsg: 'Disponível novamente em {days} dia(s).',
+          copied: 'Link copiado', saved: 'Salvo'
+        },
+        ru: {
+          home: 'Главная', profile: 'Профиль', editProfile: 'Edit profile', settings: 'Settings',
+          save: 'Сохранить', cancel: 'Отмена', miniVideos: 'Мини-видео', create: 'Создать',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: 'Имя можно менять раз в 15 дней.',
+          usernameRule: 'Имя пользователя можно менять раз в 15 дней.',
+          bioRule: 'Bio можно менять в любое время.',
+          cooldownMsg: 'Повторно доступно через {days} дн.',
+          copied: 'Ссылка скопирована', saved: 'Сохранено'
+        },
+        ja: {
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'Edit profile', settings: 'Settings',
+          save: '保存', cancel: 'キャンセル', miniVideos: 'ミニ動画', create: '作成',
+          nameLabel: 'Name', usernameLabel: 'Username', profileLinkLabel: 'Profile link', bioLabel: 'Bio',
+          learnMore: 'Learn more',
+          nameRule: '名前は15日に1回変更できます。',
+          usernameRule: 'ユーザー名は15日に1回変更できます。',
+          bioRule: 'Bioはいつでも変更できます。',
+          cooldownMsg: 'あと{days}日で変更できます。',
+          copied: 'リンクをコピーしました', saved: '保存しました'
+        }
+      };
+
+      const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
+      let channel = null;
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+
+      const normalize = (r) => {
+        const c = String(r || 'en').toLowerCase().trim().split('-')[0];
+        return LANGS[c] ? c : 'en';
+      };
+
+      const getCode = () => {
+        for (const k of KEYS) {
+          try { const v = localStorage.getItem(k); if (v) return normalize(v); } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (k, vars = {}) => {
+        const code = getCode();
+        let str = (I18N[code] && I18N[code][k]) || I18N.en[k] || k;
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDOM = () => {
+        const code = getCode();
+        document.documentElement.lang = code;
+        document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalize(code);
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
+        applyDOM();
+        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
+        return finalCode;
+      };
+
+      window.addEventListener('storage', (e) => { if (!e.key || KEYS.includes(e.key)) applyDOM(); });
+      if (channel) channel.onmessage = (ev) => { if (ev?.data?.code) { setLang(ev.data.code); } };
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      const api = { LANGS, I18N, KEYS, getCode, t, setLang, applyDOM };
+      window.PlivqoI18n = api;
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <!-- Plivqo Neon Profile Editor + Auto-Save Gallery Uploads + 15-Day Cooldown -->
+  <script>
+    (() => {
+      const AUTH_ENDPOINTS = [
+        window.PLIVQO_NEON_AUTH_API,
+        '/api/neon/auth/me',
+        '/api/neon/profile',
+        '/api/auth/me'
+      ].filter(Boolean);
+
+      const PROFILE_API = window.PLIVQO_NEON_PROFILE_API || '/api/neon/profile';
+      const UPLOAD_API = window.PLIVQO_NEON_UPLOAD_API || '/api/neon/upload';
+      const COOLDOWN_MS = 15 * 24 * 60 * 60 * 1000;
+      const FALLBACK_NAME = 'Plivqo user';
+
+      let state = {
+        id: '',
+        name: FALLBACK_NAME,
+        username: 'plivqo_user',
+        bio: '',
+        avatar_url: '',
+        cover_url: '',
+        name_changed_at: 0,
+        username_changed_at: 0
+      };
+
+      let editingField = null;
+
+      const bannerWrap = document.getElementById('bannerWrap');
+      const bannerImg = document.getElementById('bannerImg');
+      const avatarSlot = document.getElementById('profileAvatarSlot');
+      const navAvatarSlot = document.getElementById('navProfileAvatar');
+      const nameValue = document.getElementById('nameValue');
+      const usernameValue = document.getElementById('usernameValue');
+      const profileLinkValue = document.getElementById('profileLinkValue');
+      const bioValue = document.getElementById('bioValue');
+      const editorSheet = document.getElementById('editorSheet');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetInput = document.getElementById('sheetInput');
+      const sheetTextarea = document.getElementById('sheetTextarea');
+      const sheetNote = document.getElementById('sheetNote');
+      const sheetNoteText = document.getElementById('sheetNoteText');
+      const sheetCooldown = document.getElementById('sheetCooldown');
+      const sheetSaveBtn = document.getElementById('sheetSaveBtn');
+      const toast = document.getElementById('toast');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1700);
+      }
+
+      function isSafeUrl(u) {
+        if (!u || typeof u !== 'string') return false;
+        const t = u.trim();
+        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:') || t.startsWith('data:image/');
+      }
+
+      function sanitizeUsername(raw) {
+        const clean = String(raw || '').toLowerCase().trim().replace(/^@+/, '').replace(/[^a-z0-9._]/g, '');
+        return clean || 'plivqo_user';
+      }
+
+      function getInitial(name) {
+        const clean = String(name || '').trim();
+        return clean ? clean.charAt(0).toUpperCase() : 'P';
+      }
+
+      function applyAvatar(slot, url, name) {
+        if (!slot) return;
+        const initEl = slot.querySelector('.avatar-initial');
+        const imgEl = slot.querySelector('img');
+        if (initEl) initEl.textContent = getInitial(name);
+        if (!imgEl || !isSafeUrl(url)) {
+          if (imgEl) imgEl.removeAttribute('src');
+          slot.classList.remove('has-image');
+          return;
+        }
+        imgEl.onload = () => slot.classList.add('has-image');
+        imgEl.onerror = () => { imgEl.removeAttribute('src'); slot.classList.remove('has-image'); };
+        imgEl.src = url.trim();
+        if (imgEl.complete && imgEl.naturalWidth > 0) slot.classList.add('has-image');
+      }
+
+      function renderUI() {
+        const displayName = String(state.name || '').trim() || FALLBACK_NAME;
+        const uname = sanitizeUsername(state.username);
+        state.username = uname;
+
+        nameValue.textContent = displayName;
+        usernameValue.textContent = uname;
+        profileLinkValue.textContent = `plivqo.vercel.app/${uname}`;
+        bioValue.textContent = state.bio || '';
+
+        applyAvatar(avatarSlot, state.avatar_url, displayName);
+        applyAvatar(navAvatarSlot, state.avatar_url, displayName);
+
+        if (isSafeUrl(state.cover_url)) {
+          bannerImg.src = state.cover_url.trim();
+          bannerWrap.classList.add('has-banner');
+        } else {
+          bannerImg.removeAttribute('src');
+          bannerWrap.classList.remove('has-banner');
+        }
+      }
+
+      function persistCache() {
+        try {
+          localStorage.setItem('plivqo_neon_user', JSON.stringify(state));
+          localStorage.setItem('plivqo_neon_name', state.name || FALLBACK_NAME);
+          if (state.avatar_url) localStorage.setItem('plivqo_neon_avatar_url', state.avatar_url);
+          else localStorage.removeItem('plivqo_neon_avatar_url');
+        } catch (_) {}
+      }
+
+      async function syncNeonPatch(patch) {
+        try {
+          await fetch(PROFILE_API, {
+            method: 'PATCH',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+        } catch (_) {}
+      }
+
+      async function loadInitialUser() {
+        try {
+          const raw = localStorage.getItem('plivqo_neon_user');
+          if (raw) Object.assign(state, JSON.parse(raw) || {});
+        } catch (_) {}
+        renderUI();
+
+        for (const ep of AUTH_ENDPOINTS) {
+          try {
+            const res = await fetch(ep, { credentials: 'include', headers: { Accept: 'application/json' } });
+            if (!res.ok) continue;
+            const d = await res.json();
+            const u = d?.user || d?.profile || d;
+            if (u && (u.id || u.name || u.username || u.avatar_url)) {
+              state = {
+                ...state,
+                id: u.id || state.id,
+                name: String(u.name || '').trim() || FALLBACK_NAME,
+                username: sanitizeUsername(u.username || state.username),
+                bio: u.bio ?? state.bio ?? '',
+                avatar_url: u.avatar_url ?? state.avatar_url ?? '',
+                cover_url: u.cover_url ?? state.cover_url ?? '',
+                name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
+                username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
+              };
+              persistCache();
+              renderUI();
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      // Gallery Auto-Save for Avatar & Cover
+      async function handleMediaPick(file, kind) {
+        if (!file) return;
+        const previewUrl = URL.createObjectURL(file);
+        if (kind === 'avatar') state.avatar_url = previewUrl;
+        else state.cover_url = previewUrl;
+        renderUI();
+
+        let finalUrl = previewUrl;
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('kind', kind);
+          const res = await fetch(UPLOAD_API, { method: 'POST', credentials: 'include', body: fd });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.url && isSafeUrl(data.url)) finalUrl = data.url;
+          }
+        } catch (_) {}
+
+        if (kind === 'avatar') {
+          state.avatar_url = finalUrl;
+          await syncNeonPatch({ avatar_url: finalUrl });
+        } else {
+          state.cover_url = finalUrl;
+          await syncNeonPatch({ cover_url: finalUrl });
+        }
+        persistCache();
+        renderUI();
+        showToast(window.PlivqoI18n.t('saved'));
+      }
+
+      const avatarInput = document.getElementById('avatarInput');
+      const coverInput = document.getElementById('coverInput');
+      document.getElementById('avatarBtn').addEventListener('click', () => { avatarInput.value = ''; avatarInput.click(); });
+      document.getElementById('coverBtn').addEventListener('click', () => { coverInput.value = ''; coverInput.click(); });
+      avatarInput.addEventListener('change', () => handleMediaPick(avatarInput.files?.[0], 'avatar'));
+      coverInput.addEventListener('change', () => handleMediaPick(coverInput.files?.[0], 'cover'));
+
+      function getRemainingDays(lastTs) {
+        if (!lastTs) return 0;
+        const rem = COOLDOWN_MS - (Date.now() - Number(lastTs));
+        return rem > 0 ? Math.ceil(rem / (24 * 60 * 60 * 1000)) : 0;
+      }
+
+      function openEditor(field) {
+        editingField = field;
+        const tr = window.PlivqoI18n.t;
+        sheetCooldown.textContent = '';
+        sheetSaveBtn.disabled = false;
+
+        if (field === 'bio') {
+          sheetTitle.textContent = tr('bioLabel');
+          sheetInput.style.display = 'none';
+          sheetTextarea.style.display = 'block';
+          sheetTextarea.value = state.bio || '';
+          sheetNoteText.textContent = tr('bioRule');
+          sheetNote.style.display = 'flex';
+        } else if (field === 'username') {
+          sheetTitle.textContent = tr('usernameLabel');
+          sheetTextarea.style.display = 'none';
+          sheetInput.style.display = 'block';
+          sheetInput.value = state.username || '';
+          sheetNoteText.textContent = tr('usernameRule');
+          sheetNote.style.display = 'flex';
+          const days = getRemainingDays(state.username_changed_at);
+          if (days > 0) {
+            sheetCooldown.textContent = tr('cooldownMsg', { days });
+            sheetSaveBtn.disabled = true;
+          }
+        } else {
+          sheetTitle.textContent = tr('nameLabel');
+          sheetTextarea.style.display = 'none';
+          sheetInput.style.display = 'block';
+          sheetInput.value = state.name || FALLBACK_NAME;
+          sheetNoteText.textContent = tr('nameRule');
+          sheetNote.style.display = 'flex';
+          const days = getRemainingDays(state.name_changed_at);
+          if (days > 0) {
+            sheetCooldown.textContent = tr('cooldownMsg', { days });
+            sheetSaveBtn.disabled = true;
+          }
+        }
+
+        editorSheet.classList.add('open');
+      }
+
+      document.getElementById('editNameRow').addEventListener('click', () => openEditor('name'));
+      document.getElementById('editUsernameRow').addEventListener('click', () => openEditor('username'));
+      document.getElementById('editBioRow').addEventListener('click', () => openEditor('bio'));
+
+      editorSheet.addEventListener('click', (e) => {
+        if (e.target === editorSheet) editorSheet.classList.remove('open');
+      });
+
+      sheetSaveBtn.addEventListener('click', async () => {
+        if (editingField === 'bio') {
+          state.bio = sheetTextarea.value.trim();
+          await syncNeonPatch({ bio: state.bio });
+        } else if (editingField === 'username') {
+          const days = getRemainingDays(state.username_changed_at);
+          if (days > 0) return;
+          const nextUser = sanitizeUsername(sheetInput.value);
+          if (nextUser !== state.username) {
+            state.username = nextUser;
+            state.username_changed_at = Date.now();
+            await syncNeonPatch({ username: state.username, username_changed_at: state.username_changed_at });
+          }
+        } else if (editingField === 'name') {
+          const days = getRemainingDays(state.name_changed_at);
+          if (days > 0) return;
+          const nextName = sheetInput.value.trim() || FALLBACK_NAME;
+          if (nextName !== state.name) {
+            state.name = nextName;
+            state.name_changed_at = Date.now();
+            await syncNeonPatch({ name: state.name, name_changed_at: state.name_changed_at });
+          }
+        }
+
+        persistCache();
+        renderUI();
+        editorSheet.classList.remove('open');
+        showToast(window.PlivqoI18n.t('saved'));
+      });
+
+      async function copyProfileLink() {
+        const url = `https://plivqo.vercel.app/${sanitizeUsername(state.username)}`;
+        try { await navigator.clipboard.writeText(url); } catch (_) {}
+        showToast(window.PlivqoI18n.t('copied'));
+      }
+      document.getElementById('copyLinkRow').addEventListener('click', copyProfileLink);
+      document.getElementById('copyLinkBtn').addEventListener('click', (e) => { e.stopPropagation(); copyProfileLink(); });
+
+      loadInitialUser();
+    })();
+  </script>
+</body>
+</html>
