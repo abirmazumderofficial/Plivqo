@@ -2153,9 +2153,11 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         mediaGrid.style.display = 'grid';
 
         const routeMap = {
-          home: 'home.html', videos: 'video.html', clips: 'clips.html',
-          live: 'live-videos.html', post: 'post.html'
-        };
+  home: 'home.html',
+  'mini-video': 'mini-video.html',
+  live: 'live-videos.html',
+  post: 'post.html'
+};
 
         mediaGrid.innerHTML = '';
         if (!Array.isArray(items) || !items.length) {
