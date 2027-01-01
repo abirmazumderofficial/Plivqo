@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,9 @@
 
   <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before first paint -->
   <style id="plivqo-flash-blocker">
-    html { visibility: hidden; opacity: 0; }
+    html, body { background: #202124 !important; color-scheme: dark; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
+    body { opacity: 0; }
   </style>
   <script>
     (function () {
@@ -43,14 +45,11 @@
 
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.lang = lang;
       document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
 
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
@@ -58,15 +57,18 @@
       function reveal() {
         var blocker = document.getElementById('plivqo-flash-blocker');
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
-        document.documentElement.style.visibility = 'visible';
-        document.documentElement.style.opacity = '1';
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.opacity = '1';
+        }
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', reveal, { once: true });
       } else {
         reveal();
       }
-      setTimeout(reveal, 350);
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 220);
     })();
   </script>
 
@@ -106,6 +108,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       padding-bottom: calc(var(--safe-bottom) + 28px);
+      transition: opacity 0.12s ease;
     }
 
     .topbar {
@@ -140,13 +143,8 @@
       flex-shrink: 0;
     }
 
-    .back-btn:hover {
-      background: var(--surface);
-    }
-
-    html[dir="rtl"] .back-btn svg {
-      transform: rotate(180deg);
-    }
+    .back-btn:hover { background: var(--surface); }
+    html[dir="rtl"] .back-btn svg { transform: rotate(180deg); }
 
     .page-title {
       font-size: 1.15rem;
@@ -170,14 +168,8 @@
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .post-btn:active {
-      transform: scale(0.95);
-    }
-
-    .post-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .post-btn:active { transform: scale(0.95); }
+    .post-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .container {
       max-width: 680px;
@@ -187,6 +179,22 @@
       flex-direction: column;
       gap: 14px;
     }
+
+    .caption-input {
+      width: 100%;
+      min-height: 88px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .caption-input:focus { border-color: var(--text); }
 
     .gallery-box {
       width: 100%;
@@ -206,9 +214,7 @@
       color: var(--muted);
     }
 
-    .gallery-box.has-image {
-      border-style: solid;
-    }
+    .gallery-box.has-image { border-style: solid; }
 
     .gallery-box img {
       width: 100%;
@@ -217,13 +223,8 @@
       display: none;
     }
 
-    .gallery-box.has-image img {
-      display: block;
-    }
-
-    .gallery-box.has-image .gallery-placeholder {
-      display: none;
-    }
+    .gallery-box.has-image img { display: block; }
+    .gallery-box.has-image .gallery-placeholder { display: none; }
 
     .gallery-placeholder {
       display: flex;
@@ -259,9 +260,7 @@
       gap: 7px;
     }
 
-    .change-photo-btn.show {
-      display: inline-flex;
-    }
+    .change-photo-btn.show { display: inline-flex; }
 
     .meta-pill {
       display: inline-flex;
@@ -286,9 +285,7 @@
       word-break: break-word;
     }
 
-    .spin {
-      animation: plivqoSpin 0.85s linear infinite;
-    }
+    .spin { animation: plivqoSpin 0.85s linear infinite; }
 
     @keyframes plivqoSpin {
       from { transform: rotate(0deg); }
@@ -316,9 +313,7 @@
       gap: 7px;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -341,6 +336,14 @@
   </header>
 
   <main class="container">
+    <textarea
+      class="caption-input"
+      id="captionInput"
+      maxlength="2000"
+      data-i18n-placeholder="mindPlaceholder"
+      placeholder="What's on your mind?"
+    ></textarea>
+
     <div class="gallery-box" id="galleryBox" role="button" tabindex="0">
       <img id="previewImg" data-i18n-alt="selectedPhotoAlt" alt="Selected photo" />
       <div class="gallery-placeholder">
@@ -392,18 +395,9 @@
   <script>
     (() => {
       const LANGS = {
-        en: 'English',
-        bn: 'বাংলা',
-        hi: 'हिन्दी',
-        ar: 'العربية',
-        es: 'Español',
-        fr: 'Français',
-        de: 'Deutsch',
-        pt: 'Português',
-        ru: 'Русский',
-        ja: '日本語'
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
       };
-
       const RTL_LANGS = new Set(['ar']);
 
       const I18N = {
@@ -589,148 +583,105 @@
     })();
   </script>
 
-  <!-- Page Logic: Synced strictly with /api/media (NO Neon DB writes) + redirect to post.html -->
+  <!-- Page Logic: Upload + Save into plivqo_posts_v1 (synced with own-profile.html & post.html) + post-published.mp3 -->
   <script>
     (() => {
       window.AutroI18n.registerPageDict({
         en: {
-          backToCreateVideo: 'Back to create video',
-          createPost: 'Create post',
-          publish: 'Upload',
-          selectedPhotoAlt: 'Selected photo',
-          pickGalleryPhoto: 'Select photo from gallery',
-          changePhoto: 'Change photo',
-          imagesOnly: 'Only gallery images are allowed.',
-          tooLarge: 'Image must be 6 MB or smaller.',
-          uploading: 'Upload',
-          uploaded: 'Upload',
-          uploadFailed: 'Upload failed'
+          backToCreateVideo: 'Back to create video', createPost: 'Create post', publish: 'Publish',
+          selectedPhotoAlt: 'Selected photo', pickGalleryPhoto: 'Select photo from gallery',
+          changePhoto: 'Change photo', imagesOnly: 'Only gallery images are allowed.',
+          tooLarge: 'Image must be 6 MB or smaller.', uploading: 'Publishing...',
+          uploaded: 'Published', uploadFailed: 'Upload failed'
         },
         bn: {
-          backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন',
-          createPost: 'পোস্ট তৈরি করুন',
-          publish: 'আপলোড',
-          selectedPhotoAlt: 'নির্বাচিত ছবি',
-          pickGalleryPhoto: 'গ্যালারি থেকে ছবি নির্বাচন করুন',
-          changePhoto: 'ছবি পরিবর্তন',
-          imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
-          tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।',
-          uploading: 'আপলোড',
-          uploaded: 'আপলোড',
-          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+          backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন', createPost: 'পোস্ট তৈরি করুন', publish: 'পাবলিশ',
+          selectedPhotoAlt: 'নির্বাচিত ছবি', pickGalleryPhoto: 'গ্যালারি থেকে ছবি নির্বাচন করুন',
+          changePhoto: 'ছবি পরিবর্তন', imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
+          tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।', uploading: 'পাবলিশ হচ্ছে...',
+          uploaded: 'পাবলিশ হয়েছে', uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
         },
         hi: {
-          backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं',
-          createPost: 'पोस्ट बनाएं',
-          publish: 'अपलोड',
-          selectedPhotoAlt: 'चयनित फ़ोटो',
-          pickGalleryPhoto: 'गैलरी से फ़ोटो चुनें',
-          changePhoto: 'फ़ोटो बदलें',
-          imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
-          tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।',
-          uploading: 'अपलोड',
-          uploaded: 'अपलोड',
-          uploadFailed: 'अपलोड विफल रहा'
+          backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं', createPost: 'पोस्ट बनाएं', publish: 'प्रकाशित करें',
+          selectedPhotoAlt: 'चयनित फ़ोटो', pickGalleryPhoto: 'गैलरी से फ़ोटो चुनें',
+          changePhoto: 'फ़ोटो बदलें', imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
+          tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।', uploading: 'प्रकाशित हो रहा है...',
+          uploaded: 'प्रकाशित हुआ', uploadFailed: 'अपलोड विफल रहा'
         },
         ar: {
-          backToCreateVideo: 'العودة إلى إنشاء الفيديو',
-          createPost: 'إنشاء منشور',
-          publish: 'رفع',
-          selectedPhotoAlt: 'الصورة المحددة',
-          pickGalleryPhoto: 'اختر صورة من المعرض',
-          changePhoto: 'تغيير الصورة',
-          imagesOnly: 'يُسمح بصور المعرض فقط.',
-          tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.',
-          uploading: 'رفع',
-          uploaded: 'رفع',
-          uploadFailed: 'فشل الرفع'
+          backToCreateVideo: 'العودة إلى إنشاء الفيديو', createPost: 'إنشاء منشور', publish: 'نشر',
+          selectedPhotoAlt: 'الصورة المحددة', pickGalleryPhoto: 'اختر صورة من المعرض',
+          changePhoto: 'تغيير الصورة', imagesOnly: 'يُسمح بصور المعرض فقط.',
+          tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.', uploading: 'جارٍ النشر...',
+          uploaded: 'تم النشر', uploadFailed: 'فشل الرفع'
         },
         es: {
-          backToCreateVideo: 'Volver a crear video',
-          createPost: 'Crear publicación',
-          publish: 'Subir',
-          selectedPhotoAlt: 'Foto seleccionada',
-          pickGalleryPhoto: 'Seleccionar foto de la galería',
-          changePhoto: 'Cambiar foto',
-          imagesOnly: 'Solo se permiten imágenes de la galería.',
-          tooLarge: 'La imagen debe pesar 6 MB o menos.',
-          uploading: 'Subir',
-          uploaded: 'Subir',
-          uploadFailed: 'Error al subir'
+          backToCreateVideo: 'Volver a crear video', createPost: 'Crear publicación', publish: 'Publicar',
+          selectedPhotoAlt: 'Foto seleccionada', pickGalleryPhoto: 'Seleccionar foto de la galería',
+          changePhoto: 'Cambiar foto', imagesOnly: 'Solo se permiten imágenes de la galería.',
+          tooLarge: 'La imagen debe pesar 6 MB o menos.', uploading: 'Publicando...',
+          uploaded: 'Publicado', uploadFailed: 'Error al subir'
         },
         fr: {
-          backToCreateVideo: 'Retour à créer une vidéo',
-          createPost: 'Créer une publication',
-          publish: 'Téléverser',
-          selectedPhotoAlt: 'Photo sélectionnée',
-          pickGalleryPhoto: 'Choisir une photo dans la galerie',
-          changePhoto: 'Changer la photo',
-          imagesOnly: 'Seules les images de la galerie sont autorisées.',
-          tooLarge: 'L’image doit faire 6 Mo maximum.',
-          uploading: 'Téléverser',
-          uploaded: 'Téléverser',
-          uploadFailed: 'Échec du téléversement'
+          backToCreateVideo: 'Retour à créer une vidéo', createPost: 'Créer une publication', publish: 'Publier',
+          selectedPhotoAlt: 'Photo sélectionnée', pickGalleryPhoto: 'Choisir une photo dans la galerie',
+          changePhoto: 'Changer la photo', imagesOnly: 'Seules les images de la galerie sont autorisées.',
+          tooLarge: 'L’image doit faire 6 Mo maximum.', uploading: 'Publication...',
+          uploaded: 'Publié', uploadFailed: 'Échec du téléversement'
         },
         de: {
-          backToCreateVideo: 'Zurück zu Video erstellen',
-          createPost: 'Beitrag erstellen',
-          publish: 'Hochladen',
-          selectedPhotoAlt: 'Ausgewähltes Foto',
-          pickGalleryPhoto: 'Foto aus Galerie wählen',
-          changePhoto: 'Foto ändern',
-          imagesOnly: 'Nur Galeriebilder sind erlaubt.',
-          tooLarge: 'Das Bild darf maximal 6 MB groß sein.',
-          uploading: 'Hochladen',
-          uploaded: 'Hochladen',
-          uploadFailed: 'Upload fehlgeschlagen'
+          backToCreateVideo: 'Zurück zu Video erstellen', createPost: 'Beitrag erstellen', publish: 'Veröffentlichen',
+          selectedPhotoAlt: 'Ausgewähltes Foto', pickGalleryPhoto: 'Foto aus Galerie wählen',
+          changePhoto: 'Foto ändern', imagesOnly: 'Nur Galeriebilder sind erlaubt.',
+          tooLarge: 'Das Bild darf maximal 6 MB groß sein.', uploading: 'Wird veröffentlicht...',
+          uploaded: 'Veröffentlicht', uploadFailed: 'Upload fehlgeschlagen'
         },
         pt: {
-          backToCreateVideo: 'Voltar para criar vídeo',
-          createPost: 'Criar publicação',
-          publish: 'Enviar',
-          selectedPhotoAlt: 'Foto selecionada',
-          pickGalleryPhoto: 'Escolher foto da galeria',
-          changePhoto: 'Trocar foto',
-          imagesOnly: 'Apenas imagens da galeria são permitidas.',
-          tooLarge: 'A imagem deve ter no máximo 6 MB.',
-          uploading: 'Enviar',
-          uploaded: 'Enviar',
-          uploadFailed: 'Falha no envio'
+          backToCreateVideo: 'Voltar para criar vídeo', createPost: 'Criar publicação', publish: 'Publicar',
+          selectedPhotoAlt: 'Foto selecionada', pickGalleryPhoto: 'Escolher foto da galeria',
+          changePhoto: 'Trocar foto', imagesOnly: 'Apenas imagens da galeria são permitidas.',
+          tooLarge: 'A imagem deve ter no máximo 6 MB.', uploading: 'Publicando...',
+          uploaded: 'Publicado', uploadFailed: 'Falha no envio'
         },
         ru: {
-          backToCreateVideo: 'Назад к созданию видео',
-          createPost: 'Создать пост',
-          publish: 'Загрузить',
-          selectedPhotoAlt: 'Выбранное фото',
-          pickGalleryPhoto: 'Выберите фото из галереи',
-          changePhoto: 'Изменить фото',
-          imagesOnly: 'Разрешены только фото из галереи.',
-          tooLarge: 'Размер фото должен быть не более 6 МБ.',
-          uploading: 'Загрузить',
-          uploaded: 'Загрузить',
-          uploadFailed: 'Ошибка загрузки'
+          backToCreateVideo: 'Назад к созданию видео', createPost: 'Создать пост', publish: 'Опубликовать',
+          selectedPhotoAlt: 'Выбранное фото', pickGalleryPhoto: 'Выберите фото из галереи',
+          changePhoto: 'Изменить фото', imagesOnly: 'Разрешены только фото из галереи.',
+          tooLarge: 'Размер фото должен быть не более 6 МБ.', uploading: 'Публикация...',
+          uploaded: 'Опубликовано', uploadFailed: 'Ошибка загрузки'
         },
         ja: {
-          backToCreateVideo: '動画作成に戻る',
-          createPost: '投稿を作成',
-          publish: 'アップロード',
-          selectedPhotoAlt: '選択された写真',
-          pickGalleryPhoto: 'ギャラリーから写真を選択',
-          changePhoto: '写真を変更',
-          imagesOnly: 'ギャラリーの画像のみ許可されています。',
-          tooLarge: '画像は6MB以下にしてください。',
-          uploading: 'アップロード',
-          uploaded: 'アップロード',
-          uploadFailed: 'アップロードに失敗しました'
+          backToCreateVideo: '動画作成に戻る', createPost: '投稿を作成', publish: '公開',
+          selectedPhotoAlt: '選択された写真', pickGalleryPhoto: 'ギャラリーから写真を選択',
+          changePhoto: '写真を変更', imagesOnly: 'ギャラリーの画像のみ許可されています。',
+          tooLarge: '画像は6MB以下にしてください。', uploading: '公開中...',
+          uploaded: '公開しました', uploadFailed: 'アップロードに失敗しました'
         }
       });
 
       const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
+      const POSTS_API_URL = '/api/posts';
+      const POSTS_STORAGE_KEY = 'plivqo_posts_v1';
+      const NEON_USER_KEY = 'plivqo_neon_user';
+      const TAB_STORAGE_KEY = 'plivqo_profile_active_tab_v1';
       const POST_PAGE_URL = window.PLIVQO_POST_PAGE_URL || 'post.html';
-      const REDIRECT_DELAY_MS = 350;
+      const PUBLISHED_SOUND_SRC = 'sounds/post-published.mp3';
+      const REDIRECT_DELAY_MS = 450;
       const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
       const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
+      const publishedAudio = new Audio(PUBLISHED_SOUND_SRC);
+      publishedAudio.preload = 'auto';
+
+      function playPublishedSound() {
+        try {
+          publishedAudio.currentTime = 0;
+          const p = publishedAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+
+      const captionInput = document.getElementById('captionInput');
       const galleryBox = document.getElementById('galleryBox');
       const galleryInput = document.getElementById('galleryInput');
       const previewImg = document.getElementById('previewImg');
@@ -746,6 +697,43 @@
       let selectedFile = null;
       let objectUrl = '';
       let isUploading = false;
+
+      function readNeonUser() {
+        try {
+          const u = JSON.parse(localStorage.getItem(NEON_USER_KEY) || 'null');
+          if (!u || typeof u !== 'object') return { id: '', name: 'Plivqo user', avatar_url: '' };
+          return {
+            id: String(u.id || u.user_id || '').trim(),
+            name: String(u.name || u.full_name || localStorage.getItem('plivqo_neon_name') || '').trim() || 'Plivqo user',
+            avatar_url: String(u.avatar_url || u.avatar || localStorage.getItem('plivqo_neon_avatar_url') || '').trim()
+          };
+        } catch (_) {
+          return { id: '', name: 'Plivqo user', avatar_url: '' };
+        }
+      }
+
+      function savePostToLocal(postObj) {
+        try {
+          const raw = localStorage.getItem(POSTS_STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          const arr = Array.isArray(list) ? list : [];
+          const filtered = arr.filter((p) => String(p?.id) !== String(postObj.id));
+          filtered.unshift(postObj);
+          localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(filtered));
+          localStorage.setItem(TAB_STORAGE_KEY, 'post');
+        } catch (_) {}
+      }
+
+      async function syncPostToApi(postObj) {
+        try {
+          await fetch(POSTS_API_URL, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(postObj)
+          });
+        } catch (_) {}
+      }
 
       function showToast(msg) {
         toastText.textContent = msg;
@@ -804,15 +792,12 @@
 
         const rawText = await res.text();
         let data = {};
-        try {
-          data = rawText ? JSON.parse(rawText) : {};
-        } catch (_) {}
+        try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) {}
 
         if (!res.ok || !data?.ok || !data?.url || !/^https?:\/\//i.test(data.url)) {
           const detail = data?.error || rawText.slice(0, 160) || `HTTP ${res.status}`;
           throw new Error(`${window.AutroI18n.t('uploadFailed')} (${res.status}): ${detail}`);
         }
-
         return data;
       }
 
@@ -874,16 +859,45 @@
 
         try {
           const uploaded = await uploadMediaToApi(selectedFile);
+          const user = readNeonUser();
+          const now = Date.now();
+          const caption = captionInput.value.trim();
+
+          const newPost = {
+            id: `post_${now}_${Math.random().toString(36).slice(2, 7)}`,
+            user_id: user.id,
+            author_name: user.name,
+            avatar_url: user.avatar_url,
+            caption,
+            content: caption,
+            image: uploaded.url,
+            image_url: uploaded.url,
+            media_url: uploaded.url,
+            thumb_url: uploaded.url,
+            href: POST_PAGE_URL,
+            pinned: false,
+            userReaction: null,
+            loveCount: 0,
+            dislikeCount: 0,
+            createdAt: now,
+            created_at: new Date(now).toISOString()
+          };
+
+          savePostToLocal(newPost);
+          await syncPostToApi(newPost);
+
           const mediaMeta = {
             url: uploaded.url,
+            post_id: newPost.id,
             provider: uploaded.provider || 'imagekit',
             kind: uploaded.kind || 'image',
             file_id: uploaded.file_id || '',
             public_id: uploaded.public_id || '',
             bytes: uploaded.bytes || selectedFile.size,
-            uploaded_at: Date.now()
+            uploaded_at: now
           };
 
+          playPublishedSound();
           setStatus(window.AutroI18n.t('uploaded'), 'success');
           showToast(window.AutroI18n.t('uploaded'));
 
