@@ -1040,6 +1040,53 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
       </div>
     </div>
   </div>
+  <!-- Comment Bottom Sheet -->
+  <div class="comment-sheet-backdrop" id="commentSheet" role="dialog" aria-modal="true" aria-label="Comments">
+    <div class="comment-sheet">
+      <div class="sheet-handle"></div>
+      <div class="comment-sheet-header">
+        <div class="comment-sheet-title-wrap">
+          <h2 class="comment-sheet-title">Comments</h2>
+          <span class="comment-sheet-count" id="commentSheetCount">0</span>
+        </div>
+
+        <div class="comment-header-actions">
+          <button type="button" class="icon-btn" id="commentFilterBtn" aria-label="Sort comments" title="Sort comments">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="closeCommentSheetBtn" aria-label="Close comments" title="Close">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="comment-sort-menu" id="commentSortMenu">
+            <button type="button" class="comment-sort-option active" data-sort="all">
+              <strong>All comments</strong>
+              <span>Oldest to newest</span>
+            </button>
+            <button type="button" class="comment-sort-option" data-sort="new">
+              <strong>Newest first</strong>
+              <span>Latest comments at the top</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment-sheet-body" id="commentSheetBody"></div>
+
+      <form class="comment-sheet-footer" id="commentForm">
+        <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment..." maxlength="1000" autocomplete="off" />
+        <button type="submit" class="comment-send-btn">Post</button>
+      </form>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
