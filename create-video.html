@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Create</title>
 
-  <!-- ব্যাকগ্রাউন্ডে ৩টি পেজ ও প্রোফাইল প্রি-লোড -->
+  <!-- ব্যাকগ্রাউন্ডে পেজগুলো প্রি-লোড -->
   <link rel="prefetch" href="own-profile.html" />
   <link rel="prefetch" href="create-mini-video.html" />
   <link rel="prefetch" href="create-live-video.html" />
@@ -108,7 +108,7 @@
       --border: #E3E5E8;
       --pill-active: #2C2E33;
       --pill-active-text: #FFFFFF;
-      --bar-bg: rgba(255, 255, 255, 0.94);
+      --bar-bg: rgba(255, 255, 255, 0.96);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --nav-height: calc(74px + var(--safe-bottom));
@@ -123,7 +123,7 @@
       --border: #3C4043;
       --pill-active: #3C4043;
       --pill-active-text: #FFFFFF;
-      --bar-bg: rgba(32, 33, 36, 0.94);
+      --bar-bg: rgba(32, 33, 36, 0.96);
     }
 
     * {
@@ -151,14 +151,13 @@
       display: flex;
       flex-direction: column;
       background: var(--bg);
-      transition: opacity 0.14s ease;
+      transition: opacity 0.12s ease;
     }
 
     .app.leaving {
       opacity: 0;
     }
 
-    /* ফ্লোটিং ক্লোজ (X) বাটন — ক্লিক করলে own-profile.html এ যাবে */
     .close-btn {
       position: fixed;
       top: calc(12px + var(--safe-top));
@@ -176,21 +175,10 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
       transition: background 0.15s ease, transform 0.12s ease;
     }
-    .close-btn:active {
-      transform: scale(0.94);
-    }
+    .close-btn:active { transform: scale(0.94); }
     html[dir="rtl"] .close-btn {
       left: auto;
       right: 14px;
-    }
-
-    /* ট্যাব কন্টেন্ট এরিয়া (ফ্লাশ ছাড়া ৩টি পেজ লোড করার জন্য) */
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: calc(100% - var(--nav-height));
-      background: var(--bg);
-      overflow: hidden;
     }
 
     .sheet-handle {
@@ -206,58 +194,23 @@
       pointer-events: none;
     }
 
-    .tab-panel {
-      position: absolute;
-      inset: 0;
+    .stage-wrap {
+      position: relative;
       width: 100%;
-      height: 100%;
+      height: calc(100% - var(--nav-height));
       background: var(--bg);
-      opacity: 0;
-      pointer-events: none;
-      visibility: hidden;
-      transition: opacity 0.16s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tab-panel.active {
-      opacity: 1;
-      pointer-events: auto;
-      visibility: visible;
-      z-index: 5;
-    }
-
-    .tab-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: var(--bg);
-      display: block;
-    }
-
-    .panel-loader {
-      position: absolute;
-      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 0.9rem;
-      z-index: 10;
-      transition: opacity 0.18s ease;
-    }
-
-    .panel-loader.hidden {
-      opacity: 0;
-      pointer-events: none;
+      padding: calc(64px + var(--safe-top)) 20px 24px;
+      text-align: center;
+      gap: 14px;
     }
 
     .spinner {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
       border: 3px solid var(--border);
       border-top-color: var(--text);
@@ -268,7 +221,31 @@
       to { transform: rotate(360deg); }
     }
 
-    /* নিচের স্থায়ী ৩-ট্যাব নেভিগেশন বার */
+    .status-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 320px;
+      line-height: 1.45;
+    }
+
+    .retry-btn {
+      margin-top: 4px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .mode-bar {
       position: fixed;
       left: 0;
@@ -301,26 +278,17 @@
       transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
     }
 
-    .mode-btn:active {
-      transform: scale(0.96);
-    }
-
+    .mode-btn:active { transform: scale(0.96); }
     .mode-btn.active {
       background: var(--pill-active);
       color: var(--pill-active-text);
-    }
-
-    .mode-btn:focus-visible,
-    .close-btn:focus-visible {
-      outline: 2px solid var(--text);
-      outline-offset: 2px;
     }
   </style>
 </head>
 <body>
   <div class="app" id="appRoot">
     <!-- ক্রস (X) বাটন -> own-profile.html -->
-    <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Cancel">
+    <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Close">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -329,38 +297,18 @@
 
     <div class="sheet-handle" aria-hidden="true"></div>
 
-    <!-- ৩টি ট্যাবের আলাদা কন্টেইনার (ফ্লাশ-মুক্ত সুইচিং) -->
-    <main class="stage-wrap" id="stageWrap">
-      <section class="tab-panel active" data-panel="mini-video" aria-label="Mini video">
-        <div class="panel-loader" id="loader-mini-video">
-          <div class="spinner" aria-hidden="true"></div>
-          <span data-i18n="loading">Loading...</span>
-        </div>
-        <iframe class="tab-frame" id="frame-mini-video" title="Mini video" allow="camera; microphone; autoplay; clipboard-write; fullscreen"></iframe>
-      </section>
-
-      <section class="tab-panel" data-panel="live" aria-label="Live">
-        <div class="panel-loader" id="loader-live">
-          <div class="spinner" aria-hidden="true"></div>
-          <span data-i18n="loading">Loading...</span>
-        </div>
-        <iframe class="tab-frame" id="frame-live" title="Live" allow="camera; microphone; autoplay; clipboard-write; fullscreen"></iframe>
-      </section>
-
-      <section class="tab-panel" data-panel="post" aria-label="Post">
-        <div class="panel-loader" id="loader-post">
-          <div class="spinner" aria-hidden="true"></div>
-          <span data-i18n="loading">Loading...</span>
-        </div>
-        <iframe class="tab-frame" id="frame-post" title="Post" allow="camera; microphone; autoplay; clipboard-write; fullscreen"></iframe>
-      </section>
+    <main class="stage-wrap" id="stageWrap" aria-live="polite">
+      <div class="spinner" id="loaderSpinner" aria-hidden="true"></div>
+      <div class="status-title" id="statusTitle" data-i18n="opening">Opening...</div>
+      <div class="status-sub" id="statusSub" data-i18n="iframeBlockedHint"></div>
+      <button type="button" class="retry-btn" id="retryBtn" style="display:none;" data-i18n="openNow">Open now</button>
     </main>
 
-    <!-- নিচের স্থায়ী নেভিগেশন বার -->
+    <!-- নিচের স্থায়ী ৩-ট্যাব নেভিগেশন বার (সরাসরি পেজ নেভিগেশন, iframe ছাড়া) -->
     <nav class="mode-bar" id="modeBar" aria-label="Create modes">
-      <button type="button" class="mode-btn active" data-mode="mini-video" data-i18n="miniVideo">Mini video</button>
-      <button type="button" class="mode-btn" data-mode="live" data-i18n="live">Live</button>
-      <button type="button" class="mode-btn" data-mode="post" data-i18n="post">Post</button>
+      <a href="create-mini-video.html" class="mode-btn active" data-mode="mini-video" data-i18n="miniVideo">Mini video</a>
+      <a href="create-live-video.html" class="mode-btn" data-mode="live" data-i18n="live">Live</a>
+      <a href="create-post.html" class="mode-btn" data-mode="post" data-i18n="post">Post</a>
     </nav>
   </div>
 
@@ -376,43 +324,63 @@
       const I18N = {
         en: {
           pageTitle: 'Create', cancel: 'Close', miniVideo: 'Mini video',
-          live: 'Live', post: 'Post', loading: 'Loading...'
+          live: 'Live', post: 'Post', opening: 'Opening...',
+          iframeBlockedHint: 'Loading page directly without frame blocks.',
+          openNow: 'Open now'
         },
         bn: {
           pageTitle: 'তৈরি করুন', cancel: 'বন্ধ করুন', miniVideo: 'মিনি ভিডিও',
-          live: 'লাইভ', post: 'পোস্ট', loading: 'লোড হচ্ছে...'
+          live: 'লাইভ', post: 'পোস্ট', opening: 'লোড হচ্ছে...',
+          iframeBlockedHint: 'ফ্রেম ব্লক এড়িয়ে সরাসরি পেজ ওপেন হচ্ছে।',
+          openNow: 'এখনই খুলুন'
         },
         hi: {
           pageTitle: 'बनाएं', cancel: 'बंद करें', miniVideo: 'मिनी वीडियो',
-          live: 'लाइव', post: 'पोस्ट', loading: 'लोड हो रहा है...'
+          live: 'लाइव', post: 'पोस्ट', opening: 'खुल रहा है...',
+          iframeBlockedHint: 'बिना फ़्रेम ब्लॉक के सीधे पेज खुल रहा है।',
+          openNow: 'अभी खोलें'
         },
         ar: {
           pageTitle: 'إنشاء', cancel: 'إغلاق', miniVideo: 'فيديو قصير',
-          live: 'مباشر', post: 'منشور', loading: 'جارٍ التحميل...'
+          live: 'مباشر', post: 'منشور', opening: 'جارٍ الفتح...',
+          iframeBlockedHint: 'يتم فتح الصفحة مباشرة دون حظر الإطارات.',
+          openNow: 'افتح الآن'
         },
         es: {
           pageTitle: 'Crear', cancel: 'Cerrar', miniVideo: 'Mini video',
-          live: 'En vivo', post: 'Publicar', loading: 'Cargando...'
+          live: 'En vivo', post: 'Publicar', opening: 'Abriendo...',
+          iframeBlockedHint: 'Abriendo la página directamente sin bloqueos.',
+          openNow: 'Abrir ahora'
         },
         fr: {
           pageTitle: 'Créer', cancel: 'Fermer', miniVideo: 'Mini vidéo',
-          live: 'Direct', post: 'Publication', loading: 'Chargement...'
+          live: 'Direct', post: 'Publication', opening: 'Ouverture...',
+          iframeBlockedHint: 'Ouverture directe de la page sans blocage.',
+          openNow: 'Ouvrir maintenant'
         },
         de: {
           pageTitle: 'Erstellen', cancel: 'Schließen', miniVideo: 'Mini-Video',
-          live: 'Live', post: 'Beitrag', loading: 'Wird geladen...'
+          live: 'Live', post: 'Beitrag', opening: 'Wird geöffnet...',
+          iframeBlockedHint: 'Seite wird direkt ohne Frame-Blockierung geöffnet.',
+          openNow: 'Jetzt öffnen'
         },
         pt: {
           pageTitle: 'Criar', cancel: 'Fechar', miniVideo: 'Mini vídeo',
-          live: 'Ao vivo', post: 'Publicar', loading: 'Carregando...'
+          live: 'Ao vivo', post: 'Publicar', opening: 'Abrindo...',
+          iframeBlockedHint: 'Abrindo a página diretamente sem bloqueios.',
+          openNow: 'Abrir agora'
         },
         ru: {
           pageTitle: 'Создать', cancel: 'Закрыть', miniVideo: 'Мини-видео',
-          live: 'Эфир', post: 'Пост', loading: 'Загрузка...'
+          live: 'Эфир', post: 'Пост', opening: 'Открытие...',
+          iframeBlockedHint: 'Страница открывается напрямую без блокировок.',
+          openNow: 'Открыть сейчас'
         },
         ja: {
           pageTitle: '作成', cancel: '閉じる', miniVideo: 'ミニ動画',
-          live: 'ライブ', post: '投稿', loading: '読み込み中...'
+          live: 'ライブ', post: '投稿', opening: '開いています...',
+          iframeBlockedHint: 'フレーム制限なしでページを直接開いています。',
+          openNow: '今すぐ開く'
         }
       };
 
@@ -475,7 +443,7 @@
     })();
   </script>
 
-  <!-- Flash-Free Bottom Navigation Bar Router -->
+  <!-- Direct Flash-Free 3-Tab Router (No iframe blocking) -->
   <script>
     (() => {
       const ROUTES = {
@@ -488,10 +456,10 @@
       const appRoot = document.getElementById('appRoot');
       const closeBtn = document.getElementById('closeBtn');
       const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
-      const panels = Array.from(document.querySelectorAll('#stageWrap .tab-panel'));
-      const loadedTabs = new Set();
+      const retryBtn = document.getElementById('retryBtn');
+      let pendingUrl = ROUTES['mini-video'];
 
-      function resolveInitialTab() {
+      function getRequestedMode() {
         try {
           const q = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
           const h = (location.hash || '').replace(/^#/, '').toLowerCase();
@@ -499,56 +467,37 @@
           const val = q || h || saved;
           if (val === 'live' || val === 'create-live-video') return 'live';
           if (val === 'post' || val === 'create-post') return 'post';
+          if (val === 'mini-video' || val === 'create-mini-video') return 'mini-video';
         } catch (_) {}
-        return 'mini-video';
+        return '';
       }
 
-      function ensureTabLoaded(mode) {
-        if (loadedTabs.has(mode)) return;
-        const frame = document.getElementById(`frame-${mode}`);
-        const loader = document.getElementById(`loader-${mode}`);
-        const url = ROUTES[mode];
-        if (!frame || !url) return;
+      function goDirect(mode) {
+        const targetMode = ROUTES[mode] ? mode : 'mini-video';
+        const url = ROUTES[targetMode];
+        pendingUrl = url;
 
-        loadedTabs.add(mode);
-        frame.addEventListener('load', () => {
-          if (loader) loader.classList.add('hidden');
-        }, { once: true });
-        frame.src = url;
-      }
-
-      function switchTab(mode, updateUrl = true) {
-        if (!ROUTES[mode]) mode = 'mini-video';
-
-        ensureTabLoaded(mode);
+        try { sessionStorage.setItem(LAST_TAB_KEY, targetMode); } catch (_) {}
 
         modeButtons.forEach((btn) => {
-          const isActive = btn.dataset.mode === mode;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+          btn.classList.toggle('active', btn.dataset.mode === targetMode);
         });
 
-        panels.forEach((panel) => {
-          panel.classList.toggle('active', panel.dataset.panel === mode);
-        });
-
-        try {
-          sessionStorage.setItem(LAST_TAB_KEY, mode);
-        } catch (_) {}
-
-        if (updateUrl) {
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('tab', mode);
-            history.replaceState({ tab: mode }, '', url.toString());
-          } catch (_) {}
-        }
+        appRoot.classList.add('leaving');
+        setTimeout(() => {
+          window.location.href = url;
+        }, 70);
       }
 
       modeButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          switchTab(btn.dataset.mode, true);
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          goDirect(btn.dataset.mode);
         });
+      });
+
+      retryBtn.addEventListener('click', () => {
+        window.location.href = pendingUrl || ROUTES['mini-video'];
       });
 
       // ক্রস (X) বাটনে ক্লিক করলে own-profile.html এ যাবে
@@ -556,18 +505,18 @@
         appRoot.classList.add('leaving');
         setTimeout(() => {
           window.location.href = 'own-profile.html';
-        }, 90);
+        }, 80);
       });
 
-      // প্রথম ট্যাব চালু করা এবং বাকি দুটি ব্যাকগ্রাউন্ডে প্রি-লোড করা
-      const initialTab = resolveInitialTab();
-      switchTab(initialTab, false);
-
-      setTimeout(() => {
-        Object.keys(ROUTES).forEach((m) => {
-          if (m !== initialTab) ensureTabLoaded(m);
+      const requested = getRequestedMode();
+      if (requested) {
+        modeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === requested);
         });
-      }, 600);
+        goDirect(requested);
+      } else {
+        retryBtn.style.display = 'inline-flex';
+      }
     })();
   </script>
 </body>
