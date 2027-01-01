@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <title>Search in Plivqo</title>
+
+  <!-- Plivqo Theme Detection Script -->
+  <script>
+    (function () {
+      try {
+        var keys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var theme = null;
+        for (var i = 0; i < keys.length; i++) {
+          var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; break; }
+        }
+        if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        if (!theme) theme = 'light';
+
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#202124' : '#FFFFFF';
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#202124' : '#FFFFFF');
+      } catch (_) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --card-bg: #FFFFFF;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --primary: #111315;
+      --accent: #2563EB;
+      --danger: #DC2626;
+      --avatar-bg: #E5E7EB;
+      --avatar-text: #111315;
+      --radius: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --card-bg: #24262A;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --primary: #F1F3F4;
+      --accent: #60A5FA;
+      --danger: #F87171;
+      --avatar-bg: #3C4043;
+      --avatar-text: #F1F3F4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 58px;
+      padding: 0 12px;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .back-link:hover {
+      background: var(--surface);
+    }
+
+    .search-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 42px;
+    }
+
+    .search-form input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-form input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Combined List Toolbar */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-text {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-text:hover {
+      background: var(--surface);
+    }
+
+    .btn-text.danger {
+      color: var(--danger);
+    }
+
+    .btn-text:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: transparent;
+    }
+
+    /* Unified List */
+    .combined-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 16px;
+      transition: background 0.15s ease;
+    }
+
+    .history-item:hover {
+      background: var(--surface);
+    }
+
+    .history-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .history-icon {
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .history-query {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    html[dir="rtl"] .history-query {
+      text-align: right;
+    }
+
+    .history-thumb {
+      width: 58px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .fill-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fill-btn:hover {
+      color: var(--text);
+      background: var(--border);
+    }
+
+    .history-empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Post / Result Rows */
+    .result-card {
+      border-top: 1px solid var(--border);
+      background: var(--card-bg);
+      padding: 12px 16px;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-slot.has-image img {
+      display: block;
+    }
+
+    .avatar-slot.has-image .avatar-initial {
+      display: none;
+    }
+
+    .result-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .result-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-media img,
+    .result-media video {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    .result-audio {
+      padding: 14px;
+      background: var(--surface);
+      border-radius: var(--radius);
+    }
+
+    .result-audio audio {
+      width: 100%;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 22px 22px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .modal-desc {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .modal-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    html:not([data-theme="dark"]) .modal-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a href="index.html" class="back-link" aria-label="Back to Plivqo Home" title="Home">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+
+    <form class="search-form" id="searchForm">
+      <input
+        type="search"
+        id="searchInput"
+        data-i18n-placeholder="searchPlaceholder"
+        placeholder="Search in Plivqo"
+        autocomplete="off"
+      />
+    </form>
+  </header>
+
+  <main class="container">
+    <!-- Toolbar -->
+    <div class="history-bar">
+      <span id="historyStatus" data-i18n="recentSearches">Recent searches</span>
+      <div class="history-actions">
+        <button type="button" class="btn-text" id="selectAllBtn" data-i18n="selectAll">Select all</button>
+        <button type="button" class="btn-text danger" id="deleteSelectedBtn" disabled data-i18n="delete">Delete</button>
+      </div>
+    </div>
+
+    <!-- Unified List (Saved searches + Matching posts together) -->
+    <section class="combined-list" id="combinedList"></section>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="deleteModalTitle">Delete all</div>
+      <div class="modal-desc" id="deleteModalDesc">Remove from search history?</div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn" id="modalCancelBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="modal-btn" id="modalConfirmBtn" data-i18n="delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plivqo 10-Language Translation Engine -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
+        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+      };
+
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          pageTitle: 'Search in Plivqo',
+          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
+          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
+          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
+          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares',
+          searchPlaceholder: 'Search in Plivqo', recentSearches: 'Recent searches',
+          selectAll: 'Select all', unselectAll: 'Unselect all', delete: 'Delete',
+          deleteSelected: 'Delete ({n})', deleteAll: 'Delete all',
+          removeHistoryDesc: 'Remove from search history?', noHistory: 'No recent searches on Plivqo.',
+          untitled: 'Untitled', user: 'Plivqo User'
+        },
+        bn: {
+          pageTitle: 'Plivqo-তে খুঁজুন',
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
+          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
+          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
+          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার',
+          searchPlaceholder: 'Plivqo-তে খুঁজুন', recentSearches: 'সাম্প্রতিক সার্চ',
+          selectAll: 'সব সিলেক্ট', unselectAll: 'আনসিলেক্ট', delete: 'মুছুন',
+          deleteSelected: 'মুছুন ({n})', deleteAll: 'সব মুছুন',
+          removeHistoryDesc: 'সার্চ হিস্টোরি থেকে মুছে ফেলবেন?', noHistory: 'Plivqo-তে কোনো সার্চ হিস্টোরি নেই।',
+          untitled: 'শিরোনামহীন', user: 'Plivqo ব্যবহারকারী'
+        },
+        hi: {
+          pageTitle: 'Plivqo में खोजें',
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
+          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
+          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर',
+          searchPlaceholder: 'Plivqo में खोजें', recentSearches: 'हाल की खोजें',
+          selectAll: 'सभी चुनें', unselectAll: 'चयन हटाएं', delete: 'हटाएं',
+          deleteSelected: 'हटाएं ({n})', deleteAll: 'सभी हटाएं',
+          removeHistoryDesc: 'खोज इतिहास से हटाएं?', noHistory: 'Plivqo पर कोई खोज इतिहास नहीं है।',
+          untitled: 'शीर्षकहीन', user: 'Plivqo उपयोगकर्ता'
+        },
+        ar: {
+          pageTitle: 'ابحث في Plivqo',
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
+          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
+          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
+          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات',
+          searchPlaceholder: 'ابحث في Plivqo', recentSearches: 'عمليات البحث الأخيرة',
+          selectAll: 'تحديد الكل', unselectAll: 'إلغاء التحديد', delete: 'حذف',
+          deleteSelected: 'حذف ({n})', deleteAll: 'حذف الكل',
+          removeHistoryDesc: 'إزالة من سجل البحث؟', noHistory: 'لا يوجد سجل بحث في Plivqo.',
+          untitled: 'بدون عنوان', user: 'مستخدم Plivqo'
+        },
+        es: {
+          pageTitle: 'Buscar en Plivqo',
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
+          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
+          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
+          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido',
+          searchPlaceholder: 'Buscar en Plivqo', recentSearches: 'Búsquedas recientes',
+          selectAll: 'Seleccionar todo', unselectAll: 'Deseleccionar', delete: 'Eliminar',
+          deleteSelected: 'Eliminar ({n})', deleteAll: 'Eliminar todo',
+          removeHistoryDesc: '¿Eliminar del historial de búsqueda?', noHistory: 'Sin historial de búsqueda en Plivqo.',
+          untitled: 'Sin título', user: 'Usuario de Plivqo'
+        },
+        fr: {
+          pageTitle: 'Rechercher sur Plivqo',
+          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
+          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
+          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
+          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages',
+          searchPlaceholder: 'Rechercher sur Plivqo', recentSearches: 'Recherches récentes',
+          selectAll: 'Tout sélectionner', unselectAll: 'Tout désélectionner', delete: 'Supprimer',
+          deleteSelected: 'Supprimer ({n})', deleteAll: 'Tout supprimer',
+          removeHistoryDesc: 'Supprimer de l’historique de recherche ?', noHistory: 'Aucun historique de recherche sur Plivqo.',
+          untitled: 'Sans titre', user: 'Utilisateur Plivqo'
+        },
+        de: {
+          pageTitle: 'Auf Plivqo suchen',
+          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
+          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
+          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
+          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt',
+          searchPlaceholder: 'Auf Plivqo suchen', recentSearches: 'Letzte Suchen',
+          selectAll: 'Alle auswählen', unselectAll: 'Auswahl aufheben', delete: 'Löschen',
+          deleteSelected: 'Löschen ({n})', deleteAll: 'Alle löschen',
+          removeHistoryDesc: 'Aus dem Suchverlauf entfernen?', noHistory: 'Kein Suchverlauf auf Plivqo.',
+          untitled: 'Ohne Titel', user: 'Plivqo-Nutzer'
+        },
+        pt: {
+          pageTitle: 'Buscar no Plivqo',
+          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
+          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
+          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
+          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos',
+          searchPlaceholder: 'Buscar no Plivqo', recentSearches: 'Buscas recentes',
+          selectAll: 'Selecionar tudo', unselectAll: 'Desmarcar', delete: 'Excluir',
+          deleteSelected: 'Excluir ({n})', deleteAll: 'Excluir tudo',
+          removeHistoryDesc: 'Remover do histórico de buscas?', noHistory: 'Sem histórico de buscas no Plivqo.',
+          untitled: 'Sem título', user: 'Usuário Plivqo'
+        },
+        ru: {
+          pageTitle: 'Поиск в Plivqo',
+          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
+          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
+          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
+          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов',
+          searchPlaceholder: 'Поиск в Plivqo', recentSearches: 'Недавние поиски',
+          selectAll: 'Выбрать все', unselectAll: 'Снять выбор', delete: 'Удалить',
+          deleteSelected: 'Удалить ({n})', deleteAll: 'Удалить все',
+          removeHistoryDesc: 'Удалить из истории поиска?', noHistory: 'История поиска в Plivqo пуста.',
+          untitled: 'Без названия', user: 'Пользователь Plivqo'
+        },
+        ja: {
+          pageTitle: 'Plivqoで検索',
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
+          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
+          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
+          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件',
+          searchPlaceholder: 'Plivqoで検索', recentSearches: '最近の検索',
+          selectAll: 'すべて選択', unselectAll: '選択解除', delete: '削除',
+          deleteSelected: '削除 ({n})', deleteAll: 'すべて削除',
+          removeHistoryDesc: '検索履歴から削除しますか？', noHistory: 'Plivqoの検索履歴はありません。',
+          untitled: '無題', user: 'Plivqoユーザー'
+        }
+      };
+
+      const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
+      let pageDict = {};
+      let channel = null;
+
+      try {
+        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
+      } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        if (LANGS[clean]) return clean;
+        if (LANGS[base]) return base;
+        return 'en';
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const val = localStorage.getItem(KEYS[i]);
+            if (val && String(val).trim()) return normalizeCode(val);
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}, langOverride = null) => {
+        const code = normalizeCode(langOverride || getCode());
+        const dict =
+          pageDict[code] && pageDict[code][key] != null ? pageDict[code]
+          : I18N[code] && I18N[code][key] != null ? I18N[code]
+          : pageDict.en && pageDict.en[key] != null ? pageDict.en
+          : I18N.en;
+        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDir = (code = getCode()) => {
+        const finalCode = normalizeCode(code);
+        document.documentElement.lang = finalCode;
+        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
+      };
+
+      const applyDOM = () => {
+        const code = getCode();
+        applyDir(code);
+        document.title = t('pageTitle', {}, code);
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key, {}, code);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (key) el.setAttribute('placeholder', t(key, {}, code));
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-title');
+          if (key) el.setAttribute('title', t(key, {}, code));
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria-label');
+          if (key) el.setAttribute('aria-label', t(key, {}, code));
+        });
+        if (typeof window.onLangApplied === 'function') window.onLangApplied(code);
+      };
+
+      const emitChange = (code) => {
+        const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
+        applyDOM();
+        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
+        emitChange(finalCode);
+        return finalCode;
+      };
+
+      const registerPageDict = (customDict) => {
+        if (!customDict || typeof customDict !== 'object') return;
+        Object.keys(customDict).forEach((code) => {
+          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
+        });
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) {
+          applyDOM();
+          emitChange(getCode());
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
+            applyDOM();
+            emitChange(incoming);
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      applyDir(getCode());
+
+      const api = {
+        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
+        registerPageDict, registerPage: registerPageDict
+      };
+      window.PlivqoI18n = api;
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <!-- Plivqo Neon Search Sync + Select All Delete + Unified List -->
+  <script>
+    const STORAGE_KEY = 'plivqo_neon_search_history_v1';
+    const LEGACY_STORAGE_KEY = 'pikra_neon_search_history_v1';
+    const USER_CACHE_KEY = 'plivqo_neon_user';
+    const LEGACY_USER_CACHE_KEY = 'pikra_neon_user';
+
+    const API_HISTORY = window.PLIVQO_NEON_SEARCH_HISTORY_API || '/api/neon/search-history';
+    const API_SEARCH = window.PLIVQO_NEON_SEARCH_API || '/api/neon/posts/search';
+    const API_AUTH = window.PLIVQO_NEON_AUTH_API || '/api/neon/auth/me';
+
+    let historyItems = [];
+    let selectedIds = new Set();
+    let results = [];
+    let pendingDeleteIds = [];
+    let currentUser = null;
+    let searchSeq = 0;
+
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const combinedList = document.getElementById('combinedList');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteModalTitle = document.getElementById('deleteModalTitle');
+    const deleteModalDesc = document.getElementById('deleteModalDesc');
+    const modalCancelBtn = document.getElementById('modalCancelBtn');
+    const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function isSafeUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      const t = url.trim();
+      return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+    }
+
+    function getInitial(name) {
+      const clean = String(name || '').trim();
+      return clean ? clean.charAt(0).toUpperCase() : 'P';
+    }
+
+    function getTranslator() {
+      const i18n = window.PlivqoI18n || window.AutroI18n;
+      return i18n ? i18n.t : (k) => k;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, {
+          ...options,
+          signal: controller ? controller.signal : undefined
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function applyAvatarSlot(slotEl, url, altText) {
+      if (!slotEl) return;
+      const img = slotEl.querySelector('img');
+      if (!img) return;
+      if (!isSafeUrl(url)) {
+        img.removeAttribute('src');
+        slotEl.classList.remove('has-image');
+        return;
+      }
+      img.alt = altText || '';
+      img.onload = () => slotEl.classList.add('has-image');
+      img.onerror = () => {
+        img.removeAttribute('src');
+        slotEl.classList.remove('has-image');
+      };
+      img.src = url.trim();
+      if (img.complete && img.naturalWidth > 0) {
+        slotEl.classList.add('has-image');
+      }
+    }
+
+    function saveLocalHistory() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems)); } catch (_) {}
+    }
+
+    function loadLocalHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        const parsed = JSON.parse(raw || '[]');
+        if (Array.isArray(parsed)) historyItems = parsed;
+      } catch (_) {}
+    }
+
+    async function loadNeonUser() {
+      try {
+        const cached = localStorage.getItem(USER_CACHE_KEY) || localStorage.getItem(LEGACY_USER_CACHE_KEY);
+        if (cached) currentUser = JSON.parse(cached);
+        const res = await fetchWithTimeout(API_AUTH, {
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data?.user || data;
+        if (user && (user.id || user.name || user.avatar_url)) {
+          currentUser = user;
+          localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+        }
+      } catch (_) {}
+    }
+
+    async function syncHistoryFromNeon() {
+      loadLocalHistory();
+      renderCombinedList();
+      try {
+        const res = await fetchWithTimeout(API_HISTORY, {
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+        historyItems = list.map((row, idx) => ({
+          id: String(row.id ?? row.query ?? `plivqo_h_${idx}`),
+          query: String(row.query || '').trim(),
+          type: 'all',
+          thumb: row.thumb || ''
+        })).filter((x) => x.query);
+        saveLocalHistory();
+        renderCombinedList();
+      } catch (_) {}
+    }
+
+    async function saveSearchToNeon(query, thumb = '') {
+      const clean = String(query || '').trim();
+      if (!clean) return;
+
+      const existingIdx = historyItems.findIndex((h) => h.query.toLowerCase() === clean.toLowerCase());
+      const id = existingIdx >= 0 ? historyItems[existingIdx].id : String(Date.now());
+      const prevThumb = existingIdx >= 0 ? historyItems[existingIdx].thumb : '';
+      if (existingIdx >= 0) historyItems.splice(existingIdx, 1);
+
+      historyItems.unshift({ id, query: clean, type: 'all', thumb: thumb || prevThumb || '' });
+      historyItems = historyItems.slice(0, 30);
+      saveLocalHistory();
+      renderCombinedList();
+
+      try {
+        await fetchWithTimeout(API_HISTORY, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: clean, type: 'all' })
+        });
+      } catch (_) {}
+    }
+
+    async function deleteIdsFromNeon(ids) {
+      const idSet = new Set(ids.map(String));
+      historyItems = historyItems.filter((h) => !idSet.has(String(h.id)));
+      ids.forEach((id) => selectedIds.delete(String(id)));
+      saveLocalHistory();
+      renderCombinedList();
+
+      try {
+        await fetchWithTimeout(API_HISTORY, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: Array.from(idSet) })
+        });
+      } catch (_) {}
+    }
+
+    function openDeleteModal(ids) {
+      const tr = getTranslator();
+      const cleanIds = Array.from(new Set(ids.map(String)));
+      if (!cleanIds.length) return;
+      pendingDeleteIds = cleanIds;
+
+      const isAll = cleanIds.length === historyItems.length && historyItems.length > 0;
+      if (isAll) {
+        deleteModalTitle.textContent = tr('deleteAll');
+        deleteModalDesc.textContent = tr('removeHistoryDesc');
+      } else if (cleanIds.length === 1) {
+        const target = historyItems.find((h) => String(h.id) === cleanIds[0]);
+        deleteModalTitle.textContent = target ? target.query : tr('delete');
+        deleteModalDesc.textContent = tr('removeHistoryDesc');
+      } else {
+        deleteModalTitle.textContent = tr('deleteSelected', { n: cleanIds.length });
+        deleteModalDesc.textContent = tr('removeHistoryDesc');
+      }
+
+      modalCancelBtn.textContent = tr('cancel');
+      modalConfirmBtn.textContent = tr('delete');
+      deleteModal.classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIds = [];
+      deleteModal.classList.remove('open');
+    }
+
+    modalCancelBtn.addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    modalConfirmBtn.addEventListener('click', async () => {
+      const ids = pendingDeleteIds.slice();
+      closeDeleteModal();
+      if (ids.length) await deleteIdsFromNeon(ids);
+    });
+
+    function updateActionButtons() {
+      const tr = getTranslator();
+      const total = historyItems.length;
+      const count = selectedIds.size;
+
+      selectAllBtn.disabled = total === 0;
+      selectAllBtn.textContent = (total > 0 && count === total) ? tr('unselectAll') : tr('selectAll');
+
+      deleteSelectedBtn.disabled = count === 0;
+      deleteSelectedBtn.textContent = count > 0 ? tr('deleteSelected', { n: count }) : tr('delete');
+    }
+
+    function renderCombinedList() {
+      const tr = getTranslator();
+      combinedList.innerHTML = '';
+
+      const q = searchInput.value.trim().toLowerCase();
+      const visibleHistory = q
+        ? historyItems.filter((h) => h.query.toLowerCase().includes(q))
+        : historyItems;
+
+      if (!visibleHistory.length && !results.length) {
+        selectedIds.clear();
+        combinedList.innerHTML = `<div class="history-empty">${escapeHTML(tr('noHistory'))}</div>`;
+        updateActionButtons();
+        return;
+      }
+
+      visibleHistory.forEach((item) => {
+        const id = String(item.id);
+        const checked = selectedIds.has(id);
+        const hasThumb = isSafeUrl(item.thumb);
+
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.innerHTML = `
+          <input type="checkbox" class="history-check" ${checked ? 'checked' : ''} aria-label="${escapeHTML(item.query)}" />
+          <span class="history-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </span>
+          <button type="button" class="history-query">${escapeHTML(item.query)}</button>
+          ${hasThumb ? `<img class="history-thumb" src="${escapeHTML(item.thumb.trim())}" alt="" loading="lazy" />` : ''}
+          <button type="button" class="fill-btn" aria-label="Fill search" title="Fill">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </button>
+        `;
+
+        const cb = row.querySelector('.history-check');
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          updateActionButtons();
+        });
+
+        row.querySelector('.history-query').addEventListener('click', () => {
+          searchInput.value = item.query;
+          runSearch(item.query, false);
+        });
+
+        row.querySelector('.fill-btn').addEventListener('click', () => {
+          searchInput.value = item.query;
+          searchInput.focus();
+        });
+
+        combinedList.appendChild(row);
+      });
+
+      results.forEach((p, idx) => {
+        const authorRaw = p.author_name || p.author || p.username || currentUser?.name || tr('user');
+        const author = escapeHTML(authorRaw);
+        const title = escapeHTML(p.title || tr('untitled'));
+        const initial = escapeHTML(getInitial(authorRaw));
+        const avatarUrl = p.author_avatar_url || p.avatar_url || '';
+
+        let mediaHtml = '';
+        const mediaUrl = p.media_url || p.src || '';
+        if (p.type === 'photo' && isSafeUrl(mediaUrl)) {
+          mediaHtml = `<div class="result-media"><img src="${escapeHTML(mediaUrl.trim())}" alt="${title}" loading="lazy" /></div>`;
+        } else if (p.type === 'video' && isSafeUrl(mediaUrl)) {
+          mediaHtml = `<div class="result-media"><video src="${escapeHTML(mediaUrl.trim())}" controls playsinline preload="metadata"></video></div>`;
+        } else if (p.type === 'audio' && isSafeUrl(mediaUrl)) {
+          mediaHtml = `<div class="result-audio"><audio src="${escapeHTML(mediaUrl.trim())}" controls preload="metadata"></audio></div>`;
+        }
+
+        const avatarId = `resAvatar_${idx}_${String(p.id ?? idx).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const card = document.createElement('article');
+        card.className = 'result-card';
+        card.innerHTML = `
+          <div class="result-head">
+            <span class="avatar-slot" id="${avatarId}">
+              <span class="avatar-initial">${initial}</span>
+              <img alt="" />
+            </span>
+            <div class="result-meta">
+              <div class="result-title">${title}</div>
+              <div class="result-sub">${author}</div>
+            </div>
+          </div>
+          ${mediaHtml}
+        `;
+        combinedList.appendChild(card);
+        applyAvatarSlot(card.querySelector(`#${avatarId}`), avatarUrl, authorRaw);
+      });
+
+      updateActionButtons();
+    }
+
+    async function runSearch(query, shouldSave = false) {
+      const seq = ++searchSeq;
+      const q = String(query || '').trim();
+      try {
+        const url = new URL(location.href);
+        if (q) url.searchParams.set('q', q);
+        else url.searchParams.delete('q');
+        history.replaceState(null, '', url.toString());
+      } catch (_) {}
+
+      if (shouldSave && q) {
+        await saveSearchToNeon(q);
+      }
+
+      if (!q) {
+        results = [];
+        renderCombinedList();
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({ q, type: 'all' });
+        const res = await fetchWithTimeout(`${API_SEARCH}?${params.toString()}`, {
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) throw new Error('search failed');
+        const data = await res.json();
+        if (seq !== searchSeq) return;
+        results = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
+        const thumb = results[0]?.cover_url || (results[0]?.type === 'photo' ? results[0]?.media_url : '');
+        if (q && thumb) await saveSearchToNeon(q, thumb);
+      } catch (_) {
+        if (seq !== searchSeq) return;
+        results = [];
+      }
+      if (seq === searchSeq) renderCombinedList();
+    }
+
+    selectAllBtn.addEventListener('click', () => {
+      if (selectedIds.size === historyItems.length && historyItems.length > 0) {
+        selectedIds.clear();
+      } else {
+        selectedIds = new Set(historyItems.map((h) => String(h.id)));
+      }
+      renderCombinedList();
+    });
+
+    deleteSelectedBtn.addEventListener('click', () => {
+      if (!selectedIds.size) return;
+      openDeleteModal(Array.from(selectedIds));
+    });
+
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSearch(searchInput.value, true);
+    });
+
+    searchInput.addEventListener('input', () => {
+      renderCombinedList();
+    });
+
+    window.onLangApplied = () => {
+      renderCombinedList();
+    };
+
+    (async () => {
+      const initialQ = new URLSearchParams(location.search).get('q') || '';
+      searchInput.value = initialQ;
+
+      await loadNeonUser();
+      await syncHistoryFromNeon();
+      if (initialQ) {
+        await runSearch(initialQ, true);
+      }
+    })();
+  </script>
+</body>
+</html>
