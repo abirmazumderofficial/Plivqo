@@ -1338,6 +1338,159 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
       let activeMenuPostId = null;
       let activeEditPostId = null;
 
+      const COMMENTS_STORAGE_KEY = 'plivqo_post_comments_v1';
+let activeCommentPostId = null;
+let commentSortMode = 'all'; // 'all' | 'new'
+
+const commentSheet = document.getElementById('commentSheet');
+const commentSheetCount = document.getElementById('commentSheetCount');
+const commentSheetBody = document.getElementById('commentSheetBody');
+const commentFilterBtn = document.getElementById('commentFilterBtn');
+const closeCommentSheetBtn = document.getElementById('closeCommentSheetBtn');
+const commentSortMenu = document.getElementById('commentSortMenu');
+const commentForm = document.getElementById('commentForm');
+const commentInput = document.getElementById('commentInput');
+
+function readCommentsMap() {
+  try {
+    const raw = localStorage.getItem(COMMENTS_STORAGE_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === 'object' ? obj : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveCommentsMap(map) {
+  try {
+    localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+function getPostComments(postId) {
+  const map = readCommentsMap();
+  const arr = map[String(postId)];
+  return Array.isArray(arr) ? arr : [];
+}
+
+function refreshCommentCountsUI() {
+  document.querySelectorAll('.post-card[data-post-id]').forEach((card) => {
+    const pid = card.getAttribute('data-post-id');
+    const count = getPostComments(pid).length;
+    const label = card.querySelector('.comment-count-label');
+    if (label) label.textContent = count > 0 ? String(count) : '';
+  });
+  if (activeCommentPostId && commentSheetCount) {
+    commentSheetCount.textContent = String(getPostComments(activeCommentPostId).length);
+  }
+}
+
+function renderCommentsList() {
+  if (!commentSheetBody) return;
+  const comments = getPostComments(activeCommentPostId).slice();
+  if (commentSheetCount) commentSheetCount.textContent = String(comments.length);
+
+  const sorted = commentSortMode === 'new'
+    ? comments.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+    : comments.sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+
+  document.querySelectorAll('.comment-sort-option').forEach((opt) => {
+    opt.classList.toggle('active', opt.dataset.sort === commentSortMode);
+  });
+
+  if (!sorted.length) {
+    commentSheetBody.innerHTML = `
+      <div class="comment-empty">
+        <h3>No comments yet</h3>
+        <p>Say something to start the conversation</p>
+      </div>
+    `;
+    return;
+  }
+
+  commentSheetBody.innerHTML = sorted.map((c) => {
+    const author = escapeHTML(c.author || currentUser?.name || FALLBACK_NAME);
+    const avatar = isSafeUrl(c.avatar)
+      ? `<img src="${escapeHTML(c.avatar)}" alt="${author}" />`
+      : escapeHTML(getInitial(author));
+    return `
+      <div class="comment-item">
+        <div class="comment-avatar">${avatar}</div>
+        <div class="comment-content">
+          <div class="comment-meta">
+            <span class="comment-author">${author}</span>
+            <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
+          </div>
+          <div class="comment-text">${escapeHTML(c.text)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openCommentsSheet(postId) {
+  activeCommentPostId = String(postId || '');
+  if (commentSortMenu) commentSortMenu.classList.remove('open');
+  renderCommentsList();
+  if (commentSheet) commentSheet.classList.add('open');
+  if (commentInput) setTimeout(() => commentInput.focus(), 60);
+}
+
+commentFilterBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  commentSortMenu?.classList.toggle('open');
+});
+
+commentSortMenu?.addEventListener('click', (e) => {
+  const opt = e.target.closest('.comment-sort-option');
+  if (!opt) return;
+  commentSortMode = opt.dataset.sort === 'new' ? 'new' : 'all';
+  commentSortMenu.classList.remove('open');
+  renderCommentsList();
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.comment-header-actions')) {
+    commentSortMenu?.classList.remove('open');
+  }
+});
+
+closeCommentSheetBtn?.addEventListener('click', () => {
+  commentSortMenu?.classList.remove('open');
+  commentSheet?.classList.remove('open');
+  location.assign('own-profile.html#tab=post');
+});
+
+commentSheet?.addEventListener('click', (e) => {
+  if (e.target === commentSheet) {
+    commentSortMenu?.classList.remove('open');
+    commentSheet.classList.remove('open');
+  }
+});
+
+commentForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!commentInput || !activeCommentPostId) return;
+  const text = commentInput.value.trim();
+  if (!text) return;
+
+  const map = readCommentsMap();
+  const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
+  list.push({
+    id: 'c_' + Date.now(),
+    author: currentUser?.name || FALLBACK_NAME,
+    avatar: currentUser?.avatar_url || '',
+    text,
+    createdAt: Date.now()
+  });
+  map[activeCommentPostId] = list;
+  saveCommentsMap(map);
+
+  commentInput.value = '';
+  renderCommentsList();
+  renderPostCardsFeed(readLocalPosts());
+  refreshCommentCountsUI();
+});
       const profileNameEl = document.getElementById('profileName');
       const profileSlot = document.getElementById('profileAvatarSlot');
       const navSlot = document.getElementById('navProfileAvatar');
