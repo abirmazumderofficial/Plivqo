@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -11,9 +11,22 @@
   <link rel="prefetch" href="create-live-video.html" />
   <link rel="prefetch" href="create-post.html" />
 
-  <!-- Plivqo Reload Flash Block -->
+  <!-- Plivqo Reload Flash Block (সবচেয়ে আগে যেন সাদা ফ্রেম না আসে) -->
   <style id="plivqo-flash-blocker">
-    html { visibility: hidden; opacity: 0; }
+    html, body {
+      background: #202124 !important;
+      color: #F1F3F4 !important;
+      color-scheme: dark !important;
+    }
+    html[data-theme="light"], html[data-theme="light"] body {
+      background: #FFFFFF !important;
+      color: #111315 !important;
+      color-scheme: light !important;
+    }
+    body {
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
   </style>
   <script>
     (function () {
@@ -47,15 +60,16 @@
       } catch (_) {}
 
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      var fg = theme === 'light' ? '#111315' : '#F1F3F4';
+      var scheme = theme === 'light' ? 'light' : 'dark';
+
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.lang = lang;
       document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.color = fg;
+      document.documentElement.style.colorScheme = scheme;
 
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
@@ -65,13 +79,21 @@
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
         document.documentElement.style.visibility = 'visible';
         document.documentElement.style.opacity = '1';
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.color = fg;
+          document.body.style.visibility = 'visible';
+          document.body.style.opacity = '1';
+        }
       }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', reveal, { once: true });
       } else {
         reveal();
       }
-      setTimeout(reveal, 200);
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 120);
     })();
   </script>
 
@@ -247,6 +269,10 @@
       };
 
       const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
+      let channel = null;
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+
       const normalizeCode = (raw) => {
         const clean = String(raw || 'en').toLowerCase().trim();
         const base = clean.split('-')[0];
@@ -282,6 +308,19 @@
           if (k) el.setAttribute('aria-label', t(k));
         });
       };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) applyDOM();
+      });
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev?.data?.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
+            applyDOM();
+          }
+        };
+      }
 
       window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, t, applyDOM };
       applyDOM();
