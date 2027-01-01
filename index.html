@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
-  <title>Plivqo — Share Audio, Music Videos & Photos</title>
+  <title>Feed</title>
 
-  <!-- থিম ডিটেকশন স্ক্রিপ্ট -->
+  <!-- থিম ও ভাষা ফ্ল্যাশ ব্লক ডিটেকশন স্ক্রিপ্ট -->
   <script>
     (function () {
       try {
@@ -22,12 +22,22 @@
         }
         if (!theme) theme = 'light';
 
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
+        var langKeys = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+        var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+        var lang = 'en';
+        for (var j = 0; j < langKeys.length; j++) {
+          var lv = (localStorage.getItem(langKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
         }
+
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
         document.documentElement.style.backgroundColor = theme === 'dark' ? '#202124' : '#FFFFFF';
         var meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#202124' : '#FFFFFF');
@@ -74,6 +84,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
       -webkit-tap-highlight-color: transparent;
     }
@@ -98,6 +109,7 @@
       color: var(--text);
       text-decoration: none;
       letter-spacing: -0.5px;
+      white-space: nowrap;
     }
 
     .top-actions {
@@ -219,6 +231,14 @@
       white-space: nowrap;
     }
 
+    .post-caption {
+      padding: 0 14px 10px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .post-media {
       position: relative;
       width: 100%;
@@ -302,6 +322,7 @@
       font-size: 0.7rem;
       font-weight: 600;
       height: 100%;
+      white-space: nowrap;
     }
 
     .nav-item.active {
@@ -326,14 +347,14 @@
     <a href="index.html" class="brand">Plivqo</a>
 
     <div class="top-actions">
-      <a href="search.html" class="icon-link" id="searchLink" aria-label="Search">
+      <a href="search.html" class="icon-link" id="searchLink" aria-label="Search" data-i18n-aria="search">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
         </svg>
       </a>
 
-      <a href="notifications.html" class="icon-link" id="notifLink" aria-label="Notifications">
+      <a href="notifications.html" class="icon-link" id="notifLink" aria-label="Notifications" data-i18n-aria="notifications">
         <span class="notif-dot" id="notifDot"></span>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
@@ -391,7 +412,7 @@
     </a>
   </nav>
 
-  <!-- 10-Language AutroI18n (Default: en) -->
+  <!-- 10-Language PlivqoI18n (Default: en) -->
   <script>
     (() => {
       const LANGS = {
@@ -400,16 +421,56 @@
       };
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
-        en: { home: 'Home', profile: 'Profile', miniVideos: 'Mini videos', create: 'Create', noPosts: 'No posts yet', noPostsDesc: 'Tap + to share audio, music videos, or photos.' },
-        bn: { home: 'হোম', profile: 'প্রোফাইল', miniVideos: 'মিনি ভিডিও', create: 'তৈরি', noPosts: 'এখনো কোনো পোস্ট নেই', noPostsDesc: '+ চাপুন অডিও, মিউজিক ভিডিও বা ছবি শেয়ার করতে।' },
-        hi: { home: 'होम', profile: 'प्रोफ़ाइल', miniVideos: 'मिनी वीडियो', create: 'बनाएं', noPosts: 'अभी कोई पोस्ट नहीं है', noPostsDesc: '+ दबाकर ऑडियो, वीडियो या फ़ोटो साझा करें।' },
-        ar: { home: 'الرئيسية', profile: 'الملف', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء', noPosts: 'لا توجد منشورات بعد', noPostsDesc: 'اضغط + لمشاركة الصوت أو الفيديو أو الصور.' },
-        es: { home: 'Inicio', profile: 'Perfil', miniVideos: 'Minivideos', create: 'Crear', noPosts: 'Aún no hay publicaciones', noPostsDesc: 'Toca + para compartir audio, video o fotos.' },
-        fr: { home: 'Accueil', profile: 'Profil', miniVideos: 'Mini-vidéos', create: 'Créer', noPosts: 'Aucune publication', noPostsDesc: 'Appuyez sur + pour publier.' },
-        de: { home: 'Start', profile: 'Profil', miniVideos: 'Minivideos', create: 'Erstellen', noPosts: 'Noch keine Beiträge', noPostsDesc: 'Tippe auf + zum Teilen.' },
-        pt: { home: 'Início', profile: 'Perfil', miniVideos: 'Minivídeos', create: 'Criar', noPosts: 'Nenhuma postagem', noPostsDesc: 'Toque em + para compartilhar.' },
-        ru: { home: 'Главная', profile: 'Профиль', miniVideos: 'Мини-видео', create: 'Создать', noPosts: 'Пока нет записей', noPostsDesc: 'Нажмите +, чтобы опубликовать.' },
-        ja: { home: 'ホーム', profile: 'プロフィール', miniVideos: 'ミニ動画', create: '作成', noPosts: '投稿はまだありません', noPostsDesc: '+ から共有できます。' }
+        en: {
+          feedTitle: 'Feed', home: 'Home', profile: 'Profile', miniVideos: 'Mini videos', create: 'Create',
+          search: 'Search', notifications: 'Notifications', untitled: 'Untitled', user: 'User',
+          noPosts: 'No posts yet', noPostsDesc: 'Tap + to share audio, music videos, or photos.'
+        },
+        bn: {
+          feedTitle: 'ফিড', home: 'হোম', profile: 'প্রোফাইল', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
+          search: 'খুঁজুন', notifications: 'নোটিফিকেশন', untitled: 'শিরোনামহীন', user: 'ব্যবহারকারী',
+          noPosts: 'এখনো কোনো পোস্ট নেই', noPostsDesc: '+ চাপুন অডিও, মিউজিক ভিডিও বা ছবি শেয়ার করতে।'
+        },
+        hi: {
+          feedTitle: 'फ़ीड', home: 'होम', profile: 'प्रोफ़ाइल', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
+          search: 'खोजें', notifications: 'सूचनाएं', untitled: 'शीर्षकहीन', user: 'उपयोगकर्ता',
+          noPosts: 'अभी कोई पोस्ट नहीं है', noPostsDesc: '+ दबाकर ऑडियो, वीडियो या फ़ोटो साझा करें।'
+        },
+        ar: {
+          feedTitle: 'الخلاصة', home: 'الرئيسية', profile: 'الملف', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
+          search: 'بحث', notifications: 'الإشعارات', untitled: 'بدون عنوان', user: 'مستخدم',
+          noPosts: 'لا توجد منشورات بعد', noPostsDesc: 'اضغط + لمشاركة الصوت أو الفيديو أو الصور.'
+        },
+        es: {
+          feedTitle: 'Feed', home: 'Inicio', profile: 'Perfil', miniVideos: 'Minivideos', create: 'Crear',
+          search: 'Buscar', notifications: 'Notificaciones', untitled: 'Sin título', user: 'Usuario',
+          noPosts: 'Aún no hay publicaciones', noPostsDesc: 'Toca + para compartir audio, video o fotos.'
+        },
+        fr: {
+          feedTitle: 'Fil', home: 'Accueil', profile: 'Profil', miniVideos: 'Mini-vidéos', create: 'Créer',
+          search: 'Rechercher', notifications: 'Notifications', untitled: 'Sans titre', user: 'Utilisateur',
+          noPosts: 'Aucune publication', noPostsDesc: 'Appuyez sur + pour publier.'
+        },
+        de: {
+          feedTitle: 'Feed', home: 'Start', profile: 'Profil', miniVideos: 'Minivideos', create: 'Erstellen',
+          search: 'Suchen', notifications: 'Benachrichtigungen', untitled: 'Ohne Titel', user: 'Nutzer',
+          noPosts: 'Noch keine Beiträge', noPostsDesc: 'Tippe auf + zum Teilen.'
+        },
+        pt: {
+          feedTitle: 'Feed', home: 'Início', profile: 'Perfil', miniVideos: 'Minivídeos', create: 'Criar',
+          search: 'Buscar', notifications: 'Notificações', untitled: 'Sem título', user: 'Usuário',
+          noPosts: 'Nenhuma postagem', noPostsDesc: 'Toque em + para compartilhar.'
+        },
+        ru: {
+          feedTitle: 'Лента', home: 'Главная', profile: 'Профиль', miniVideos: 'Мини-видео', create: 'Создать',
+          search: 'Поиск', notifications: 'Уведомления', untitled: 'Без названия', user: 'Пользователь',
+          noPosts: 'Пока нет записей', noPostsDesc: 'Нажмите +, чтобы опубликовать.'
+        },
+        ja: {
+          feedTitle: 'フィード', home: 'ホーム', profile: 'プロフィール', miniVideos: 'ミニ動画', create: '作成',
+          search: '検索', notifications: '通知', untitled: '無題', user: 'ユーザー',
+          noPosts: '投稿はまだありません', noPostsDesc: '+ から共有できます。'
+        }
       };
       const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
       const CHANNEL_NAME = 'plivqo_lang_sync';
@@ -452,14 +513,21 @@
 
       const applyDOM = () => {
         applyDir(getCode());
+        document.title = 'Feed';
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k);
         });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-aria');
+          if (k) el.setAttribute('aria-label', t(k));
+        });
+        if (typeof window.onPlivqoLangApplied === 'function') window.onPlivqoLangApplied();
       };
 
       const emitChange = (code) => {
         const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
         window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
         window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
       };
@@ -498,6 +566,7 @@
       document.addEventListener('DOMContentLoaded', applyDOM);
       applyDir(getCode());
       const api = { LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM, registerPageDict, registerPage: registerPageDict };
+      window.PlivqoI18n = api;
       window.AutroI18n = api;
       window.AutroI18N = api;
     })();
@@ -516,7 +585,8 @@
     const NEON_FEED_ENDPOINTS = [
       window.PLIVQO_NEON_FEED_API,
       window.PICRA_NEON_FEED_API,
-      '/api/neon/posts'
+      '/api/neon/posts',
+      '/api/posts'
     ].filter(Boolean);
 
     const NEON_NOTIF_COUNT_ENDPOINTS = [
@@ -525,8 +595,13 @@
       '/api/neon/notifications/unread-count'
     ].filter(Boolean);
 
+    const POSTS_CACHE_KEY = 'plivqo_posts_v1';
     let posts = [];
     let currentUser = null;
+
+    function tr(key, fallback) {
+      return window.PlivqoI18n ? window.PlivqoI18n.t(key) : (fallback || key);
+    }
 
     function escapeHTML(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -541,7 +616,10 @@
         trimmed.startsWith('https://') ||
         trimmed.startsWith('http://') ||
         trimmed.startsWith('/') ||
-        trimmed.startsWith('blob:')
+        trimmed.startsWith('./') ||
+        trimmed.startsWith('../') ||
+        trimmed.startsWith('blob:') ||
+        trimmed.startsWith('data:image/')
       );
     }
 
@@ -572,7 +650,6 @@
       };
       imgEl.src = trimmedUrl;
 
-      // ক্যাশড ইমেজের ক্ষেত্রে লোড হয়ে থাকলে সাথে সাথে ক্লাস যুক্ত করা
       if (imgEl.complete && imgEl.naturalWidth > 0) {
         slotEl.classList.add('has-image');
       }
@@ -641,7 +718,7 @@
       const avatarUrl = user?.avatar_url || user?.avatarUrl || user?.image || user?.picture || user?.profile_image || '';
 
       if (user && (user.id || user.email || user.name || avatarUrl)) {
-        const displayName = user.name || user.full_name || user.username || user.email || 'User';
+        const displayName = user.name || user.full_name || user.username || user.email || tr('user', 'User');
         currentUser = {
           id: user.id || '',
           name: displayName,
@@ -674,10 +751,29 @@
       notifLink.href = count > 0 ? 'notifications.html?unread=1' : 'notifications.html';
     }
 
+    function readCachedPosts() {
+      try {
+        const raw = localStorage.getItem(POSTS_CACHE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
     async function loadNeonPosts() {
+      const cached = readCachedPosts();
+      if (cached.length && !posts.length) {
+        posts = cached;
+        renderFeed();
+      }
+
       const data = await fetchFirstJSON(NEON_FEED_ENDPOINTS);
       const list = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
-      posts = list;
+      if (list.length) {
+        posts = list;
+        try { localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+      }
       renderFeed();
     }
 
@@ -697,20 +793,22 @@
         const el = document.createElement('article');
         el.className = 'post-card';
 
-        const title = escapeHTML(p.title || 'Untitled');
-        const authorRaw = p.author_name || p.author || p.username || currentUser?.name || 'User';
+        const title = escapeHTML(p.title || tr('untitled', 'Untitled'));
+        const authorRaw = p.author_name || p.author || p.username || currentUser?.name || tr('user', 'User');
         const author = escapeHTML(authorRaw);
         const initial = escapeHTML(getInitial(authorRaw));
         const avatarUrl = p.author_avatar_url || p.avatar_url || (p.user_id && currentUser?.id === p.user_id ? currentUser?.avatar_url : '') || '';
-        const mediaSrc = p.media_url || p.src || '';
+        const mediaSrc = p.media_url || p.src || p.image || p.image_url || '';
+        const caption = String(p.caption || p.content || '').trim();
+        const type = p.type || (/\.(mp4|webm|mov)(\?|$)/i.test(mediaSrc) ? 'video' : (/\.(mp3|wav|ogg|m4a)(\?|$)/i.test(mediaSrc) ? 'audio' : (mediaSrc ? 'photo' : '')));
 
         let media = '';
-        if (p.type === 'photo' && isSafeMediaUrl(mediaSrc)) {
+        if (type === 'photo' && isSafeMediaUrl(mediaSrc)) {
           media = `<div class="post-media"><img src="${escapeHTML(mediaSrc)}" alt="${title}" loading="lazy" /></div>`;
-        } else if (p.type === 'video' && isSafeMediaUrl(mediaSrc)) {
+        } else if (type === 'video' && isSafeMediaUrl(mediaSrc)) {
           const dur = p.duration ? `<span class="duration-pill">${escapeHTML(p.duration)}</span>` : '';
           media = `<div class="post-media"><video src="${escapeHTML(mediaSrc)}" controls playsinline preload="metadata"></video>${dur}</div>`;
-        } else if (p.type === 'audio' && isSafeMediaUrl(mediaSrc)) {
+        } else if (type === 'audio' && isSafeMediaUrl(mediaSrc)) {
           media = `<div class="audio-box"><audio src="${escapeHTML(mediaSrc)}" controls preload="metadata"></audio></div>`;
         }
 
@@ -726,6 +824,7 @@
               <div class="post-meta-sub">${author}</div>
             </div>
           </div>
+          ${caption ? `<div class="post-caption">${escapeHTML(caption)}</div>` : ''}
           ${media}
         `;
         list.appendChild(el);
@@ -735,6 +834,10 @@
       });
     }
 
+    window.onPlivqoLangApplied = () => {
+      renderFeed();
+    };
+
     window.addEventListener('storage', (e) => {
       if (
         e.key === 'plivqo_neon_user' ||
@@ -743,6 +846,9 @@
         e.key === 'pikra_neon_user'
       ) {
         loadNeonAuthProfile();
+      } else if (e.key === POSTS_CACHE_KEY) {
+        posts = readCachedPosts();
+        renderFeed();
       }
     });
 
@@ -751,7 +857,6 @@
     loadNeonAuthProfile();
     loadUnreadNotifications();
     loadNeonPosts();
-    renderFeed();
   </script>
 </body>
 </html>
