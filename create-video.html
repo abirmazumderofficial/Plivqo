@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Create</title>
 
-  <!-- ব্যাকগ্রাউন্ডে পেজগুলো প্রি-লোড -->
   <link rel="prefetch" href="own-profile.html" />
   <link rel="prefetch" href="create-mini-video.html" />
   <link rel="prefetch" href="create-live-video.html" />
@@ -94,7 +93,7 @@
         reveal();
       }
       window.addEventListener('pageshow', reveal);
-      setTimeout(reveal, 120);
+      setTimeout(reveal, 100);
     })();
   </script>
 
@@ -102,7 +101,6 @@
     :root {
       --bg: #FFFFFF;
       --surface: #F2F3F5;
-      --surface-hover: #E6E8EB;
       --text: #111315;
       --muted: #5F6368;
       --border: #E3E5E8;
@@ -117,7 +115,6 @@
     html[data-theme="dark"] {
       --bg: #202124;
       --surface: #2C2E33;
-      --surface-hover: #36393F;
       --text: #F1F3F4;
       --muted: #9AA0A6;
       --border: #3C4043;
@@ -154,9 +151,7 @@
       transition: opacity 0.12s ease;
     }
 
-    .app.leaving {
-      opacity: 0;
-    }
+    .app.leaving { opacity: 0; }
 
     .close-btn {
       position: fixed;
@@ -173,13 +168,9 @@
       cursor: pointer;
       z-index: 60;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
-      transition: background 0.15s ease, transform 0.12s ease;
     }
     .close-btn:active { transform: scale(0.94); }
-    html[dir="rtl"] .close-btn {
-      left: auto;
-      right: 14px;
-    }
+    html[dir="rtl"] .close-btn { left: auto; right: 14px; }
 
     .sheet-handle {
       position: fixed;
@@ -205,7 +196,7 @@
       justify-content: center;
       padding: calc(64px + var(--safe-top)) 20px 24px;
       text-align: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .spinner {
@@ -216,26 +207,14 @@
       border-top-color: var(--text);
       animation: spin 0.7s linear infinite;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    .status-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .status-sub { font-size: 0.85rem; color: var(--muted); max-width: 320px; line-height: 1.45; }
 
-    .status-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .action-row { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
 
-    .status-sub {
-      font-size: 0.86rem;
-      color: var(--muted);
-      max-width: 320px;
-      line-height: 1.45;
-    }
-
-    .retry-btn {
-      margin-top: 4px;
+    .btn {
       padding: 10px 18px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -244,6 +223,12 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active);
     }
 
     .mode-bar {
@@ -277,7 +262,6 @@
       white-space: nowrap;
       transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
     }
-
     .mode-btn:active { transform: scale(0.96); }
     .mode-btn.active {
       background: var(--pill-active);
@@ -287,7 +271,6 @@
 </head>
 <body>
   <div class="app" id="appRoot">
-    <!-- ক্রস (X) বাটন -> own-profile.html -->
     <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Close">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -300,11 +283,13 @@
     <main class="stage-wrap" id="stageWrap" aria-live="polite">
       <div class="spinner" id="loaderSpinner" aria-hidden="true"></div>
       <div class="status-title" id="statusTitle" data-i18n="opening">Opening...</div>
-      <div class="status-sub" id="statusSub" data-i18n="iframeBlockedHint"></div>
-      <button type="button" class="retry-btn" id="retryBtn" style="display:none;" data-i18n="openNow">Open now</button>
+      <div class="status-sub" id="statusSub" data-i18n="hint">Taking you to the selected studio.</div>
+      <div class="action-row" id="fallbackActions" style="display:none;">
+        <a href="create-mini-video.html" class="btn primary" id="openNowLink" data-i18n="openNow">Open now</a>
+        <a href="own-profile.html" class="btn" data-i18n="backToProfile">Profile</a>
+      </div>
     </main>
 
-    <!-- নিচের স্থায়ী ৩-ট্যাব নেভিগেশন বার (সরাসরি পেজ নেভিগেশন, iframe ছাড়া) -->
     <nav class="mode-bar" id="modeBar" aria-label="Create modes">
       <a href="create-mini-video.html" class="mode-btn active" data-mode="mini-video" data-i18n="miniVideo">Mini video</a>
       <a href="create-live-video.html" class="mode-btn" data-mode="live" data-i18n="live">Live</a>
@@ -325,62 +310,72 @@
         en: {
           pageTitle: 'Create', cancel: 'Close', miniVideo: 'Mini video',
           live: 'Live', post: 'Post', opening: 'Opening...',
-          iframeBlockedHint: 'Loading page directly without frame blocks.',
-          openNow: 'Open now'
+          hint: 'Taking you to the selected studio.',
+          openNow: 'Open now', backToProfile: 'Profile',
+          stillLoading: 'If it does not open automatically, tap below.'
         },
         bn: {
           pageTitle: 'তৈরি করুন', cancel: 'বন্ধ করুন', miniVideo: 'মিনি ভিডিও',
           live: 'লাইভ', post: 'পোস্ট', opening: 'লোড হচ্ছে...',
-          iframeBlockedHint: 'ফ্রেম ব্লক এড়িয়ে সরাসরি পেজ ওপেন হচ্ছে।',
-          openNow: 'এখনই খুলুন'
+          hint: 'নির্বাচিত পেজে নিয়ে যাওয়া হচ্ছে।',
+          openNow: 'এখনই খুলুন', backToProfile: 'প্রোফাইল',
+          stillLoading: 'অটো না খুললে নিচের বাটনে চাপুন।'
         },
         hi: {
           pageTitle: 'बनाएं', cancel: 'बंद करें', miniVideo: 'मिनी वीडियो',
           live: 'लाइव', post: 'पोस्ट', opening: 'खुल रहा है...',
-          iframeBlockedHint: 'बिना फ़्रेम ब्लॉक के सीधे पेज खुल रहा है।',
-          openNow: 'अभी खोलें'
+          hint: 'चुने हुए पेज पर ले जाया जा रहा है।',
+          openNow: 'अभी खोलें', backToProfile: 'प्रोफ़ाइल',
+          stillLoading: 'अपने आप न खुले तो नीचे टैप करें।'
         },
         ar: {
           pageTitle: 'إنشاء', cancel: 'إغلاق', miniVideo: 'فيديو قصير',
           live: 'مباشر', post: 'منشور', opening: 'جارٍ الفتح...',
-          iframeBlockedHint: 'يتم فتح الصفحة مباشرة دون حظر الإطارات.',
-          openNow: 'افتح الآن'
+          hint: 'جارٍ الانتقال إلى الصفحة المحددة.',
+          openNow: 'افتح الآن', backToProfile: 'الملف الشخصي',
+          stillLoading: 'إذا لم يُفتح تلقائيًا، اضغط بالأسفل.'
         },
         es: {
           pageTitle: 'Crear', cancel: 'Cerrar', miniVideo: 'Mini video',
           live: 'En vivo', post: 'Publicar', opening: 'Abriendo...',
-          iframeBlockedHint: 'Abriendo la página directamente sin bloqueos.',
-          openNow: 'Abrir ahora'
+          hint: 'Llevándote al estudio seleccionado.',
+          openNow: 'Abrir ahora', backToProfile: 'Perfil',
+          stillLoading: 'Si no abre automáticamente, toca abajo.'
         },
         fr: {
           pageTitle: 'Créer', cancel: 'Fermer', miniVideo: 'Mini vidéo',
           live: 'Direct', post: 'Publication', opening: 'Ouverture...',
-          iframeBlockedHint: 'Ouverture directe de la page sans blocage.',
-          openNow: 'Ouvrir maintenant'
+          hint: 'Redirection vers l’espace sélectionné.',
+          openNow: 'Ouvrir maintenant', backToProfile: 'Profil',
+          stillLoading: 'Si l’ouverture échoue, touchez ci-dessous.'
         },
         de: {
           pageTitle: 'Erstellen', cancel: 'Schließen', miniVideo: 'Mini-Video',
           live: 'Live', post: 'Beitrag', opening: 'Wird geöffnet...',
-          iframeBlockedHint: 'Seite wird direkt ohne Frame-Blockierung geöffnet.',
-          openNow: 'Jetzt öffnen'
+          hint: 'Weiterleitung zum ausgewählten Bereich.',
+          openNow: 'Jetzt öffnen', backToProfile: 'Profil',
+          stillLoading: 'Falls es nicht automatisch öffnet, unten tippen.'
         },
         pt: {
           pageTitle: 'Criar', cancel: 'Fechar', miniVideo: 'Mini vídeo',
           live: 'Ao vivo', post: 'Publicar', opening: 'Abrindo...',
-          iframeBlockedHint: 'Abrindo a página diretamente sem bloqueios.',
-          openNow: 'Abrir agora'
+          hint: 'Levando você para a área selecionada.',
+          openNow: 'Abrir agora', backToProfile: 'Perfil',
+          stillLoading: 'Se não abrir automaticamente, toque abaixo.'
         },
         ru: {
           pageTitle: 'Создать', cancel: 'Закрыть', miniVideo: 'Мини-видео',
           live: 'Эфир', post: 'Пост', opening: 'Открытие...',
-          iframeBlockedHint: 'Страница открывается напрямую без блокировок.',
-          openNow: 'Открыть сейчас'
+          hint: 'Переход в выбранный раздел.',
+          openNow: 'Открыть сейчас', backToProfile: 'Профиль',
+          stillLoading: 'Если не открылось автоматически, нажмите ниже.'
         },
         ja: {
           pageTitle: '作成', cancel: '閉じる', miniVideo: 'ミニ動画',
           live: 'ライブ', post: '投稿', opening: '開いています...',
-          iframeBlockedHint: 'フレーム制限なしでページを直接開いています。',
-          openNow: '今すぐ開く'
+          hint: '選択した画面に移動しています。',
+          openNow: '今すぐ開く', backToProfile: 'プロフィール',
+          stillLoading: '自動で開かない場合は下をタップしてください。'
         }
       };
 
@@ -443,7 +438,7 @@
     })();
   </script>
 
-  <!-- Direct Flash-Free 3-Tab Router (No iframe blocking) -->
+  <!-- Direct Router with Loop Guard & Fallback -->
   <script>
     (() => {
       const ROUTES = {
@@ -452,14 +447,16 @@
         'post': 'create-post.html'
       };
       const LAST_TAB_KEY = 'plivqo_create_last_tab';
+      const GUARD_KEY = 'plivqo_create_bounce_guard';
 
       const appRoot = document.getElementById('appRoot');
       const closeBtn = document.getElementById('closeBtn');
       const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
-      const retryBtn = document.getElementById('retryBtn');
-      let pendingUrl = ROUTES['mini-video'];
+      const statusSub = document.getElementById('statusSub');
+      const fallbackActions = document.getElementById('fallbackActions');
+      const openNowLink = document.getElementById('openNowLink');
 
-      function getRequestedMode() {
+      function resolveMode() {
         try {
           const q = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
           const h = (location.hash || '').replace(/^#/, '').toLowerCase();
@@ -467,56 +464,70 @@
           const val = q || h || saved;
           if (val === 'live' || val === 'create-live-video') return 'live';
           if (val === 'post' || val === 'create-post') return 'post';
-          if (val === 'mini-video' || val === 'create-mini-video') return 'mini-video';
         } catch (_) {}
-        return '';
+        return 'mini-video';
       }
 
-      function goDirect(mode) {
+      function navigateTo(mode, useReplace = false) {
         const targetMode = ROUTES[mode] ? mode : 'mini-video';
         const url = ROUTES[targetMode];
-        pendingUrl = url;
 
         try { sessionStorage.setItem(LAST_TAB_KEY, targetMode); } catch (_) {}
 
         modeButtons.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.mode === targetMode);
         });
+        if (openNowLink) openNowLink.href = url;
+
+        // Back/bounce loop guard: যদি ১.৫ সেকেন্ডের মধ্যে আবার এই পেজে ফিরে আসে তবে অটো-বাউন্স থামাবে
+        let bounced = false;
+        try {
+          const last = JSON.parse(sessionStorage.getItem(GUARD_KEY) || 'null');
+          if (last && last.target === url && Date.now() - last.ts < 1500) {
+            bounced = true;
+          }
+          sessionStorage.setItem(GUARD_KEY, JSON.stringify({ target: url, ts: Date.now() }));
+        } catch (_) {}
+
+        if (bounced) {
+          statusSub.textContent = window.PlivqoI18n.t('stillLoading');
+          fallbackActions.style.display = 'flex';
+          return;
+        }
 
         appRoot.classList.add('leaving');
         setTimeout(() => {
-          window.location.href = url;
-        }, 70);
+          if (useReplace) {
+            window.location.replace(url);
+          } else {
+            window.location.href = url;
+          }
+        }, 50);
+
+        setTimeout(() => {
+          appRoot.classList.remove('leaving');
+          statusSub.textContent = window.PlivqoI18n.t('stillLoading');
+          fallbackActions.style.display = 'flex';
+        }, 2200);
       }
 
       modeButtons.forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
-          goDirect(btn.dataset.mode);
+          navigateTo(btn.dataset.mode, false);
         });
       });
 
-      retryBtn.addEventListener('click', () => {
-        window.location.href = pendingUrl || ROUTES['mini-video'];
-      });
-
-      // ক্রস (X) বাটনে ক্লিক করলে own-profile.html এ যাবে
       closeBtn.addEventListener('click', () => {
+        try { sessionStorage.removeItem(GUARD_KEY); } catch (_) {}
         appRoot.classList.add('leaving');
         setTimeout(() => {
           window.location.href = 'own-profile.html';
-        }, 80);
+        }, 60);
       });
 
-      const requested = getRequestedMode();
-      if (requested) {
-        modeButtons.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mode === requested);
-        });
-        goDirect(requested);
-      } else {
-        retryBtn.style.display = 'inline-flex';
-      }
+      const initialMode = resolveMode();
+      navigateTo(initialMode, true);
     })();
   </script>
 </body>
