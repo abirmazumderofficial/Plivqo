@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
-  <title>Posts</title>
+  <title>Posts — Plivqo</title>
 
   <!-- Reload Flash Block: Theme (#FFFFFF / #202124) + Lang + RTL before first paint -->
   <style id="plivqo-flash-blocker">
@@ -15,7 +15,7 @@
       var theme = 'dark';
       var foundTheme = false;
       try {
-        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var tKeys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
         for (var i = 0; i < tKeys.length; i++) {
           var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
           if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
@@ -30,7 +30,7 @@
       var rtlSet = { ar: 1 };
       var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
       try {
-        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+        var lKeys = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
         for (var j = 0; j < lKeys.length; j++) {
           var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
           if (lv) {
@@ -256,12 +256,26 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--text);
       font-size: 0.72rem;
       font-weight: 600;
+    }
+
+    .sheet-svg-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .post-caption {
@@ -563,17 +577,21 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <button type="button" class="sheet-option" id="pinOptionBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 17v5"></path>
-          <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-        </svg>
-        <span id="pinOptionText">Pin post</span>
+        <span class="sheet-svg-badge" id="pinOptionBadge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"></path>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+          </svg>
+        </span>
+        <span id="pinOptionText" data-i18n="pinPost">Pin post</span>
       </button>
       <button type="button" class="sheet-option" id="editOptionBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-        </svg>
+        <span class="sheet-svg-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+        </span>
         <span data-i18n="editPost">Edit post</span>
       </button>
     </div>
@@ -623,7 +641,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 10-Language AutroI18n -->
+  <!-- 10-Language PlivqoI18n -->
   <script>
     (() => {
       const LANGS = {
@@ -725,8 +743,8 @@
         }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
-      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       let pageDict = {};
       let channel = null;
 
@@ -783,8 +801,8 @@
 
       const emitChange = (code) => {
         const detail = { code, lang: code, label: LANGS[code] || 'English' };
-        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-updated', { detail }));
       };
 
       const setLang = (code) => {
@@ -825,18 +843,18 @@
         LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
         registerPageDict, registerPage: registerPageDict
       };
-      window.AutroI18n = api;
-      window.AutroI18N = api;
+      window.PlivqoI18n = api;
+      window.PlivqoI18N = api;
     })();
   </script>
 
-  <!-- Posts Engine: Neon user_id Sync, Empty -> own-profile.html, Real Name & Avatar -->
+  <!-- Plivqo Posts Engine: Neon user_id Sync, Empty -> own-profile.html, Real Name & Avatar -->
   <script>
     (() => {
       const STORAGE_KEY = 'plivqo_posts_v1';
       const NEON_USER_KEY = 'plivqo_neon_user';
       const PROFILE_PAGE = 'own-profile.html';
-      const POSTS_API_URL = '/api/posts'; // থাকলে Neon থেকে user_id অনুযায়ী পোস্ট আনবে
+      const POSTS_API_URL = '/api/posts';
       const DO_SOUND_SRC = 'sounds/reaction-do.mp3';
       const UNDO_SOUND_SRC = 'sounds/reaction-undo.mp3';
 
@@ -913,10 +931,12 @@
       const menuSheet = document.getElementById('menuSheet');
       const editSheet = document.getElementById('editSheet');
       const pinOptionText = document.getElementById('pinOptionText');
+      const pinOptionBadge = document.getElementById('pinOptionBadge');
       const editCaptionInput = document.getElementById('editCaptionInput');
       const toastEl = document.getElementById('toast');
 
       function showToast(msg) {
+        if (!toastEl) return;
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(showToast._t);
@@ -930,11 +950,12 @@
       }
 
       function formatLiveTime(createdAt) {
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
         const ts = typeof createdAt === 'string' && isNaN(Number(createdAt))
           ? Date.parse(createdAt)
           : Number(createdAt || Date.now());
         const diffSec = Math.max(0, Math.floor((Date.now() - (ts || Date.now())) / 1000));
-        if (diffSec < 60) return window.AutroI18n.t('justNow');
+        if (diffSec < 60) return tr('justNow');
 
         const diffMin = Math.floor(diffSec / 60);
         if (diffMin < 60) return `${diffMin} m`;
@@ -967,29 +988,42 @@
         });
       }
 
+      function applyAvatarFallback(container, initial) {
+        container.textContent = initial;
+      }
+
       function syncNeonUI() {
         neonUser = readNeonUser();
         const initial = getInitial(neonUser.name);
-        document.getElementById('channelTitle').textContent = neonUser.name;
+        const titleEl = document.getElementById('channelTitle');
+        if (titleEl) titleEl.textContent = neonUser.name;
 
         const navWrap = document.getElementById('navAvatarWrap');
+        if (!navWrap) return;
         if (neonUser.avatar_url) {
           const img = document.createElement('img');
           img.src = neonUser.avatar_url;
           img.alt = neonUser.name;
-          img.onerror = () => { navWrap.textContent = initial; };
+          img.onerror = () => applyAvatarFallback(navWrap, initial);
           navWrap.innerHTML = '';
           navWrap.appendChild(img);
         } else {
-          navWrap.textContent = initial;
+          applyAvatarFallback(navWrap, initial);
         }
+      }
+
+      function getPinBadgeSVG(pinned) {
+        if (pinned) {
+          return `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-1-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-1z"/></svg>`;
+        }
+        return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>`;
       }
 
       function syncMenuLabels(post) {
         if (!post) return;
-        pinOptionText.textContent = post.pinned
-          ? window.AutroI18n.t('unpinPost')
-          : window.AutroI18n.t('pinPost');
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+        pinOptionText.textContent = post.pinned ? tr('unpinPost') : tr('pinPost');
+        if (pinOptionBadge) pinOptionBadge.innerHTML = getPinBadgeSVG(Boolean(post.pinned));
       }
 
       function openMenuSheet(postId) {
@@ -1015,7 +1049,7 @@
         const list = orderedPosts();
         if (redirectToOwnProfileIfEmpty(list)) return;
 
-        const tr = window.AutroI18n.t;
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
 
         feedEl.innerHTML = list.map((post) => {
           const isLove = post.userReaction === 'love';
@@ -1029,13 +1063,13 @@
           const mediaSrc = post.image || post.image_url || post.media_url || '';
 
           const avatarHtml = avatarUrl
-            ? `<div class="author-avatar"><img src="${escapeHTML(avatarUrl)}" alt="${escapeHTML(authorName)}" onerror="this.parentNode.textContent='${escapeHTML(initial)}'" /></div>`
+            ? `<div class="author-avatar"><img src="${escapeHTML(avatarUrl)}" alt="${escapeHTML(authorName)}" data-initial="${escapeHTML(initial)}" /></div>`
             : `<div class="author-avatar">${escapeHTML(initial)}</div>`;
 
           const pinBadge = post.pinned
             ? `<span class="pin-badge">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-1-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-1z"/></svg>
-                ${escapeHTML(tr('pinned'))}
+                ${getPinBadgeSVG(true)}
+                <span>${escapeHTML(tr('pinned'))}</span>
               </span>`
             : '';
 
@@ -1095,6 +1129,13 @@
             </article>
           `;
         }).join('');
+
+        feedEl.querySelectorAll('.author-avatar img').forEach((img) => {
+          img.addEventListener('error', () => {
+            const wrap = img.parentElement;
+            if (wrap) applyAvatarFallback(wrap, img.dataset.initial || 'P');
+          }, { once: true });
+        });
       }
 
       function toggleReaction(postId, type) {
@@ -1135,12 +1176,6 @@
       }
 
       feedEl.addEventListener('click', (e) => {
-        const authorWrap = e.target.closest('.author-wrap');
-        if (authorWrap) {
-          window.location.href = authorWrap.dataset.profileLink || PROFILE_PAGE;
-          return;
-        }
-
         const loveBtn = e.target.closest('.love-btn');
         if (loveBtn) return toggleReaction(loveBtn.dataset.postId, 'love');
 
@@ -1154,6 +1189,12 @@
         if (commentBtn) {
           const id = encodeURIComponent(commentBtn.dataset.postId || '');
           window.location.href = `comments.html?postId=${id}`;
+          return;
+        }
+
+        const authorWrap = e.target.closest('.author-wrap');
+        if (authorWrap) {
+          window.location.href = authorWrap.dataset.profileLink || PROFILE_PAGE;
         }
       });
 
@@ -1164,7 +1205,8 @@
         savePosts();
         syncMenuLabels(post);
         renderFeed();
-        showToast(window.AutroI18n.t('saved'));
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+        showToast(tr('saved'));
       });
 
       document.getElementById('editOptionBtn').addEventListener('click', () => {
@@ -1190,7 +1232,8 @@
         savePosts();
         editSheet.classList.remove('open');
         renderFeed();
-        showToast(window.AutroI18n.t('saved'));
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+        showToast(tr('saved'));
       });
 
       menuSheet.addEventListener('click', (e) => {
@@ -1222,7 +1265,11 @@
       syncNeonUI();
       renderFeed();
       fetchNeonPosts();
-      window.addEventListener('autro:lang-changed', renderFeed);
+      window.addEventListener('plivqo:lang-changed', () => {
+        renderFeed();
+        const activePost = posts.find((p) => String(p.id) === String(activeMenuPostId));
+        if (activePost) syncMenuLabels(activePost);
+      });
 
       setInterval(() => {
         document.querySelectorAll('.live-time').forEach((el) => {
