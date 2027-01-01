@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Plivqo — Create post</title>
 
-  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
+  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before first paint -->
   <style id="plivqo-flash-blocker">
     html { visibility: hidden; opacity: 0; }
   </style>
@@ -285,6 +285,28 @@
       word-break: break-word;
     }
 
+    .result-card {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      gap: 6px;
+      flex-direction: column;
+      word-break: break-all;
+    }
+
+    .result-card.show {
+      display: flex;
+    }
+
+    .result-card a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
     .spin {
       animation: plivqoSpin 0.85s linear infinite;
     }
@@ -341,7 +363,7 @@
 
   <main class="container">
     <div class="gallery-box" id="galleryBox" role="button" tabindex="0">
-      <img id="previewImg" alt="Selected photo" />
+      <img id="previewImg" data-i18n-alt="selectedPhotoAlt" alt="Selected photo" />
       <div class="gallery-placeholder">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="3"></rect>
@@ -379,8 +401,15 @@
       </svg>
       <span id="statusText"></span>
     </div>
+
+    <div class="result-card" id="resultCard">
+      <strong data-i18n="uploadedMediaLabel">Uploaded media URL</strong>
+      <a id="resultUrlLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <span id="resultProviderText"></span>
+    </div>
   </main>
 
+  <!-- Gallery-only image picker (no capture, no video) -->
   <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 
   <div class="toast" id="toast">
@@ -410,176 +439,74 @@
 
       const I18N = {
         en: {
-          home: 'Home',
-          profile: 'Profile',
-          editProfile: 'Edit Profile',
-          settings: 'Settings',
-          language: 'Language',
-          selectLang: 'Select Language',
-          save: 'Save',
-          cancel: 'Cancel',
-          login: 'Log In',
-          logout: 'Log Out',
-          mindPlaceholder: "What's on your mind?",
-          createStory: 'Create story',
-          comments: '{n} comments',
-          shares: '{n} shares'
+          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
+          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
+          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
+          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares'
         },
         bn: {
-          home: 'হোম',
-          profile: 'প্রোফাইল',
-          editProfile: 'প্রোফাইল এডিট',
-          settings: 'সেটিংস',
-          language: 'ভাষা',
-          selectLang: 'ভাষা নির্বাচন করুন',
-          save: 'সেভ করুন',
-          cancel: 'বাতিল',
-          login: 'লগ ইন',
-          logout: 'লগ আউট',
-          mindPlaceholder: 'আপনার মনে কী চলছে?',
-          createStory: 'স্টোরি তৈরি করুন',
-          comments: '{n}টি মন্তব্য',
-          shares: '{n}টি শেয়ার'
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
+          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
+          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
+          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার'
         },
         hi: {
-          home: 'होम',
-          profile: 'प्रोफ़ाइल',
-          editProfile: 'प्रोफ़ाइल संपादित करें',
-          settings: 'सेटिंग्स',
-          language: 'भाषा',
-          selectLang: 'भाषा चुनें',
-          save: 'सहेजें',
-          cancel: 'रद्द करें',
-          login: 'लॉग इन',
-          logout: 'लॉग आउट',
-          mindPlaceholder: 'आपके मन में क्या चल रहा है?',
-          createStory: 'स्टोरी बनाएं',
-          comments: '{n} टिप्पणियाँ',
-          shares: '{n} शेयर'
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
+          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
+          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर'
         },
         ar: {
-          home: 'الرئيسية',
-          profile: 'الملف الشخصي',
-          editProfile: 'تعديل الملف الشخصي',
-          settings: 'الإعدادات',
-          language: 'اللغة',
-          selectLang: 'اختر اللغة',
-          save: 'حفظ',
-          cancel: 'إلغاء',
-          login: 'تسجيل الدخول',
-          logout: 'تسجيل الخروج',
-          mindPlaceholder: 'بم تفكر؟',
-          createStory: 'إنشاء قصة',
-          comments: '{n} تعليقات',
-          shares: '{n} مشاركات'
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
+          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
+          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
+          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات'
         },
         es: {
-          home: 'Inicio',
-          profile: 'Perfil',
-          editProfile: 'Editar perfil',
-          settings: 'Configuración',
-          language: 'Idioma',
-          selectLang: 'Seleccionar idioma',
-          save: 'Guardar',
-          cancel: 'Cancelar',
-          login: 'Iniciar sesión',
-          logout: 'Cerrar sesión',
-          mindPlaceholder: '¿Qué estás pensando?',
-          createStory: 'Crear historia',
-          comments: '{n} comentarios',
-          shares: '{n} veces compartido'
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
+          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
+          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
+          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido'
         },
         fr: {
-          home: 'Accueil',
-          profile: 'Profil',
-          editProfile: 'Modifier le profil',
-          settings: 'Paramètres',
-          language: 'Langue',
-          selectLang: 'Choisir la langue',
-          save: 'Enregistrer',
-          cancel: 'Annuler',
-          login: 'Connexion',
-          logout: 'Déconnexion',
-          mindPlaceholder: 'À quoi pensez-vous ?',
-          createStory: 'Créer une story',
-          comments: '{n} commentaires',
-          shares: '{n} partages'
+          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
+          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
+          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
+          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages'
         },
         de: {
-          home: 'Startseite',
-          profile: 'Profil',
-          editProfile: 'Profil bearbeiten',
-          settings: 'Einstellungen',
-          language: 'Sprache',
-          selectLang: 'Sprache auswählen',
-          save: 'Speichern',
-          cancel: 'Abbrechen',
-          login: 'Anmelden',
-          logout: 'Abmelden',
-          mindPlaceholder: 'Was machst du gerade?',
-          createStory: 'Story erstellen',
-          comments: '{n} Kommentare',
-          shares: '{n} Mal geteilt'
+          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
+          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
+          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
+          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt'
         },
         pt: {
-          home: 'Início',
-          profile: 'Perfil',
-          editProfile: 'Editar perfil',
-          settings: 'Configurações',
-          language: 'Idioma',
-          selectLang: 'Selecionar idioma',
-          save: 'Salvar',
-          cancel: 'Cancelar',
-          login: 'Entrar',
-          logout: 'Sair',
-          mindPlaceholder: 'No que você está pensando?',
-          createStory: 'Criar story',
-          comments: '{n} comentários',
-          shares: '{n} compartilhamentos'
+          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
+          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
+          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
+          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos'
         },
         ru: {
-          home: 'Главная',
-          profile: 'Профиль',
-          editProfile: 'Редактировать профиль',
-          settings: 'Настройки',
-          language: 'Язык',
-          selectLang: 'Выберите язык',
-          save: 'Сохранить',
-          cancel: 'Отмена',
-          login: 'Войти',
-          logout: 'Выйти',
-          mindPlaceholder: 'О чём вы думаете?',
-          createStory: 'Создать историю',
-          comments: '{n} комментариев',
-          shares: '{n} репостов'
+          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
+          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
+          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
+          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов'
         },
         ja: {
-          home: 'ホーム',
-          profile: 'プロフィール',
-          editProfile: 'プロフィール編集',
-          settings: '設定',
-          language: '言語',
-          selectLang: '言語を選択',
-          save: '保存',
-          cancel: 'キャンセル',
-          login: 'ログイン',
-          logout: 'ログアウト',
-          mindPlaceholder: '今何を考えていますか？',
-          createStory: 'ストーリーズを作成',
-          comments: 'コメント{n}件',
-          shares: 'シェア{n}件'
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
+          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
+          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
+          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件'
         }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
       const CHANNEL_NAME = 'autrobook_lang_sync';
       let pageDict = {};
       let channel = null;
 
       try {
-        if ('BroadcastChannel' in window) {
-          channel = new BroadcastChannel(CHANNEL_NAME);
-        }
+        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
       } catch (_) {}
 
       const normalizeCode = (raw) => {
@@ -594,9 +521,7 @@
         for (let i = 0; i < KEYS.length; i++) {
           try {
             const val = localStorage.getItem(KEYS[i]);
-            if (val && String(val).trim()) {
-              return normalizeCode(val);
-            }
+            if (val && String(val).trim()) return normalizeCode(val);
           } catch (_) {}
         }
         return 'en';
@@ -605,14 +530,9 @@
       const t = (key, vars = {}) => {
         const code = getCode();
         const dict =
-          pageDict[code] && pageDict[code][key] != null
-            ? pageDict[code]
-            : I18N[code] && I18N[code][key] != null
-              ? I18N[code]
-              : pageDict.en && pageDict.en[key] != null
-                ? pageDict.en
-                : I18N.en;
-
+          pageDict[code] && pageDict[code][key] != null ? pageDict[code]
+            : I18N[code] && I18N[code][key] != null ? I18N[code]
+            : pageDict.en && pageDict.en[key] != null ? pageDict.en : I18N.en;
         let str = dict && dict[key] != null ? String(dict[key]) : String(key);
         Object.keys(vars).forEach((vk) => {
           str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
@@ -624,32 +544,30 @@
         const finalCode = normalizeCode(code);
         document.documentElement.lang = finalCode;
         document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
-        if (document.body) {
-          document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
-        }
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
       };
 
       const applyDOM = () => {
         applyDir(getCode());
-
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const key = el.getAttribute('data-i18n');
           if (key) el.textContent = t(key);
         });
-
         document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
           const key = el.getAttribute('data-i18n-placeholder');
           if (key) el.setAttribute('placeholder', t(key));
         });
-
         document.querySelectorAll('[data-i18n-title]').forEach((el) => {
           const key = el.getAttribute('data-i18n-title');
           if (key) el.setAttribute('title', t(key));
         });
-
         document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
           const key = el.getAttribute('data-i18n-aria-label');
           if (key) el.setAttribute('aria-label', t(key));
+        });
+        document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-alt');
+          if (key) el.setAttribute('alt', t(key));
         });
       };
 
@@ -661,18 +579,9 @@
 
       const setLang = (code) => {
         const finalCode = normalizeCode(code);
-        try {
-          KEYS.forEach((k) => localStorage.setItem(k, finalCode));
-        } catch (_) {}
-
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
         applyDOM();
-
-        try {
-          if (channel) {
-            channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
-          }
-        } catch (_) {}
-
+        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
         emitChange(finalCode);
         return finalCode;
       };
@@ -685,19 +594,14 @@
       };
 
       window.addEventListener('storage', (e) => {
-        if (!e.key || KEYS.includes(e.key)) {
-          applyDOM();
-          emitChange(getCode());
-        }
+        if (!e.key || KEYS.includes(e.key)) { applyDOM(); emitChange(getCode()); }
       });
 
       if (channel) {
         channel.onmessage = (ev) => {
           if (ev && ev.data && ev.data.code) {
             const incoming = normalizeCode(ev.data.code);
-            try {
-              KEYS.forEach((k) => localStorage.setItem(k, incoming));
-            } catch (_) {}
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
             applyDOM();
             emitChange(incoming);
           }
@@ -708,151 +612,173 @@
       applyDir(getCode());
 
       const api = {
-        LANGS,
-        I18N,
-        KEYS,
-        getCode,
-        t,
-        setLang,
-        applyDir,
-        applyDOM,
-        registerPageDict,
-        registerPage: registerPageDict
+        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
+        registerPageDict, registerPage: registerPageDict
       };
-
       window.AutroI18n = api;
       window.AutroI18N = api;
     })();
   </script>
 
+  <!-- Page Logic: Synced strictly with /api/media (NO Neon DB writes) -->
   <script>
     (() => {
       window.AutroI18n.registerPageDict({
         en: {
           backToCreateVideo: 'Back to create video',
           createPost: 'Create post',
-          publish: 'Post',
+          publish: 'Upload',
+          selectedPhotoAlt: 'Selected photo',
           pickGalleryPhoto: 'Select photo from gallery',
           changePhoto: 'Change photo',
           imagesOnly: 'Only gallery images are allowed.',
           tooLarge: 'Image must be 6 MB or smaller.',
-          uploading: 'Uploading image...',
-          posted: 'Photo posted',
-          uploadFailed: 'Upload failed'
+          uploading: 'Uploading image to media server...',
+          uploaded: 'Uploaded to media server',
+          uploadFailed: 'Upload failed',
+          uploadedMediaLabel: 'Uploaded media URL',
+          providerLabel: 'Provider: {provider}'
         },
         bn: {
           backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন',
           createPost: 'পোস্ট তৈরি করুন',
-          publish: 'পোস্ট',
+          publish: 'আপলোড',
+          selectedPhotoAlt: 'নির্বাচিত ছবি',
           pickGalleryPhoto: 'গ্যালারি থেকে ছবি নির্বাচন করুন',
           changePhoto: 'ছবি পরিবর্তন',
           imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
           tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।',
-          uploading: 'ছবি আপলোড হচ্ছে...',
-          posted: 'ছবি পোস্ট হয়েছে',
-          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+          uploading: 'মিডিয়া সার্ভারে ছবি আপলোড হচ্ছে...',
+          uploaded: 'মিডিয়া সার্ভারে আপলোড হয়েছে',
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে',
+          uploadedMediaLabel: 'আপলোড হওয়া মিডিয়া URL',
+          providerLabel: 'প্রোভাইডার: {provider}'
         },
         hi: {
           backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं',
           createPost: 'पोस्ट बनाएं',
-          publish: 'पोस्ट',
+          publish: 'अपलोड',
+          selectedPhotoAlt: 'चयनित फ़ोटो',
           pickGalleryPhoto: 'गैलरी से फ़ोटो चुनें',
           changePhoto: 'फ़ोटो बदलें',
           imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
           tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।',
-          uploading: 'छवि अपलोड हो रही है...',
-          posted: 'फ़ोटो पोस्ट हो गई',
-          uploadFailed: 'अपलोड विफल रहा'
+          uploading: 'मीडिया सर्वर पर छवि अपलोड हो रही है...',
+          uploaded: 'मीडिया सर्वर पर अपलोड हो गई',
+          uploadFailed: 'अपलोड विफल रहा',
+          uploadedMediaLabel: 'अपलोड की गई मीडिया URL',
+          providerLabel: 'प्रदाता: {provider}'
         },
         ar: {
           backToCreateVideo: 'العودة إلى إنشاء الفيديو',
           createPost: 'إنشاء منشور',
-          publish: 'نشر',
+          publish: 'رفع',
+          selectedPhotoAlt: 'الصورة المحددة',
           pickGalleryPhoto: 'اختر صورة من المعرض',
           changePhoto: 'تغيير الصورة',
           imagesOnly: 'يُسمح بصور المعرض فقط.',
           tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.',
-          uploading: 'جارٍ رفع الصورة...',
-          posted: 'تم نشر الصورة',
-          uploadFailed: 'فشل الرفع'
+          uploading: 'جارٍ رفع الصورة إلى خادم الوسائط...',
+          uploaded: 'تم الرفع إلى خادم الوسائط',
+          uploadFailed: 'فشل الرفع',
+          uploadedMediaLabel: 'رابط الوسائط المرفوع',
+          providerLabel: 'المزوّد: {provider}'
         },
         es: {
           backToCreateVideo: 'Volver a crear video',
           createPost: 'Crear publicación',
-          publish: 'Publicar',
+          publish: 'Subir',
+          selectedPhotoAlt: 'Foto seleccionada',
           pickGalleryPhoto: 'Seleccionar foto de la galería',
           changePhoto: 'Cambiar foto',
           imagesOnly: 'Solo se permiten imágenes de la galería.',
           tooLarge: 'La imagen debe pesar 6 MB o menos.',
-          uploading: 'Subiendo imagen...',
-          posted: 'Foto publicada',
-          uploadFailed: 'Error al subir'
+          uploading: 'Subiendo imagen al servidor de medios...',
+          uploaded: 'Subido al servidor de medios',
+          uploadFailed: 'Error al subir',
+          uploadedMediaLabel: 'URL del medio subido',
+          providerLabel: 'Proveedor: {provider}'
         },
         fr: {
           backToCreateVideo: 'Retour à créer une vidéo',
           createPost: 'Créer une publication',
-          publish: 'Publier',
+          publish: 'Téléverser',
+          selectedPhotoAlt: 'Photo sélectionnée',
           pickGalleryPhoto: 'Choisir une photo dans la galerie',
           changePhoto: 'Changer la photo',
           imagesOnly: 'Seules les images de la galerie sont autorisées.',
           tooLarge: 'L’image doit faire 6 Mo maximum.',
-          uploading: 'Téléversement en cours...',
-          posted: 'Photo publiée',
-          uploadFailed: 'Échec du téléversement'
+          uploading: 'Téléversement vers le serveur média...',
+          uploaded: 'Téléversé sur le serveur média',
+          uploadFailed: 'Échec du téléversement',
+          uploadedMediaLabel: 'URL du média téléversé',
+          providerLabel: 'Fournisseur : {provider}'
         },
         de: {
           backToCreateVideo: 'Zurück zu Video erstellen',
           createPost: 'Beitrag erstellen',
-          publish: 'Posten',
+          publish: 'Hochladen',
+          selectedPhotoAlt: 'Ausgewähltes Foto',
           pickGalleryPhoto: 'Foto aus Galerie wählen',
           changePhoto: 'Foto ändern',
           imagesOnly: 'Nur Galeriebilder sind erlaubt.',
           tooLarge: 'Das Bild darf maximal 6 MB groß sein.',
-          uploading: 'Bild wird hochgeladen...',
-          posted: 'Foto gepostet',
-          uploadFailed: 'Upload fehlgeschlagen'
+          uploading: 'Bild wird auf Medienserver hochgeladen...',
+          uploaded: 'Auf Medienserver hochgeladen',
+          uploadFailed: 'Upload fehlgeschlagen',
+          uploadedMediaLabel: 'Hochgeladene Medien-URL',
+          providerLabel: 'Anbieter: {provider}'
         },
         pt: {
           backToCreateVideo: 'Voltar para criar vídeo',
           createPost: 'Criar publicação',
-          publish: 'Publicar',
+          publish: 'Enviar',
+          selectedPhotoAlt: 'Foto selecionada',
           pickGalleryPhoto: 'Escolher foto da galeria',
           changePhoto: 'Trocar foto',
           imagesOnly: 'Apenas imagens da galeria são permitidas.',
           tooLarge: 'A imagem deve ter no máximo 6 MB.',
-          uploading: 'Enviando imagem...',
-          posted: 'Foto publicada',
-          uploadFailed: 'Falha no envio'
+          uploading: 'Enviando imagem para o servidor de mídia...',
+          uploaded: 'Enviado para o servidor de mídia',
+          uploadFailed: 'Falha no envio',
+          uploadedMediaLabel: 'URL da mídia enviada',
+          providerLabel: 'Provedor: {provider}'
         },
         ru: {
           backToCreateVideo: 'Назад к созданию видео',
           createPost: 'Создать пост',
-          publish: 'Опубликовать',
+          publish: 'Загрузить',
+          selectedPhotoAlt: 'Выбранное фото',
           pickGalleryPhoto: 'Выберите фото из галереи',
           changePhoto: 'Изменить фото',
           imagesOnly: 'Разрешены только фото из галереи.',
           tooLarge: 'Размер фото должен быть не более 6 МБ.',
-          uploading: 'Загрузка фото...',
-          posted: 'Фото опубликовано',
-          uploadFailed: 'Ошибка загрузки'
+          uploading: 'Загрузка фото на медиасервер...',
+          uploaded: 'Загружено на медиасервер',
+          uploadFailed: 'Ошибка загрузки',
+          uploadedMediaLabel: 'URL загруженного медиа',
+          providerLabel: 'Провайдер: {provider}'
         },
         ja: {
           backToCreateVideo: '動画作成に戻る',
           createPost: '投稿を作成',
-          publish: '投稿',
+          publish: 'アップロード',
+          selectedPhotoAlt: '選択された写真',
           pickGalleryPhoto: 'ギャラリーから写真を選択',
           changePhoto: '写真を変更',
           imagesOnly: 'ギャラリーの画像のみ許可されています。',
           tooLarge: '画像は6MB以下にしてください。',
-          uploading: '画像をアップロード中...',
-          posted: '写真を投稿しました',
-          uploadFailed: 'アップロードに失敗しました'
+          uploading: 'メディアサーバーに画像をアップロード中...',
+          uploaded: 'メディアサーバーにアップロード完了',
+          uploadFailed: 'アップロードに失敗しました',
+          uploadedMediaLabel: 'アップロード済みメディアURL',
+          providerLabel: 'プロバイダー: {provider}'
         }
       });
 
       const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
-      const POSTS_API = window.PLIVQO_POSTS_API || '/api/neon/posts';
       const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+      const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
       const galleryBox = document.getElementById('galleryBox');
       const galleryInput = document.getElementById('galleryInput');
@@ -863,17 +789,21 @@
       const fileSizeText = document.getElementById('fileSizeText');
       const statusIcon = document.getElementById('statusIcon');
       const statusText = document.getElementById('statusText');
+      const resultCard = document.getElementById('resultCard');
+      const resultUrlLink = document.getElementById('resultUrlLink');
+      const resultProviderText = document.getElementById('resultProviderText');
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
 
       let selectedFile = null;
       let objectUrl = '';
+      let isUploading = false;
 
       function showToast(msg) {
         toastText.textContent = msg;
         toast.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
       }
 
       function setStatus(msg, mode = 'idle') {
@@ -898,8 +828,42 @@
       }
 
       function openGallery() {
+        if (isUploading) return;
         galleryInput.value = '';
         galleryInput.click();
+      }
+
+      function resetPreviewUrl() {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = '';
+        }
+      }
+
+      async function uploadMediaToApi(file) {
+        const formData = new FormData();
+        formData.append('file', file, file.name || `upload_${Date.now()}.jpg`);
+        formData.append('type', 'image');
+        formData.append('provider', 'auto');
+
+        const res = await fetch(MEDIA_API, {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {}
+
+        if (!res.ok || !data?.ok || !data?.url || !/^https?:\/\//i.test(data.url)) {
+          const detail = data?.error || rawText.slice(0, 160) || `HTTP ${res.status}`;
+          throw new Error(`${window.AutroI18n.t('uploadFailed')} (${res.status}): ${detail}`);
+        }
+
+        return data;
       }
 
       galleryBox.addEventListener('click', openGallery);
@@ -916,16 +880,16 @@
         if (!file) return;
 
         const mime = String(file.type || '').toLowerCase();
-        if (!mime.startsWith('image/') || mime === 'image/svg+xml') {
+        if (!ALLOWED_MIMES.has(mime)) {
           showToast(window.AutroI18n.t('imagesOnly'));
           return;
         }
-        if (file.size > MAX_IMAGE_BYTES) {
+        if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
           showToast(window.AutroI18n.t('tooLarge'));
           return;
         }
 
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        resetPreviewUrl();
         objectUrl = URL.createObjectURL(file);
         selectedFile = file;
 
@@ -935,78 +899,54 @@
         fileSizeText.textContent = formatSize(file.size);
         fileMeta.style.display = 'inline-flex';
         publishBtn.disabled = false;
+        resultCard.classList.remove('show');
         setStatus('');
       });
 
       publishBtn.addEventListener('click', async () => {
-        if (!selectedFile) return;
+        if (!selectedFile || isUploading) return;
 
+        isUploading = true;
         publishBtn.disabled = true;
         changePhotoBtn.disabled = true;
         setStatus(window.AutroI18n.t('uploading'), 'loading');
 
         try {
-          const fd = new FormData();
-          fd.append('file', selectedFile);
-          fd.append('type', 'image');
-          fd.append('provider', 'auto');
+          const uploaded = await uploadMediaToApi(selectedFile);
 
-          const upRes = await fetch(MEDIA_API, {
-            method: 'POST',
-            credentials: 'include',
-            body: fd
-          });
-          const rawText = await upRes.text();
-          let upData = {};
-          try { upData = JSON.parse(rawText); } catch (_) {}
-
-          if (!upRes.ok || !upData.url || !/^https?:\/\//i.test(upData.url)) {
-            const detail = upData.error || rawText.slice(0, 140) || `HTTP ${upRes.status}`;
-            throw new Error(`${window.AutroI18n.t('uploadFailed')} (${upRes.status}): ${detail}`);
-          }
-
-          let createdPostId = '';
-          const postRes = await fetch(POSTS_API, {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              media_url: upData.url,
-              media_provider: upData.provider || 'imagekit'
-            })
-          }).catch(() => null);
-
-          if (postRes && postRes.ok) {
-            const postData = await postRes.json().catch(() => ({}));
-            createdPostId = postData?.id || postData?.post?.id || '';
-          }
-
+          // Store only media metadata locally (never sent to Neon DB)
           try {
-            const draft = {
-              id: createdPostId,
-              media_url: upData.url,
-              media_provider: upData.provider || 'imagekit',
-              created_at: Date.now()
+            const mediaMeta = {
+              url: uploaded.url,
+              provider: uploaded.provider || 'imagekit',
+              kind: uploaded.kind || 'image',
+              file_id: uploaded.file_id || '',
+              public_id: uploaded.public_id || '',
+              bytes: uploaded.bytes || selectedFile.size,
+              uploaded_at: Date.now()
             };
-            sessionStorage.setItem('plivqo_last_created_post', JSON.stringify(draft));
-            localStorage.setItem('plivqo_last_created_post', JSON.stringify(draft));
+            sessionStorage.setItem('plivqo_last_uploaded_media', JSON.stringify(mediaMeta));
           } catch (_) {}
 
-          showToast(window.AutroI18n.t('posted'));
-          const target = createdPostId
-            ? `post.html?id=${encodeURIComponent(createdPostId)}`
-            : 'post.html';
+          resultUrlLink.href = uploaded.url;
+          resultUrlLink.textContent = uploaded.url;
+          resultProviderText.textContent = window.AutroI18n.t('providerLabel', {
+            provider: uploaded.provider || 'auto'
+          });
+          resultCard.classList.add('show');
 
-          setTimeout(() => {
-            window.location.href = target;
-          }, 450);
+          setStatus(window.AutroI18n.t('uploaded'), 'idle');
+          showToast(window.AutroI18n.t('uploaded'));
         } catch (err) {
           setStatus(err && err.message ? err.message : window.AutroI18n.t('uploadFailed'), 'error');
-          publishBtn.disabled = false;
-          changePhotoBtn.disabled = false;
+        } finally {
+          isUploading = false;
+          publishBtn.disabled = !selectedFile;
+          changePhotoBtn.disabled = !selectedFile;
         }
       });
 
+      window.addEventListener('pagehide', resetPreviewUrl);
       window.AutroI18n.applyDOM();
     })();
   </script>
