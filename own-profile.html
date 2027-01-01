@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Plivqo — Profile</title>
 
-  <!-- Plivqo Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
+  <!-- Plivqo Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL + Tab before paint -->
   <style id="plivqo-flash-blocker">
-    html { visibility: hidden; opacity: 0; }
+    html, body { background: #202124 !important; color-scheme: dark; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
+    body { opacity: 0; }
   </style>
   <script>
     (function () {
@@ -43,30 +45,41 @@
 
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
       document.documentElement.setAttribute('data-theme', theme);
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.lang = lang;
       document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
 
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
 
+      // Prefetch all profile tabs to reduce white/blank transition frames
+      try {
+        var tabPages = ['home.html', 'video.html', 'clips.html', 'live-videos.html', 'post.html'];
+        for (var p = 0; p < tabPages.length; p++) {
+          var link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.href = tabPages[p];
+          document.head.appendChild(link);
+        }
+      } catch (_) {}
+
       function reveal() {
         var blocker = document.getElementById('plivqo-flash-blocker');
         if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
-        document.documentElement.style.visibility = 'visible';
-        document.documentElement.style.opacity = '1';
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.opacity = '1';
+        }
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', reveal, { once: true });
       } else {
         reveal();
       }
-      setTimeout(reveal, 350);
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 220);
     })();
   </script>
 
@@ -121,6 +134,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 18px);
+      transition: opacity 0.12s ease;
     }
 
     /* Top Bar */
@@ -150,9 +164,7 @@
       cursor: pointer;
     }
 
-    .icon-btn:hover {
-      background: var(--surface);
-    }
+    .icon-btn:hover { background: var(--surface); }
 
     .top-actions {
       display: flex;
@@ -165,7 +177,7 @@
       margin: 0 auto;
     }
 
-    /* Cover Photo (View-only on profile; editing happens in edit-profile.html) */
+    /* Cover Photo */
     .cover-wrap {
       position: relative;
       width: 100%;
@@ -177,9 +189,7 @@
       cursor: default;
     }
 
-    .cover-wrap.has-cover {
-      cursor: pointer;
-    }
+    .cover-wrap.has-cover { cursor: pointer; }
 
     .cover-wrap img {
       width: 100%;
@@ -188,9 +198,7 @@
       display: none;
     }
 
-    .cover-wrap.has-cover img {
-      display: block;
-    }
+    .cover-wrap.has-cover img { display: block; }
 
     .cover-placeholder {
       position: absolute;
@@ -205,14 +213,10 @@
       pointer-events: none;
     }
 
-    .cover-wrap.has-cover .cover-placeholder {
-      display: none;
-    }
+    .cover-wrap.has-cover .cover-placeholder { display: none; }
 
     /* Profile Header */
-    .profile-head {
-      padding: 0 14px 10px;
-    }
+    .profile-head { padding: 0 14px 10px; }
 
     .profile-top-row {
       display: flex;
@@ -252,13 +256,8 @@
       display: none;
     }
 
-    .avatar-slot.has-image img {
-      display: block;
-    }
-
-    .avatar-slot.has-image .avatar-initial {
-      display: none;
-    }
+    .avatar-slot.has-image img { display: block; }
+    .avatar-slot.has-image .avatar-initial { display: none; }
 
     .profile-name {
       font-size: 1.45rem;
@@ -293,9 +292,7 @@
       cursor: pointer;
     }
 
-    .pill-btn:hover {
-      background: var(--pill-hover);
-    }
+    .pill-btn:hover { background: var(--pill-hover); }
 
     /* Scrollable Tabs */
     .tabs-wrap {
@@ -445,10 +442,7 @@
       display: none;
       align-items: flex-end;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .sheet {
       width: 100%;
@@ -485,13 +479,8 @@
       cursor: pointer;
     }
 
-    html[dir="rtl"] .sheet-item {
-      text-align: right;
-    }
-
-    .sheet-item:hover {
-      background: var(--sheet-hover);
-    }
+    html[dir="rtl"] .sheet-item { text-align: right; }
+    .sheet-item:hover { background: var(--sheet-hover); }
 
     .toast {
       position: fixed;
@@ -539,9 +528,7 @@
       height: 100%;
     }
 
-    .nav-item.active {
-      color: var(--text);
-    }
+    .nav-item.active { color: var(--text); }
 
     .nav-avatar-wrap {
       width: 26px;
@@ -582,7 +569,7 @@
   </header>
 
   <main class="container">
-    <!-- Cover Photo (Neon Sync Display Only) -->
+    <!-- Cover Photo -->
     <div class="cover-wrap" id="profileCoverWrap" role="button" tabindex="0" aria-label="Cover photo">
       <img id="profileCoverImg" alt="Cover photo" />
       <div class="cover-placeholder">
@@ -595,7 +582,7 @@
       </div>
     </div>
 
-    <!-- Cover + Avatar + Name from Neon Sync -->
+    <!-- Cover + Avatar + Name -->
     <section class="profile-head">
       <div class="profile-top-row">
         <span class="avatar-slot profile-avatar" id="profileAvatarSlot">
@@ -651,7 +638,6 @@
   <div class="sheet-backdrop" id="menuSheet">
     <div class="sheet">
       <div class="sheet-handle"></div>
-
       <a href="settings.html" class="sheet-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
@@ -659,7 +645,6 @@
         </svg>
         <span data-i18n="settings">Settings</span>
       </a>
-
       <button type="button" class="sheet-item" id="shareProfileBtn">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 17 20 12 15 7"></polyline>
@@ -667,7 +652,6 @@
         </svg>
         <span data-i18n="share">Share</span>
       </button>
-
       <a href="profile-info.html" class="sheet-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -676,7 +660,6 @@
         </svg>
         <span data-i18n="profileInfo">Profile info</span>
       </a>
-
       <a href="support.html" class="sheet-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
@@ -940,7 +923,7 @@
     })();
   </script>
 
-  <!-- Plivqo Profile Sync + Fast Post Preload (Pin Safe + Active Tab Highlight) -->
+  <!-- Plivqo Profile Sync + Persistent Tab + Fast Post Preload (Pin Safe) -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -958,12 +941,7 @@
       const TAB_STORAGE_KEY = 'plivqo_profile_active_tab_v1';
       const FALLBACK_NAME = 'Plivqo user';
 
-      const USER_JSON_KEYS = [
-        'plivqo_user_session_v1',
-        'plivqo_neon_user',
-        'plivqo_profile',
-        'plivqo_user'
-      ];
+      const USER_JSON_KEYS = ['plivqo_user_session_v1', 'plivqo_neon_user', 'plivqo_profile', 'plivqo_user'];
       const DRAFT_JSON_KEYS = ['plivqo_signup_draft_v1'];
       const COVER_KEYS = ['plivqo_neon_cover_url', 'plivqo_cover_url', 'cover_url'];
       const AVATAR_KEYS = ['plivqo_neon_avatar_url', 'plivqo_avatar_url', 'avatar_url'];
@@ -1003,12 +981,8 @@
         if (!u || typeof u !== 'string') return false;
         const t = u.trim();
         return (
-          t.startsWith('https://') ||
-          t.startsWith('http://') ||
-          t.startsWith('/') ||
-          t.startsWith('./') ||
-          t.startsWith('../') ||
-          t.startsWith('blob:') ||
+          t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') ||
+          t.startsWith('./') || t.startsWith('../') || t.startsWith('blob:') ||
           t.startsWith('data:image/')
         );
       }
@@ -1035,11 +1009,29 @@
         return parsed.user || parsed.profile || parsed;
       }
 
+      function getPersistedTab() {
+        const valid = ['home', 'videos', 'clips', 'live', 'post'];
+        try {
+          const hash = (location.hash || '').replace(/^#/, '').replace(/^tab=/, '').trim().toLowerCase();
+          if (valid.includes(hash)) return hash;
+          const q = new URLSearchParams(location.search).get('tab');
+          if (q && valid.includes(q.toLowerCase())) return q.toLowerCase();
+          const saved = (localStorage.getItem(TAB_STORAGE_KEY) || '').toLowerCase();
+          if (valid.includes(saved)) return saved;
+        } catch (_) {}
+        return 'home';
+      }
+
       function setActiveTabUI(tab) {
         const valid = ['home', 'videos', 'clips', 'live', 'post'];
         const nextTab = valid.includes(tab) ? tab : 'home';
         activeTab = nextTab;
-        try { localStorage.setItem(TAB_STORAGE_KEY, nextTab); } catch (_) {}
+        try {
+          localStorage.setItem(TAB_STORAGE_KEY, nextTab);
+          if (location.hash !== '#tab=' + nextTab) {
+            history.replaceState(null, '', '#tab=' + nextTab);
+          }
+        } catch (_) {}
 
         tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
           const isMatch = btn.dataset.tab === nextTab;
@@ -1070,7 +1062,6 @@
         }
       }
 
-      // Preserve local pinned state so API sync never auto-unpins user-pinned posts
       function mergePostsPreservingPins(apiRows) {
         const localMap = new Map();
         readLocalPosts().forEach((p) => {
@@ -1093,9 +1084,7 @@
         });
 
         localMap.forEach((local, id) => {
-          if (!merged.some((m) => String(m.id) === id)) {
-            merged.push(local);
-          }
+          if (!merged.some((m) => String(m.id) === id)) merged.push(local);
         });
 
         return merged;
@@ -1170,12 +1159,7 @@
       }
 
       async function syncProfileFromNeon() {
-        let cachedId = '';
-        let cachedName = '';
-        let cachedUsername = '';
-        let cachedEmail = '';
-        let cachedAvatar = '';
-        let cachedCover = '';
+        let cachedId = '', cachedName = '', cachedUsername = '', cachedEmail = '', cachedAvatar = '', cachedCover = '';
 
         for (let i = 0; i < USER_JSON_KEYS.length; i++) {
           try {
@@ -1199,10 +1183,7 @@
               const rawDraft = localStorage.getItem(DRAFT_JSON_KEYS[k]) || sessionStorage.getItem(DRAFT_JSON_KEYS[k]);
               if (!rawDraft) continue;
               const d = JSON.parse(rawDraft);
-              if (d && d.name && String(d.name).trim()) {
-                cachedName = String(d.name).trim();
-                break;
-              }
+              if (d && d.name && String(d.name).trim()) { cachedName = String(d.name).trim(); break; }
             } catch (_) {}
           }
         }
@@ -1212,12 +1193,8 @@
         cachedCover = readFirstStorage(COVER_KEYS) || cachedCover || '';
 
         currentUser = {
-          id: cachedId || '',
-          name: cachedName,
-          username: cachedUsername,
-          email: cachedEmail,
-          avatar_url: cachedAvatar,
-          cover_url: cachedCover
+          id: cachedId || '', name: cachedName, username: cachedUsername,
+          email: cachedEmail, avatar_url: cachedAvatar, cover_url: cachedCover
         };
         renderUser(cachedName, cachedAvatar, cachedCover);
 
@@ -1228,12 +1205,9 @@
           const avatarUrl = String(user.avatar_url || user.avatar || user.photo_url || cachedAvatar || '').trim();
           const coverUrl = String(user.cover_url || user.banner_url || user.cover_image || user.cover || cachedCover || '').trim();
           currentUser = {
-            id: user.id || user.user_id || cachedId || '',
-            name,
-            username: user.username || cachedUsername || '',
-            email: user.email || cachedEmail || '',
-            avatar_url: avatarUrl,
-            cover_url: coverUrl
+            id: user.id || user.user_id || cachedId || '', name,
+            username: user.username || cachedUsername || '', email: user.email || cachedEmail || '',
+            avatar_url: avatarUrl, cover_url: coverUrl
           };
           try {
             localStorage.setItem(NEON_USER_KEY, JSON.stringify(currentUser));
@@ -1247,11 +1221,10 @@
         }
       }
 
-      // Fast preload of /api/posts into plivqo_posts_v1 while preserving pinned state
       async function preloadPostsFast() {
         try {
           const uid = currentUser?.id ? `?user_id=${encodeURIComponent(currentUser.id)}` : '';
-          const res = await fetch(`${POSTS_API_URL}${uid}`, { cache: 'no-store', credentials: 'include' });
+          const res = await fetch(`${POSTS_API_URL}${uid}`, { cache: 'no-store', credentials: 'include', keepalive: true });
           if (!res.ok) return;
           const data = await res.json();
           const rows = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
@@ -1264,11 +1237,8 @@
 
       function renderMediaItems(tab, items) {
         const routeMap = {
-          home: 'home.html',
-          videos: 'video.html',
-          clips: 'clips.html',
-          live: 'live-videos.html',
-          post: 'post.html'
+          home: 'home.html', videos: 'video.html', clips: 'clips.html',
+          live: 'live-videos.html', post: 'post.html'
         };
 
         mediaGrid.innerHTML = '';
@@ -1305,18 +1275,14 @@
 
         let cache = {};
         try { cache = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (_) {}
-        if (Array.isArray(cache[activeTab])) {
-          renderMediaItems(activeTab, cache[activeTab]);
-        }
+        if (Array.isArray(cache[activeTab])) renderMediaItems(activeTab, cache[activeTab]);
 
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
         try {
           const uid = currentUser?.id ? `&user_id=${encodeURIComponent(currentUser.id)}` : '';
           const res = await fetch(`${MEDIA_API}?tab=${encodeURIComponent(activeTab)}${uid}`, {
-            credentials: 'include',
-            headers: { Accept: 'application/json' },
-            signal: ctrl ? ctrl.signal : undefined
+            credentials: 'include', headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined
           });
           if (timer) clearTimeout(timer);
           if (!res.ok) throw new Error('no media');
@@ -1327,13 +1293,11 @@
           renderMediaItems(activeTab, items);
         } catch (_) {
           if (timer) clearTimeout(timer);
-          if (!Array.isArray(cache[activeTab])) {
-            renderMediaItems(activeTab, []);
-          }
+          if (!Array.isArray(cache[activeTab])) renderMediaItems(activeTab, []);
         }
       }
 
-      // Cover view-only lightbox modal
+      // Cover lightbox
       coverWrap.addEventListener('click', () => {
         if (!currentCoverUrl) return;
         coverModalImg.src = currentCoverUrl;
@@ -1348,57 +1312,31 @@
       });
       coverModal.addEventListener('click', () => coverModal.classList.remove('open'));
 
-      // Tabs: drag scroll + active highlight + navigation (post.html gets instant preload)
-      let isDraggingTabs = false;
-      let startX = 0;
-      let startScroll = 0;
-      let moved = false;
+      // Tabs drag + instant navigation (no blocking delay)
+      let isDraggingTabs = false, startX = 0, startScroll = 0, moved = false;
 
       tabsEl.addEventListener('pointerdown', (e) => {
-        isDraggingTabs = true;
-        moved = false;
-        startX = e.clientX;
-        startScroll = tabsEl.scrollLeft;
+        isDraggingTabs = true; moved = false; startX = e.clientX; startScroll = tabsEl.scrollLeft;
         tabsEl.classList.add('dragging');
       });
-
       tabsEl.addEventListener('pointermove', (e) => {
         if (!isDraggingTabs) return;
         const dx = e.clientX - startX;
         if (Math.abs(dx) > 6) moved = true;
         tabsEl.scrollLeft = startScroll - dx;
       });
-
-      function stopTabDrag() {
-        isDraggingTabs = false;
-        tabsEl.classList.remove('dragging');
-      }
+      function stopTabDrag() { isDraggingTabs = false; tabsEl.classList.remove('dragging'); }
       tabsEl.addEventListener('pointerup', stopTabDrag);
       tabsEl.addEventListener('pointercancel', stopTabDrag);
 
       tabsEl.querySelectorAll('.tab-btn').forEach((link) => {
         link.addEventListener('click', (e) => {
-          if (moved) {
-            e.preventDefault();
-            return;
-          }
+          if (moved) { e.preventDefault(); return; }
           const tabName = link.dataset.tab || 'home';
           const href = link.getAttribute('href');
           setActiveTabUI(tabName);
 
-          if (tabName === 'post') {
-            e.preventDefault();
-            preloadPostsFast().finally(() => {
-              if (href) location.assign(href);
-            });
-            setTimeout(() => {
-              if (href && location.pathname.indexOf('post.html') === -1) {
-                location.assign(href);
-              }
-            }, 140);
-            return;
-          }
-
+          if (tabName === 'post') preloadPostsFast();
           if (href) {
             e.preventDefault();
             location.assign(href);
@@ -1417,12 +1355,10 @@
         menuSheet.classList.remove('open');
         const url = new URL('own-profile.html', location.origin);
         if (currentUser?.id) url.searchParams.set('user_id', currentUser.id);
+        url.hash = 'tab=' + activeTab;
         const shareUrl = url.toString();
         if (navigator.share) {
-          try {
-            await navigator.share({ title: `${profileNameEl.textContent} — Plivqo`, url: shareUrl });
-            return;
-          } catch (_) {}
+          try { await navigator.share({ title: `${profileNameEl.textContent} — Plivqo`, url: shareUrl }); return; } catch (_) {}
         }
         try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
         showToast(window.PlivqoI18n ? window.PlivqoI18n.t('copied') : 'Profile link copied');
@@ -1432,22 +1368,20 @@
         const watchKeys = [...USER_JSON_KEYS, ...DRAFT_JSON_KEYS, ...COVER_KEYS, ...AVATAR_KEYS, ...NAME_KEYS, POSTS_STORAGE_KEY, TAB_STORAGE_KEY];
         if (!e.key || watchKeys.includes(e.key)) {
           syncProfileFromNeon();
-          if (e.key === TAB_STORAGE_KEY) setActiveTabUI(localStorage.getItem(TAB_STORAGE_KEY) || 'home');
+          if (e.key === TAB_STORAGE_KEY) setActiveTabUI(getPersistedTab());
           if (activeTab === 'post') renderMediaItems('post', readLocalPosts());
         }
       });
 
       window.addEventListener('pageshow', () => {
         syncProfileFromNeon();
-        const savedTab = localStorage.getItem(TAB_STORAGE_KEY) || 'home';
+        const savedTab = getPersistedTab();
         setActiveTabUI(savedTab);
         if (activeTab === 'post') renderMediaItems('post', readLocalPosts());
       });
 
-      const initialTab = (() => {
-        try { return localStorage.getItem(TAB_STORAGE_KEY) || 'home'; } catch (_) { return 'home'; }
-      })();
-
+      const initialTab = getPersistedTab();
+      setActiveTabUI(initialTab);
       syncProfileFromNeon().then(() => {
         loadTabContent(initialTab);
         preloadPostsFast();
