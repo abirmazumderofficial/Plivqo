@@ -323,10 +323,10 @@
       background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
-
-    .tabs {
+.tabs {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
       padding: 0 10px;
       overflow-x: auto;
@@ -334,7 +334,8 @@
       cursor: grab;
       user-select: none;
       -webkit-overflow-scrolling: touch;
-    }
+}
+    
     .tabs::-webkit-scrollbar { display: none; }
     .tabs.dragging { cursor: grabbing; }
 
