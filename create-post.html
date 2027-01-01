@@ -282,6 +282,7 @@
       font-size: 0.88rem;
       color: var(--muted);
       min-height: 22px;
+      word-break: break-word;
     }
 
     .spin {
@@ -380,7 +381,6 @@
     </div>
   </main>
 
-  <!-- Gallery-only image picker (no capture, no video) -->
   <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 
   <div class="toast" id="toast">
@@ -949,16 +949,20 @@
           const fd = new FormData();
           fd.append('file', selectedFile);
           fd.append('type', 'image');
-          fd.append('provider', 'imagekit');
+          fd.append('provider', 'auto');
 
           const upRes = await fetch(MEDIA_API, {
             method: 'POST',
             credentials: 'include',
             body: fd
           });
-          const upData = await upRes.json().catch(() => ({}));
+          const rawText = await upRes.text();
+          let upData = {};
+          try { upData = JSON.parse(rawText); } catch (_) {}
+
           if (!upRes.ok || !upData.url || !/^https?:\/\//i.test(upData.url)) {
-            throw new Error(upData.error || window.AutroI18n.t('uploadFailed'));
+            const detail = upData.error || rawText.slice(0, 140) || `HTTP ${upRes.status}`;
+            throw new Error(`${window.AutroI18n.t('uploadFailed')} (${upRes.status}): ${detail}`);
           }
 
           let createdPostId = '';
