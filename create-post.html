@@ -589,7 +589,7 @@
     })();
   </script>
 
-  <!-- Page Logic: Synced strictly with /api/media (NO Neon DB writes) -->
+  <!-- Page Logic: Synced strictly with /api/media (NO Neon DB writes) + redirect to post.html -->
   <script>
     (() => {
       window.AutroI18n.registerPageDict({
@@ -726,6 +726,8 @@
       });
 
       const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
+      const POST_PAGE_URL = window.PLIVQO_POST_PAGE_URL || 'post.html';
+      const REDIRECT_DELAY_MS = 350;
       const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
       const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
@@ -814,6 +816,18 @@
         return data;
       }
 
+      function redirectToPostPage(uploadedMeta) {
+        try {
+          const serialized = JSON.stringify(uploadedMeta);
+          sessionStorage.setItem('plivqo_last_uploaded_media', serialized);
+          localStorage.setItem('plivqo_last_uploaded_media', serialized);
+        } catch (_) {}
+
+        const target = new URL(POST_PAGE_URL, window.location.href);
+        target.searchParams.set('media', uploadedMeta.url);
+        window.location.replace(target.toString());
+      }
+
       galleryBox.addEventListener('click', openGallery);
       galleryBox.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -860,25 +874,24 @@
 
         try {
           const uploaded = await uploadMediaToApi(selectedFile);
-
-          try {
-            const mediaMeta = {
-              url: uploaded.url,
-              provider: uploaded.provider || 'imagekit',
-              kind: uploaded.kind || 'image',
-              file_id: uploaded.file_id || '',
-              public_id: uploaded.public_id || '',
-              bytes: uploaded.bytes || selectedFile.size,
-              uploaded_at: Date.now()
-            };
-            sessionStorage.setItem('plivqo_last_uploaded_media', JSON.stringify(mediaMeta));
-          } catch (_) {}
+          const mediaMeta = {
+            url: uploaded.url,
+            provider: uploaded.provider || 'imagekit',
+            kind: uploaded.kind || 'image',
+            file_id: uploaded.file_id || '',
+            public_id: uploaded.public_id || '',
+            bytes: uploaded.bytes || selectedFile.size,
+            uploaded_at: Date.now()
+          };
 
           setStatus(window.AutroI18n.t('uploaded'), 'success');
           showToast(window.AutroI18n.t('uploaded'));
+
+          setTimeout(() => {
+            redirectToPostPage(mediaMeta);
+          }, REDIRECT_DELAY_MS);
         } catch (err) {
           setStatus(err && err.message ? err.message : window.AutroI18n.t('uploadFailed'), 'error');
-        } finally {
           isUploading = false;
           publishBtn.disabled = !selectedFile;
           changePhotoBtn.disabled = !selectedFile;
