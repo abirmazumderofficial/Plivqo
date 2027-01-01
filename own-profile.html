@@ -1578,6 +1578,8 @@ function renderPostCardsFeed(list) {
             else localStorage.removeItem('plivqo_neon_cover_url');
           } catch (_) {}
           renderUser(name, avatarUrl, coverUrl);
+       currentUser.avatar_updated_at = Date.now();
+if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         }
       }
 
