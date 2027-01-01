@@ -2,80 +2,205 @@ import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { neon } from '@neondatabase/serverless';
 
-const sql = neon(process.env.DATABASE_URL);
+const ALLOWED_ORIGINS = new Set([
+  'https://plivqo.vercel.app',
+  'https://autrobook.vercel.app'
+]);
+
+const DISPOSABLE_DOMAINS = new Set([
+  'tempmail.com', '10minutemail.com', 'guerrillamail.com', 'mailinator.com',
+  'yopmail.com', 'trashmail.com', 'fakeinbox.com', 'throwawaymail.com',
+  'getnada.com', 'temp-mail.org', 'sharklasers.com', 'dispostable.com',
+  'mintemail.com', 'emailondeck.com', 'mohmal.com', 'maildrop.cc'
+]);
+
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 5;
+
+function getEnvConfig() {
+  const emailUser = String(process.env.EMAIL_USER || process.env.GMAIL_USER || '').trim();
+  const emailPass = String(process.env.EMAIL_PASS || process.env.GMAIL_APP_PASSWORD || '').trim();
+  const databaseUrl = String(process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || '').trim();
+  const otpSecret = String(process.env.OTP_SECRET || emailPass || '').trim();
+  return { emailUser, emailPass, databaseUrl, otpSecret };
+}
+
+function getClientIp(req) {
+  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const realIp = String(req.headers['x-real-ip'] || '').trim();
+  return (xff || realIp || 'unknown').slice(0, 80);
+}
+
+function sha256(value) {
+  return crypto.createHash('sha256').update(String(value || '')).digest('hex');
+}
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
 }
 
-function hashOtp(email, otp) {
-  const secret = process.env.OTP_SECRET || process.env.GMAIL_APP_PASSWORD || 'plivqo-otp-secret';
+function isDisposableEmail(email) {
+  const domain = String(email || '').split('@')[1]?.toLowerCase() || '';
+  return DISPOSABLE_DOMAINS.has(domain);
+}
+
+function hashOtp(email, otp, secret) {
   return crypto
     .createHmac('sha256', secret)
     .update(`${email}:${otp}`)
     .digest('hex');
 }
 
-async function ensureOtpTable() {
+function applySecurityHeaders(req, res) {
+  const origin = String(req.headers.origin || '').trim();
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Plivqo-Nonce');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+}
+
+async function ensureSecurityTables(sql) {
   await sql`
     CREATE TABLE IF NOT EXISTS plivqo_otps (
       email TEXT PRIMARY KEY,
       otp_hash TEXT NOT NULL,
       expires_at TIMESTAMPTZ NOT NULL,
       attempts INT NOT NULL DEFAULT 0,
+      device_hash TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+
+  await sql`
+    ALTER TABLE plivqo_otps
+    ADD COLUMN IF NOT EXISTS device_hash TEXT;
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS plivqo_otp_rate_limits (
+      rate_key TEXT PRIMARY KEY,
+      window_start TIMESTAMPTZ NOT NULL,
+      req_count INT NOT NULL DEFAULT 1,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
 }
 
+async function checkAndConsumeRateLimit(sql, rateKey) {
+  const now = new Date();
+  const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
+
+  const rows = await sql`
+    SELECT rate_key, window_start, req_count
+    FROM plivqo_otp_rate_limits
+    WHERE rate_key = ${rateKey}
+    LIMIT 1;
+  `;
+
+  if (!rows.length || new Date(rows[0].window_start) < windowStart) {
+    await sql`
+      INSERT INTO plivqo_otp_rate_limits (rate_key, window_start, req_count, updated_at)
+      VALUES (${rateKey}, ${now.toISOString()}, 1, NOW())
+      ON CONFLICT (rate_key)
+      DO UPDATE SET
+        window_start = EXCLUDED.window_start,
+        req_count = 1,
+        updated_at = NOW();
+    `;
+    return true;
+  }
+
+  if (Number(rows[0].req_count) >= MAX_REQUESTS_PER_WINDOW) {
+    return false;
+  }
+
+  await sql`
+    UPDATE plivqo_otp_rate_limits
+    SET req_count = req_count + 1, updated_at = NOW()
+    WHERE rate_key = ${rateKey};
+  `;
+  return true;
+}
+
 export default async function handler(req, res) {
+  applySecurityHeaders(req, res);
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const { emailUser, emailPass, databaseUrl, otpSecret } = getEnvConfig();
+    if (!emailUser || !emailPass || !databaseUrl) {
+      return res.status(500).json({ error: 'Server environment variables missing' });
+    }
+
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+    const nonceHeader = String(req.headers['x-plivqo-nonce'] || body.nonce || '').trim();
+    const deviceHash = String(body.deviceHash || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+
+    if (!nonceHeader || !/^[a-zA-Z0-9_-]{12,64}$/.test(nonceHeader)) {
+      return res.status(400).json({ error: 'Invalid request nonce' });
+    }
+
     if (!isValidEmail(email)) {
       return res.status(400).json({ error: 'Invalid email address' });
     }
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD || !process.env.DATABASE_URL) {
-      return res.status(500).json({ error: 'Server environment variables missing' });
+    if (isDisposableEmail(email)) {
+      return res.status(400).json({ error: 'Temporary or disposable email is not allowed' });
     }
 
-    await ensureOtpTable();
+    const sql = neon(databaseUrl);
+    await ensureSecurityTables(sql);
 
-    // 6-digit cryptographically secure OTP
+    const ipHash = sha256(getClientIp(req));
+    const allowedIp = await checkAndConsumeRateLimit(sql, `ip:${ipHash}`);
+    const allowedEmail = await checkAndConsumeRateLimit(sql, `email:${sha256(email)}`);
+
+    if (!allowedIp || !allowedEmail) {
+      return res.status(429).json({ error: 'Too many OTP requests. Try again in 1 minute.' });
+    }
+
+    // 6-digit cryptographically secure OTP (matches frontend 1-minute countdown)
     const otp = String(crypto.randomInt(100000, 1000000));
-    const otpHash = hashOtp(email, otp);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const otpHash = hashOtp(email, otp, otpSecret);
+    const expiresAt = new Date(Date.now() + 60 * 1000);
 
-    // Save or overwrite existing OTP for this email
     await sql`
-      INSERT INTO plivqo_otps (email, otp_hash, expires_at, attempts, created_at)
-      VALUES (${email}, ${otpHash}, ${expiresAt.toISOString()}, 0, NOW())
+      INSERT INTO plivqo_otps (email, otp_hash, expires_at, attempts, device_hash, created_at)
+      VALUES (${email}, ${otpHash}, ${expiresAt.toISOString()}, 0, ${deviceHash || null}, NOW())
       ON CONFLICT (email)
       DO UPDATE SET
         otp_hash = EXCLUDED.otp_hash,
         expires_at = EXCLUDED.expires_at,
         attempts = 0,
+        device_hash = EXCLUDED.device_hash,
         created_at = NOW();
     `;
 
-    // Send email via Gmail App Password
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD
+        user: emailUser,
+        pass: emailPass
       }
     });
 
     await transporter.sendMail({
-      from: `"Plivqo" <${process.env.GMAIL_USER}>`,
+      from: `"Plivqo" <${emailUser}>`,
       to: email,
       subject: `Your Plivqo OTP Code: ${otp}`,
-      text: `Your Plivqo verification code is ${otp}. It will expire in 10 minutes.`,
+      text: `Your Plivqo verification code is ${otp}. It will expire in 1 minute.`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 440px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
           <h2 style="margin: 0 0 12px; color: #111315;">Plivqo Verification</h2>
@@ -83,12 +208,12 @@ export default async function handler(req, res) {
           <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 14px; background: #f3f4f6; border-radius: 10px; color: #111315;">
             ${otp}
           </div>
-          <p style="margin: 16px 0 0; font-size: 13px; color: #6b7280;">This code expires in 10 minutes. If you didn’t request this, ignore this email.</p>
+          <p style="margin: 16px 0 0; font-size: 13px; color: #6b7280;">This code expires in 1 minute. If you didn’t request this, ignore this email.</p>
         </div>
       `
     });
 
-    return res.status(200).json({ ok: true, message: 'OTP sent' });
+    return res.status(200).json({ ok: true, message: 'OTP sent', expiresIn: 60 });
   } catch (err) {
     console.error('send-otp error:', err);
     return res.status(500).json({ error: 'Failed to send OTP' });
