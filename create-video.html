@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Create a video</title>
+
+  <!-- Reload Flash Block: Theme (#FFFFFF / #202124) + RTL/Lang + Hide until ready -->
+  <style id="autro-flash-blocker">
+    html { visibility: hidden; opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      try {
+        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            var valid = { en:1, bn:1, hi:1, ar:1, es:1, fr:1, de:1, pt:1, ru:1, ja:1 };
+            if (valid[lv]) { lang = lv; break; }
+            if (valid[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
+      document.documentElement.style.backgroundColor = bg;
+
+      function reveal() {
+        var blocker = document.getElementById('autro-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        document.documentElement.style.visibility = 'visible';
+        document.documentElement.style.opacity = '1';
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      setTimeout(reveal, 350);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --pill-active: #111315;
+      --pill-active-text: #FFFFFF;
+      --sheet-bg: #FFFFFF;
+      --card-bg: #F2F3F5;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --pill-active: #3C4043;
+      --pill-active-text: #FFFFFF;
+      --sheet-bg: #202124;
+      --card-bg: #2C2E33;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Top Bar with Title (Right Video Filter Removed) */
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: var(--surface);
+    }
+
+    .page-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Swipeable Bottom Sheet Viewport */
+    .sheet-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: var(--sheet-bg);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      touch-action: pan-y;
+    }
+
+    .sheet-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .sheet-track.dragging {
+      transition: none;
+    }
+
+    .sheet-panel {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 10px 14px 104px;
+      scrollbar-width: none;
+    }
+    .sheet-panel::-webkit-scrollbar { display: none; }
+
+    .drag-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 2px auto 14px;
+    }
+
+    /* Equal Square Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .media-tile {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .media-tile img,
+    .media-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .picker-tile {
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .picker-tile span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .duration-tag {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .title-tag {
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      bottom: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+
+    .panel-placeholder {
+      height: calc(100% - 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .panel-placeholder p {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .action-pill {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Bottom Mode Switcher */
+    .mode-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      padding: 0 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(to top, var(--bg) 72%, transparent);
+      z-index: 40;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #111315;
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar with title & without right video filter -->
+    <header class="topbar">
+      <button type="button" class="close-btn" id="closeBtn" data-i18n-aria-label="cancel" aria-label="Cancel">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="page-title" data-i18n="createVideo">Create a video</h1>
+    </header>
+
+    <!-- Swipeable Bottom Sheet (Left/Right Drag) -->
+    <div class="sheet-viewport" id="sheetViewport">
+      <div class="sheet-track" id="sheetTrack">
+        <!-- Panel 0: Video (Mobile Gallery Video) -->
+        <section class="sheet-panel" data-mode="video">
+          <div class="drag-handle"></div>
+          <div class="gallery-grid" id="videoGrid">
+            <button type="button" class="media-tile picker-tile" id="pickGalleryVideoTile">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <polygon points="10,9 15,12 10,15"></polygon>
+              </svg>
+              <span data-i18n="pickGalleryVideo">Gallery</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Panel 1: Short / Mini videos -> create-mini-videos.html -->
+        <section class="sheet-panel" data-mode="short">
+          <div class="drag-handle"></div>
+          <div class="panel-placeholder">
+            <p data-i18n="openMiniVideos">Mini videos</p>
+            <button type="button" class="action-pill" id="goMiniBtn" data-i18n="short">Short</button>
+          </div>
+        </section>
+
+        <!-- Panel 2: Live -> live.html -->
+        <section class="sheet-panel" data-mode="live">
+          <div class="drag-handle"></div>
+          <div class="panel-placeholder">
+            <p data-i18n="openLive">Live</p>
+            <button type="button" class="action-pill" id="goLiveBtn" data-i18n="live">Live</button>
+          </div>
+        </section>
+
+        <!-- Panel 3: Post -> create-post.html -->
+        <section class="sheet-panel" data-mode="post">
+          <div class="drag-handle"></div>
+          <div class="panel-placeholder">
+            <p data-i18n="openPost">Post</p>
+            <button type="button" class="action-pill" id="goPostBtn" data-i18n="post">Post</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Mode Switcher -->
+    <nav class="mode-bar" id="modeBar" aria-label="Create modes">
+      <button type="button" class="mode-btn active" data-index="0" data-mode="video" data-i18n="video">Video</button>
+      <button type="button" class="mode-btn" data-index="1" data-mode="short" data-i18n="short">Short</button>
+      <button type="button" class="mode-btn" data-index="2" data-mode="live" data-i18n="live">Live</button>
+      <button type="button" class="mode-btn" data-index="3" data-mode="post" data-i18n="post">Post</button>
+    </nav>
+  </div>
+
+  <!-- Direct Mobile Gallery Video Input -->
+  <input type="file" id="galleryVideoInput" accept="video/*" hidden />
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 10-Language AutroI18n -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
+      };
+
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
+          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
+          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
+          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        bn: {
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
+          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
+          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
+          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        hi: {
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
+          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
+          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        ar: {
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
+          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
+          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
+          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        es: {
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
+          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
+          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
+          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        fr: {
+          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
+          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
+          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
+          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        de: {
+          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
+          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
+          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
+          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        pt: {
+          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
+          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
+          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
+          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        ru: {
+          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
+          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
+          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
+          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        },
+        ja: {
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
+          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
+          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
+          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件',
+          createVideo: 'Create a video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
+          pickGalleryVideo: 'Gallery', openMiniVideos: 'Mini videos', openLive: 'Live', openPost: 'Post'
+        }
+      };
+
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'autrobook_lang_sync';
+      let pageDict = {};
+      let channel = null;
+
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel(CHANNEL_NAME);
+        }
+      } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        if (LANGS[clean]) return clean;
+        if (LANGS[base]) return base;
+        return 'en';
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const val = localStorage.getItem(KEYS[i]);
+            if (val && String(val).trim()) return normalizeCode(val);
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}) => {
+        const code = getCode();
+        const dict =
+          pageDict[code] && pageDict[code][key] != null ? pageDict[code]
+            : I18N[code] && I18N[code][key] != null ? I18N[code]
+            : pageDict.en && pageDict.en[key] != null ? pageDict.en : I18N.en;
+
+        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDir = (code = getCode()) => {
+        const finalCode = normalizeCode(code);
+        document.documentElement.lang = finalCode;
+        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
+        if (document.body) {
+          document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
+        }
+      };
+
+      const applyDOM = () => {
+        applyDir(getCode());
+        document.title = t('createVideo');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k) el.textContent = t(k);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (k) el.setAttribute('placeholder', t(k));
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-title');
+          if (k) el.setAttribute('title', t(k));
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-aria-label');
+          if (k) el.setAttribute('aria-label', t(k));
+        });
+      };
+
+      const emitChange = (code) => {
+        const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
+        applyDOM();
+        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
+        emitChange(finalCode);
+        return finalCode;
+      };
+
+      const registerPageDict = (customDict) => {
+        if (!customDict || typeof customDict !== 'object') return;
+        Object.keys(customDict).forEach((code) => {
+          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
+        });
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) { applyDOM(); emitChange(getCode()); }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
+            applyDOM();
+            emitChange(incoming);
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      applyDir(getCode());
+
+      const api = {
+        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
+        registerPageDict, registerPage: registerPageDict
+      };
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <!-- Neon Sync + Swipeable Sheet + Direct Gallery Video -> next-video.html -->
+  <script>
+    (() => {
+      const NEON_AUTH_API = '/api/neon/auth/me';
+      const NEON_DRAFTS_API = '/api/neon/videos/drafts';
+      const PENDING_DB_NAME = 'autro_video_draft_db';
+      const PENDING_STORE = 'drafts';
+
+      const ROUTES = {
+        video: 'next-video.html',
+        short: 'create-mini-videos.html',
+        live: 'live.html',
+        post: 'create-post.html',
+        home: 'index.html'
+      };
+
+      const track = document.getElementById('sheetTrack');
+      const viewport = document.getElementById('sheetViewport');
+      const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
+      const videoGrid = document.getElementById('videoGrid');
+      const galleryInput = document.getElementById('galleryVideoInput');
+      const toast = document.getElementById('toast');
+
+      let activeIndex = 0;
+      let currentUser = null;
+      let isDragging = false;
+      let activePointerId = null;
+      let startX = 0;
+      let currentDeltaX = 0;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+      }
+
+      function escapeHTML(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function isSafeUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const t = url.trim();
+        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+      }
+
+      function setActiveIndex(idx, animate = true) {
+        activeIndex = Math.max(0, Math.min(3, idx));
+        track.classList.toggle('dragging', !animate);
+        track.style.transform = `translate3d(${-activeIndex * 100}%, 0, 0)`;
+
+        modeButtons.forEach((btn, i) => {
+          btn.classList.toggle('active', i === activeIndex);
+        });
+      }
+
+      function navigateMode(mode) {
+        const target = ROUTES[mode];
+        if (!target) return;
+        if (mode === 'short' || mode === 'live' || mode === 'post') {
+          location.href = target;
+        }
+      }
+
+      // Bottom pill clicks
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index || 0);
+          const mode = btn.dataset.mode;
+          setActiveIndex(idx, true);
+          if (mode === 'short') location.href = ROUTES.short;
+          else if (mode === 'live') location.href = ROUTES.live;
+          else if (mode === 'post') location.href = ROUTES.post;
+        });
+      });
+
+      document.getElementById('goMiniBtn').addEventListener('click', () => { location.href = ROUTES.short; });
+      document.getElementById('goLiveBtn').addEventListener('click', () => { location.href = ROUTES.live; });
+      document.getElementById('goPostBtn').addEventListener('click', () => { location.href = ROUTES.post; });
+
+      // Cross button always returns to index.html
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        location.href = ROUTES.home;
+      });
+
+      // Left / Right drag on bottom sheet
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, video, img')) return;
+        isDragging = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        currentDeltaX = 0;
+        track.classList.add('dragging');
+        try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        currentDeltaX = e.clientX - startX;
+        const width = viewport.clientWidth || 1;
+        const basePercent = -activeIndex * 100;
+        const deltaPercent = (currentDeltaX / width) * 100;
+        track.style.transform = `translate3d(${basePercent + deltaPercent}%, 0, 0)`;
+      });
+
+      function endDrag(e) {
+        if (!isDragging || (e && e.pointerId !== activePointerId)) return;
+        isDragging = false;
+        activePointerId = null;
+        const width = viewport.clientWidth || 1;
+        const threshold = Math.min(72, width * 0.18);
+        let nextIdx = activeIndex;
+
+        if (currentDeltaX < -threshold && activeIndex < 3) nextIdx = activeIndex + 1;
+        else if (currentDeltaX > threshold && activeIndex > 0) nextIdx = activeIndex - 1;
+
+        setActiveIndex(nextIdx, true);
+
+        const mode = modeButtons[nextIdx]?.dataset.mode;
+        if (nextIdx !== 0 && (mode === 'short' || mode === 'live' || mode === 'post')) {
+          setTimeout(() => navigateMode(mode), 180);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+
+      // IndexedDB helper for passing selected gallery video File to next-video.html
+      function savePendingVideoFile(file) {
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(PENDING_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(PENDING_STORE)) {
+                db.createObjectStore(PENDING_STORE);
+              }
+            };
+            req.onsuccess = () => {
+              const db = req.result;
+              const tx = db.transaction(PENDING_STORE, 'readwrite');
+              tx.objectStore(PENDING_STORE).put({
+                file,
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                updatedAt: Date.now()
+              }, 'selected_video');
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            };
+            req.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      // Direct Gallery Trigger
+      function openGalleryVideoPicker() {
+        galleryInput.value = '';
+        galleryInput.click();
+      }
+
+      document.getElementById('pickGalleryVideoTile').addEventListener('click', openGalleryVideoPicker);
+
+      // Immediately redirect to next-video.html upon selecting a video from gallery
+      galleryInput.addEventListener('change', async () => {
+        const file = galleryInput.files && galleryInput.files[0];
+        if (!file) return;
+
+        await savePendingVideoFile(file);
+        const blobUrl = URL.createObjectURL(file);
+
+        try {
+          sessionStorage.setItem('autro_next_video_meta', JSON.stringify({
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            blobUrl,
+            user_id: currentUser?.id || null
+          }));
+        } catch (_) {}
+
+        try {
+          fetch(NEON_DRAFTS_API, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              file_name: file.name,
+              mime_type: file.type,
+              size: file.size,
+              source: 'gallery'
+            })
+          }).catch(() => {});
+        } catch (_) {}
+
+        location.href = `${ROUTES.video}?source=gallery`;
+      });
+
+      // Neon Auth Sync
+      async function loadNeonUser() {
+        try {
+          const res = await fetch(NEON_AUTH_API, { credentials: 'include', headers: { Accept: 'application/json' } });
+          if (res.ok) {
+            const d = await res.json();
+            currentUser = d?.user || d || null;
+          }
+        } catch (_) {}
+      }
+
+      // Neon Recent/Synced Video Drafts
+      async function loadNeonDrafts() {
+        try {
+          const res = await fetch(NEON_DRAFTS_API, { credentials: 'include', headers: { Accept: 'application/json' } });
+          if (!res.ok) return;
+          const data = await res.json();
+          const items = Array.isArray(data?.drafts) ? data.drafts : (Array.isArray(data) ? data : []);
+
+          items.forEach((item) => {
+            const url = item.video_url || item.url || '';
+            if (!isSafeUrl(url)) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'media-tile';
+            const dur = item.duration ? `<span class="duration-tag">${escapeHTML(item.duration)}</span>` : '';
+            const title = item.title ? `<span class="title-tag">${escapeHTML(item.title)}</span>` : '';
+            btn.innerHTML = `<video src="${escapeHTML(url)}" preload="metadata" muted></video>${dur}${title}`;
+            btn.addEventListener('click', () => {
+              try {
+                sessionStorage.setItem('autro_next_video_meta', JSON.stringify({
+                  draft_id: item.id || null,
+                  video_url: url,
+                  title: item.title || '',
+                  user_id: currentUser?.id || null
+                }));
+              } catch (_) {}
+              const q = item.id ? `?draft_id=${encodeURIComponent(item.id)}` : '';
+              location.href = `${ROUTES.video}${q}`;
+            });
+            videoGrid.appendChild(btn);
+          });
+        } catch (_) {}
+      }
+
+      setActiveIndex(0, false);
+      loadNeonUser();
+      loadNeonDrafts();
+    })();
+  </script>
+</body>
+</html>
