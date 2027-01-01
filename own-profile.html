@@ -1543,6 +1543,7 @@ function renderPostCardsFeed(list) {
     const media = String(post.image || post.image_url || post.media_url || '');
     const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
     const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
+   const commentCount = getPostComments(post.id).length;
     const isLove = post.userReaction === 'love';
     const isDislike = post.userReaction === 'dislike';
     const createdTs = post.createdAt || post.created_at || Date.now();
