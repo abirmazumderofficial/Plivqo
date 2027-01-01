@@ -1855,6 +1855,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         if (comment) {
   { openCommentsSheet(comment.dataset.postId || ''); }
         }
+      });
 
       document.getElementById('pinOptionBtn').addEventListener('click', () => {
         const list = readLocalPosts();
