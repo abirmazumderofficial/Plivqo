@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
-  <title>Plivqo — Create video</title>
+  <title>Create video</title>
 
   <!-- Plivqo Reload Flash Block: Theme (#FFFFFF / #202124) + RTL/Lang + Hide until ready -->
   <style id="plivqo-flash-blocker">
@@ -190,16 +190,11 @@
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .sheet-panel[data-mode="video"] {
       overflow-y: auto;
       padding: 10px 14px calc(104px + var(--safe-bottom));
       scrollbar-width: none;
     }
-    .sheet-panel[data-mode="video"]::-webkit-scrollbar { display: none; }
+    .sheet-panel::-webkit-scrollbar { display: none; }
 
     html[dir="rtl"] .sheet-panel {
       direction: rtl;
@@ -235,6 +230,14 @@
       color: var(--text);
     }
 
+    .media-tile img,
+    .media-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .picker-tile {
       flex-direction: column;
       gap: 8px;
@@ -249,13 +252,35 @@
       color: var(--text);
     }
 
-    /* Embedded Page Loader (No fallback UI) */
-    .mode-frame {
-      width: 100%;
-      height: calc(100% - 76px - var(--safe-bottom));
-      border: none;
-      display: block;
-      background: var(--bg);
+    .duration-tag {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .title-tag {
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      bottom: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+
+    html[dir="rtl"] .title-tag {
+      text-align: right;
     }
 
     /* Bottom Mode Switcher */
@@ -290,6 +315,23 @@
       background: var(--pill-active);
       color: var(--pill-active-text);
     }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + var(--safe-bottom));
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #111315;
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -305,10 +347,10 @@
       <h1 class="page-title" data-i18n="createVideo">Create video</h1>
     </header>
 
-    <!-- Swipeable Bottom Sheet (Video / Short / Live / Post) -->
+    <!-- Swipeable Bottom Sheet (Left/Right Drag) -->
     <div class="sheet-viewport" id="sheetViewport">
       <div class="sheet-track" id="sheetTrack">
-        <!-- Panel 0: Video (Gallery Video Picker) -->
+        <!-- Panel 0: Video (Mobile Gallery Video) -->
         <section class="sheet-panel" data-mode="video">
           <div class="drag-handle"></div>
           <div class="gallery-grid" id="videoGrid">
@@ -322,19 +364,19 @@
           </div>
         </section>
 
-        <!-- Panel 1: Short -> create-mini-videos.html -->
-        <section class="sheet-panel" data-mode="short">
-          <iframe class="mode-frame" id="frameShort" data-src="create-mini-videos.html" title="Short"></iframe>
+        <!-- Panel 1: Short -> create-mini-videos.html (no fallback UI) -->
+        <section class="sheet-panel" data-mode="short" data-route="create-mini-videos.html">
+          <div class="drag-handle"></div>
         </section>
 
-        <!-- Panel 2: Live -> live.html -->
-        <section class="sheet-panel" data-mode="live">
-          <iframe class="mode-frame" id="frameLive" data-src="live.html" title="Live"></iframe>
+        <!-- Panel 2: Live -> live.html (no fallback UI) -->
+        <section class="sheet-panel" data-mode="live" data-route="live.html">
+          <div class="drag-handle"></div>
         </section>
 
-        <!-- Panel 3: Post -> create-post.html -->
-        <section class="sheet-panel" data-mode="post">
-          <iframe class="mode-frame" id="framePost" data-src="create-post.html" title="Post"></iframe>
+        <!-- Panel 3: Post -> create-post.html (no fallback UI) -->
+        <section class="sheet-panel" data-mode="post" data-route="create-post.html">
+          <div class="drag-handle"></div>
         </section>
       </div>
     </div>
@@ -350,6 +392,8 @@
 
   <!-- Direct Mobile Gallery Video Input -->
   <input type="file" id="galleryVideoInput" accept="video/*" hidden />
+
+  <div class="toast" id="toast"></div>
 
   <!-- Plivqo 10-Language Translation Engine -->
   <script>
@@ -371,70 +415,70 @@
 
       const I18N = {
         en: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
           language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Gallery'
         },
         bn: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
           language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'গ্যালারি'
         },
         hi: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
           language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'गैलरी'
         },
         ar: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
           language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'المعرض'
         },
         es: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
           language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Galería'
         },
         fr: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
           language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Galerie'
         },
         de: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
           language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Galerie'
         },
         pt: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
           language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Galeria'
         },
         ru: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
           language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
           pickGalleryVideo: 'Галерея'
         },
         ja: {
-          pageTitle: 'Plivqo — Create video',
+          pageTitle: 'Create video',
           home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
           language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
           createVideo: 'Create video', video: 'Video', short: 'Short', live: 'Live', post: 'Post',
@@ -563,9 +607,14 @@
     })();
   </script>
 
-  <!-- Page Loader Only (Video / Short / Live / Post) — No Neon writes, No fallback UI -->
+  <!-- Plivqo Neon Sync + Swipeable Sheet + Direct Page Loads -->
   <script>
     (() => {
+      const NEON_AUTH_API = window.PLIVQO_NEON_AUTH_API || '/api/neon/auth/me';
+      const NEON_DRAFTS_API = window.PLIVQO_NEON_DRAFTS_API || '/api/neon/videos/drafts';
+      const PENDING_DB_NAME = 'plivqo_video_draft_db';
+      const PENDING_STORE = 'drafts';
+
       const ROUTES = {
         video: 'next-video.html',
         short: 'create-mini-videos.html',
@@ -576,22 +625,45 @@
 
       const track = document.getElementById('sheetTrack');
       const viewport = document.getElementById('sheetViewport');
-      const panels = Array.from(track.querySelectorAll('.sheet-panel'));
       const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
+      const videoGrid = document.getElementById('videoGrid');
       const galleryInput = document.getElementById('galleryVideoInput');
+      const toast = document.getElementById('toast');
 
       let activeIndex = 0;
+      let currentUser = null;
       let isDragging = false;
       let activePointerId = null;
       let startX = 0;
       let currentDeltaX = 0;
+      let isNavigating = false;
 
-      function loadPanelPage(idx) {
-        const panel = panels[idx];
-        if (!panel) return;
-        const frame = panel.querySelector('iframe.mode-frame');
-        if (frame && frame.dataset.src && !frame.getAttribute('src')) {
-          frame.setAttribute('src', frame.dataset.src);
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+      }
+
+      function escapeHTML(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function isSafeUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const t = url.trim();
+        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+        } finally {
+          if (timer) clearTimeout(timer);
         }
       }
 
@@ -603,24 +675,37 @@
         modeButtons.forEach((btn, i) => {
           btn.classList.toggle('active', i === activeIndex);
         });
-
-        loadPanelPage(activeIndex);
       }
 
+      function loadModePage(mode) {
+        if (isNavigating) return;
+        const target = ROUTES[mode];
+        if (!target || mode === 'video') return;
+        isNavigating = true;
+        location.href = target;
+      }
+
+      // Bottom pill clicks -> direct page load
       modeButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.index || 0);
+          const mode = btn.dataset.mode;
           setActiveIndex(idx, true);
+          loadModePage(mode);
         });
       });
 
+      // Cross button always returns to index.html
       document.getElementById('closeBtn').addEventListener('click', () => {
+        if (isNavigating) return;
+        isNavigating = true;
         location.href = ROUTES.home;
       });
 
-      // Left / Right swipe between Video, Short, Live, Post
+      // Left / Right drag on bottom sheet
       viewport.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button, iframe')) return;
+        if (isNavigating) return;
+        if (e.target.closest('button, video, img')) return;
         isDragging = true;
         activePointerId = e.pointerId;
         startX = e.clientX;
@@ -650,33 +735,147 @@
         else if (currentDeltaX > threshold && activeIndex > 0) nextIdx = activeIndex - 1;
 
         setActiveIndex(nextIdx, true);
+
+        const mode = modeButtons[nextIdx]?.dataset.mode;
+        if (nextIdx !== 0 && mode) {
+          loadModePage(mode);
+        }
       }
 
       viewport.addEventListener('pointerup', endDrag);
       viewport.addEventListener('pointercancel', endDrag);
 
-      // Gallery Video Picker -> next-video.html (local sessionStorage only, no Neon DB write)
-      document.getElementById('pickGalleryVideoTile').addEventListener('click', () => {
+      // IndexedDB helper for passing selected gallery video File to next-video.html
+      function savePendingVideoFile(file) {
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(PENDING_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(PENDING_STORE)) {
+                db.createObjectStore(PENDING_STORE);
+              }
+            };
+            req.onsuccess = () => {
+              const db = req.result;
+              const tx = db.transaction(PENDING_STORE, 'readwrite');
+              tx.objectStore(PENDING_STORE).put({
+                file,
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                updatedAt: Date.now()
+              }, 'selected_video');
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            };
+            req.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      // Direct Gallery Trigger
+      function openGalleryVideoPicker() {
         galleryInput.value = '';
         galleryInput.click();
-      });
+      }
 
-      galleryInput.addEventListener('change', () => {
+      document.getElementById('pickGalleryVideoTile').addEventListener('click', openGalleryVideoPicker);
+
+      // Immediately redirect to next-video.html upon selecting a video from gallery
+      galleryInput.addEventListener('change', async () => {
         const file = galleryInput.files && galleryInput.files[0];
-        if (!file) return;
+        if (!file || isNavigating) return;
+
+        isNavigating = true;
+        await savePendingVideoFile(file);
         const blobUrl = URL.createObjectURL(file);
+
         try {
           sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
             name: file.name,
             type: file.type,
             size: file.size,
-            blobUrl
+            blobUrl,
+            user_id: currentUser?.id || null
           }));
         } catch (_) {}
+
+        try {
+          fetchWithTimeout(NEON_DRAFTS_API, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              file_name: file.name,
+              mime_type: file.type,
+              size: file.size,
+              source: 'gallery'
+            })
+          }).catch(() => {});
+        } catch (_) {}
+
         location.href = `${ROUTES.video}?source=gallery`;
       });
 
+      // Neon Auth Sync
+      async function loadNeonUser() {
+        try {
+          const res = await fetchWithTimeout(NEON_AUTH_API, {
+            credentials: 'include',
+            headers: { Accept: 'application/json' }
+          });
+          if (res.ok) {
+            const d = await res.json();
+            currentUser = d?.user || d || null;
+          }
+        } catch (_) {}
+      }
+
+      // Neon Recent/Synced Video Drafts
+      async function loadNeonDrafts() {
+        try {
+          const res = await fetchWithTimeout(NEON_DRAFTS_API, {
+            credentials: 'include',
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const items = Array.isArray(data?.drafts) ? data.drafts : (Array.isArray(data) ? data : []);
+
+          items.forEach((item) => {
+            const url = item.video_url || item.url || '';
+            if (!isSafeUrl(url)) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'media-tile';
+            const dur = item.duration ? `<span class="duration-tag">${escapeHTML(item.duration)}</span>` : '';
+            const title = item.title ? `<span class="title-tag">${escapeHTML(item.title)}</span>` : '';
+            btn.innerHTML = `<video src="${escapeHTML(url.trim())}" preload="metadata" muted></video>${dur}${title}`;
+            btn.addEventListener('click', () => {
+              if (isNavigating) return;
+              isNavigating = true;
+              try {
+                sessionStorage.setItem('plivqo_next_video_meta', JSON.stringify({
+                  draft_id: item.id || null,
+                  video_url: url.trim(),
+                  title: item.title || '',
+                  user_id: currentUser?.id || null
+                }));
+              } catch (_) {}
+              const q = item.id ? `?draft_id=${encodeURIComponent(item.id)}` : '';
+              location.href = `${ROUTES.video}${q}`;
+            });
+            videoGrid.appendChild(btn);
+          });
+        } catch (_) {}
+      }
+
       setActiveIndex(0, false);
+      loadNeonUser();
+      loadNeonDrafts();
     })();
   </script>
 </body>
