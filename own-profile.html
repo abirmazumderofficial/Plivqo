@@ -15,7 +15,7 @@
       var theme = 'dark';
       var foundTheme = false;
       try {
-        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var tKeys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
         for (var i = 0; i < tKeys.length; i++) {
           var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
           if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
@@ -30,7 +30,7 @@
       var rtlSet = { ar: 1 };
       var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
       try {
-        var lKeys = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+        var lKeys = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
         for (var j = 0; j < lKeys.length; j++) {
           var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
           if (lv) {
@@ -85,6 +85,7 @@
       --cover-bg: linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 100%);
       --sheet-bg: #FFFFFF;
       --sheet-hover: #F2F3F5;
+      --tab-active-glow: rgba(17, 19, 21, 0.16);
       --nav-height: 60px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -103,6 +104,7 @@
       --cover-bg: linear-gradient(135deg, #2C2E33 0%, #1B1D20 100%);
       --sheet-bg: #202124;
       --sheet-hover: #2C2E33;
+      --tab-active-glow: rgba(255, 255, 255, 0.28);
     }
 
     * {
@@ -330,12 +332,16 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      gap: 6px;
       cursor: pointer;
       flex-shrink: 0;
+      transition: color 0.16s ease, text-shadow 0.16s ease;
     }
 
     .tab-btn.active {
       color: var(--text);
+      font-weight: 700;
+      text-shadow: 0 0 14px var(--tab-active-glow);
     }
 
     .tab-btn.active::after {
@@ -347,6 +353,7 @@
       height: 2.5px;
       border-radius: 999px;
       background: var(--text);
+      box-shadow: 0 0 8px var(--tab-active-glow);
     }
 
     /* Media Grid */
@@ -375,6 +382,20 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .media-card-pin {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(17, 19, 21, 0.78);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .dur-badge {
@@ -561,7 +582,7 @@
   </header>
 
   <main class="container">
-    <!-- Cover Photo (Neon Sync Display Only; no file picker/edit button here) -->
+    <!-- Cover Photo (Neon Sync Display Only) -->
     <div class="cover-wrap" id="profileCoverWrap" role="button" tabindex="0" aria-label="Cover photo">
       <img id="profileCoverImg" alt="Cover photo" />
       <div class="cover-placeholder">
@@ -605,10 +626,10 @@
       </a>
     </section>
 
-    <!-- Horizontal Scrollable Tabs (Playlists removed) -->
+    <!-- Horizontal Scrollable Tabs -->
     <div class="tabs-wrap">
       <nav class="tabs" id="profileTabs" aria-label="Profile sections">
-        <a href="home.html" class="tab-btn active" data-tab="home" data-i18n="home">Home</a>
+        <a href="home.html" class="tab-btn active" data-tab="home" aria-current="page" data-i18n="home">Home</a>
         <a href="video.html" class="tab-btn" data-tab="videos" data-i18n="videos">Videos</a>
         <a href="clips.html" class="tab-btn" data-tab="clips" data-i18n="clips">Clips</a>
         <a href="live-videos.html" class="tab-btn" data-tab="live" data-i18n="live">Live</a>
@@ -711,7 +732,6 @@
         en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
         fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
       };
-
       const RTL_LANGS = new Set(['ar']);
 
       const I18N = {
@@ -817,7 +837,7 @@
         }
       };
 
-      const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
       const CHANNEL_NAME = 'plivqo_lang_sync';
       let pageDict = {};
       let channel = null;
@@ -877,7 +897,6 @@
       const emitChange = (code) => {
         const detail = { code, lang: code, label: LANGS[code] || 'English' };
         window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
       };
 
       const setLang = (code) => {
@@ -918,12 +937,10 @@
         registerPageDict, registerPage: registerPageDict
       };
       window.PlivqoI18n = api;
-      window.AutroI18n = api;
-      window.AutroI18N = api;
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Sync (Cover + Avatar + Name + OTP Session Sync) -->
+  <!-- Plivqo Profile Sync + Fast Post Preload (Pin Safe + Active Tab Highlight) -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -934,37 +951,23 @@
       ].filter(Boolean);
 
       const MEDIA_API = window.PLIVQO_NEON_PROFILE_MEDIA_API || '/api/neon/profile/media';
+      const POSTS_API_URL = '/api/posts';
+      const POSTS_STORAGE_KEY = 'plivqo_posts_v1';
+      const NEON_USER_KEY = 'plivqo_neon_user';
       const CACHE_KEY = 'plivqo_profile_media_cache_v1';
+      const TAB_STORAGE_KEY = 'plivqo_profile_active_tab_v1';
       const FALLBACK_NAME = 'Plivqo user';
 
       const USER_JSON_KEYS = [
         'plivqo_user_session_v1',
         'plivqo_neon_user',
-        'pikra_neon_user',
         'plivqo_profile',
-        'autro_profile',
         'plivqo_user'
       ];
-      const DRAFT_JSON_KEYS = [
-        'plivqo_signup_draft_v1'
-      ];
-      const COVER_KEYS = [
-        'plivqo_neon_cover_url',
-        'plivqo_cover_url',
-        'autro_cover_url',
-        'cover_url'
-      ];
-      const AVATAR_KEYS = [
-        'plivqo_neon_avatar_url',
-        'plivqo_avatar_url',
-        'autro_avatar_url',
-        'avatar_url'
-      ];
-      const NAME_KEYS = [
-        'plivqo_neon_name',
-        'plivqo_name',
-        'autro_name'
-      ];
+      const DRAFT_JSON_KEYS = ['plivqo_signup_draft_v1'];
+      const COVER_KEYS = ['plivqo_neon_cover_url', 'plivqo_cover_url', 'cover_url'];
+      const AVATAR_KEYS = ['plivqo_neon_avatar_url', 'plivqo_avatar_url', 'avatar_url'];
+      const NAME_KEYS = ['plivqo_neon_name', 'plivqo_name'];
 
       let currentUser = null;
       let activeTab = 'home';
@@ -981,6 +984,7 @@
       const mediaGrid = document.getElementById('mediaGrid');
       const emptyBox = document.getElementById('emptyBox');
       const toast = document.getElementById('toast');
+      const tabsEl = document.getElementById('profileTabs');
 
       function showToast(msg) {
         toast.textContent = msg;
@@ -1029,6 +1033,72 @@
         const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (!parsed || typeof parsed !== 'object') return null;
         return parsed.user || parsed.profile || parsed;
+      }
+
+      function setActiveTabUI(tab) {
+        const valid = ['home', 'videos', 'clips', 'live', 'post'];
+        const nextTab = valid.includes(tab) ? tab : 'home';
+        activeTab = nextTab;
+        try { localStorage.setItem(TAB_STORAGE_KEY, nextTab); } catch (_) {}
+
+        tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isMatch = btn.dataset.tab === nextTab;
+          btn.classList.toggle('active', isMatch);
+          if (isMatch) {
+            btn.setAttribute('aria-current', 'page');
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function readLocalPosts() {
+        try {
+          const raw = localStorage.getItem(POSTS_STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) return [];
+          const uid = String(currentUser?.id || '').trim();
+          return list.filter((item) => {
+            if (!item || typeof item !== 'object') return false;
+            const postUid = String(item.user_id || item.userId || '').trim();
+            if (uid && postUid) return postUid === uid;
+            return true;
+          });
+        } catch (_) {
+          return [];
+        }
+      }
+
+      // Preserve local pinned state so API sync never auto-unpins user-pinned posts
+      function mergePostsPreservingPins(apiRows) {
+        const localMap = new Map();
+        readLocalPosts().forEach((p) => {
+          if (p && p.id != null) localMap.set(String(p.id), p);
+        });
+
+        const merged = (Array.isArray(apiRows) ? apiRows : []).map((row) => {
+          const local = localMap.get(String(row.id));
+          const pinned =
+            typeof local?.pinned === 'boolean'
+              ? local.pinned
+              : Boolean(row.pinned ?? row.is_pinned);
+          return {
+            ...row,
+            pinned,
+            userReaction: local?.userReaction ?? row.userReaction ?? null,
+            loveCount: Math.max(Number(local?.loveCount ?? 0), Number(row.loveCount ?? row.love_count ?? 0)),
+            dislikeCount: Math.max(Number(local?.dislikeCount ?? 0), Number(row.dislikeCount ?? row.dislike_count ?? 0))
+          };
+        });
+
+        localMap.forEach((local, id) => {
+          if (!merged.some((m) => String(m.id) === id)) {
+            merged.push(local);
+          }
+        });
+
+        return merged;
       }
 
       function applyAvatar(slot, url, name) {
@@ -1113,7 +1183,7 @@
             if (!raw) continue;
             const u = extractUserObj(raw);
             if (!u || typeof u !== 'object') continue;
-            cachedId = u.id || cachedId;
+            cachedId = u.id || u.user_id || cachedId;
             cachedName = u.name || u.full_name || cachedName;
             cachedUsername = u.username || cachedUsername;
             cachedEmail = u.email || cachedEmail;
@@ -1141,6 +1211,14 @@
         cachedAvatar = readFirstStorage(AVATAR_KEYS) || cachedAvatar || '';
         cachedCover = readFirstStorage(COVER_KEYS) || cachedCover || '';
 
+        currentUser = {
+          id: cachedId || '',
+          name: cachedName,
+          username: cachedUsername,
+          email: cachedEmail,
+          avatar_url: cachedAvatar,
+          cover_url: cachedCover
+        };
         renderUser(cachedName, cachedAvatar, cachedCover);
 
         const data = await fetchFirstJSON(AUTH_ENDPOINTS);
@@ -1150,7 +1228,7 @@
           const avatarUrl = String(user.avatar_url || user.avatar || user.photo_url || cachedAvatar || '').trim();
           const coverUrl = String(user.cover_url || user.banner_url || user.cover_image || user.cover || cachedCover || '').trim();
           currentUser = {
-            id: user.id || cachedId || '',
+            id: user.id || user.user_id || cachedId || '',
             name,
             username: user.username || cachedUsername || '',
             email: user.email || cachedEmail || '',
@@ -1158,7 +1236,7 @@
             cover_url: coverUrl
           };
           try {
-            localStorage.setItem('plivqo_neon_user', JSON.stringify(currentUser));
+            localStorage.setItem(NEON_USER_KEY, JSON.stringify(currentUser));
             localStorage.setItem('plivqo_neon_name', name);
             if (avatarUrl) localStorage.setItem('plivqo_neon_avatar_url', avatarUrl);
             else localStorage.removeItem('plivqo_neon_avatar_url');
@@ -1167,6 +1245,21 @@
           } catch (_) {}
           renderUser(name, avatarUrl, coverUrl);
         }
+      }
+
+      // Fast preload of /api/posts into plivqo_posts_v1 while preserving pinned state
+      async function preloadPostsFast() {
+        try {
+          const uid = currentUser?.id ? `?user_id=${encodeURIComponent(currentUser.id)}` : '';
+          const res = await fetch(`${POSTS_API_URL}${uid}`, { cache: 'no-store', credentials: 'include' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const rows = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
+          if (!rows.length) return;
+          const merged = mergePostsPreservingPins(rows);
+          localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(merged));
+          if (activeTab === 'post') renderMediaItems('post', merged);
+        } catch (_) {}
       }
 
       function renderMediaItems(tab, items) {
@@ -1186,19 +1279,29 @@
         emptyBox.style.display = 'none';
 
         items.forEach((item) => {
-          const src = item.thumb_url || item.media_url || item.url || '';
+          const src = item.thumb_url || item.media_url || item.image || item.image_url || item.url || '';
           if (!isSafeUrl(src)) return;
           const a = document.createElement('a');
           a.className = 'media-card';
           a.href = item.href || routeMap[tab] || 'home.html';
+          const pinIcon = item.pinned
+            ? `<span class="media-card-pin" aria-label="Pinned"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-1-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-1z"/></svg></span>`
+            : '';
           const dur = item.duration ? `<span class="dur-badge">${escapeHTML(item.duration)}</span>` : '';
-          a.innerHTML = `<img src="${escapeHTML(src.trim())}" alt="${escapeHTML(item.title || '')}" loading="lazy" />${dur}`;
+          a.innerHTML = `${pinIcon}<img src="${escapeHTML(src.trim())}" alt="${escapeHTML(item.title || item.caption || '')}" loading="lazy" />${dur}`;
           mediaGrid.appendChild(a);
         });
       }
 
       async function loadTabContent(tab) {
-        activeTab = tab === 'playlists' ? 'home' : tab;
+        setActiveTabUI(tab);
+
+        if (activeTab === 'post') {
+          const localPosts = readLocalPosts().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+          renderMediaItems('post', localPosts);
+          preloadPostsFast();
+          return;
+        }
 
         let cache = {};
         try { cache = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (_) {}
@@ -1230,7 +1333,7 @@
         }
       }
 
-      // Cover view-only lightbox modal (no file picker / edit redirect)
+      // Cover view-only lightbox modal
       coverWrap.addEventListener('click', () => {
         if (!currentCoverUrl) return;
         coverModalImg.src = currentCoverUrl;
@@ -1245,8 +1348,7 @@
       });
       coverModal.addEventListener('click', () => coverModal.classList.remove('open'));
 
-      // Tabs: drag scroll + fast direct link navigation
-      const tabsEl = document.getElementById('profileTabs');
+      // Tabs: drag scroll + active highlight + navigation (post.html gets instant preload)
       let isDraggingTabs = false;
       let startX = 0;
       let startScroll = 0;
@@ -1280,7 +1382,23 @@
             e.preventDefault();
             return;
           }
+          const tabName = link.dataset.tab || 'home';
           const href = link.getAttribute('href');
+          setActiveTabUI(tabName);
+
+          if (tabName === 'post') {
+            e.preventDefault();
+            preloadPostsFast().finally(() => {
+              if (href) location.assign(href);
+            });
+            setTimeout(() => {
+              if (href && location.pathname.indexOf('post.html') === -1) {
+                location.assign(href);
+              }
+            }, 140);
+            return;
+          }
+
           if (href) {
             e.preventDefault();
             location.assign(href);
@@ -1311,13 +1429,29 @@
       });
 
       window.addEventListener('storage', (e) => {
-        const watchKeys = [...USER_JSON_KEYS, ...DRAFT_JSON_KEYS, ...COVER_KEYS, ...AVATAR_KEYS, ...NAME_KEYS];
+        const watchKeys = [...USER_JSON_KEYS, ...DRAFT_JSON_KEYS, ...COVER_KEYS, ...AVATAR_KEYS, ...NAME_KEYS, POSTS_STORAGE_KEY, TAB_STORAGE_KEY];
         if (!e.key || watchKeys.includes(e.key)) {
           syncProfileFromNeon();
+          if (e.key === TAB_STORAGE_KEY) setActiveTabUI(localStorage.getItem(TAB_STORAGE_KEY) || 'home');
+          if (activeTab === 'post') renderMediaItems('post', readLocalPosts());
         }
       });
 
-      syncProfileFromNeon().then(() => loadTabContent('home'));
+      window.addEventListener('pageshow', () => {
+        syncProfileFromNeon();
+        const savedTab = localStorage.getItem(TAB_STORAGE_KEY) || 'home';
+        setActiveTabUI(savedTab);
+        if (activeTab === 'post') renderMediaItems('post', readLocalPosts());
+      });
+
+      const initialTab = (() => {
+        try { return localStorage.getItem(TAB_STORAGE_KEY) || 'home'; } catch (_) { return 'home'; }
+      })();
+
+      syncProfileFromNeon().then(() => {
+        loadTabContent(initialTab);
+        preloadPostsFast();
+      });
     })();
   </script>
 </body>
