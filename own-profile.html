@@ -1484,49 +1484,6 @@ function refreshCommentCountsUI() {
   }
 }
 
-function renderCommentsList() {
-  if (!commentSheetBody) return;
-  const comments = getPostComments(activeCommentPostId).slice();
-  if (commentSheetCount) commentSheetCount.textContent = String(comments.length);
-
-  const sorted = commentSortMode === 'new'
-    ? comments.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
-    : comments.sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-
-  document.querySelectorAll('.comment-sort-option').forEach((opt) => {
-    opt.classList.toggle('active', opt.dataset.sort === commentSortMode);
-  });
-
-  if (!sorted.length) {
-    commentSheetBody.innerHTML = `
-      <div class="comment-empty">
-        <h3>No comments yet</h3>
-        <p>Say something to start the conversation</p>
-      </div>
-    `;
-    return;
-  }
-
-  commentSheetBody.innerHTML = sorted.map((c) => {
-    const author = escapeHTML(c.author || currentUser?.name || FALLBACK_NAME);
-    const avatar = isSafeUrl(c.avatar)
-      ? `<img src="${escapeHTML(c.avatar)}" alt="${author}" />`
-      : escapeHTML(getInitial(author));
-    return `
-      <div class="comment-item">
-        <div class="comment-avatar">${avatar}</div>
-        <div class="comment-content">
-          <div class="comment-meta">
-            <span class="comment-author">${author}</span>
-            <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
-          </div>
-          <div class="comment-text">${escapeHTML(c.text)}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
 function openCommentsSheet(postId) {
   activeCommentPostId = String(postId || '');
   if (commentSortMenu) commentSortMenu.classList.remove('open');
