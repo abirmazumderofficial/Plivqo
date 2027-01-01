@@ -1834,7 +1834,7 @@ commentForm?.addEventListener('submit', (e) => {
             history.replaceState(null, '', '#tab=' + nextTab);
           }
         } catch (_) {}
-      }
+
         tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
           const isMatch = btn.dataset.tab === nextTab;
           btn.classList.toggle('active', isMatch);
@@ -1845,8 +1845,7 @@ commentForm?.addEventListener('submit', (e) => {
             btn.removeAttribute('aria-current');
           }
         });
-      
-
+      }
       function readLocalPosts() {
         try {
           const raw = localStorage.getItem(POSTS_STORAGE_KEY);
