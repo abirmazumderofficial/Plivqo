@@ -67,7 +67,7 @@
         reveal();
       }
       window.addEventListener('pageshow', reveal);
-      setTimeout(reveal, 100);
+      setTimeout(reveal, 120);
     })();
   </script>
 
@@ -139,12 +139,33 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .brand {
       font-size: 1.35rem;
       font-weight: 800;
       color: var(--text);
       text-decoration: none;
       letter-spacing: -0.5px;
+      white-space: nowrap;
+    }
+
+    .feed-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
       white-space: nowrap;
     }
 
@@ -275,19 +296,6 @@
       flex-wrap: wrap;
     }
 
-    .pin-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
     .post-caption {
       padding: 10px 14px 10px;
       font-size: 0.95rem;
@@ -306,8 +314,8 @@
     .post-media img,
     .post-media video {
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 520px;
+      height: auto;
+      max-height: 540px;
       object-fit: cover;
       display: block;
     }
@@ -553,7 +561,10 @@
 
   <!-- Top Bar -->
   <header class="topbar">
-    <a href="index.html" class="brand">Plivqo</a>
+    <div class="brand-wrap">
+      <a href="index.html" class="brand">Plivqo</a>
+      <span class="feed-badge" data-i18n="feedTitle">Feed</span>
+    </div>
 
     <div class="top-actions">
       <a href="search.html" class="icon-link" id="searchLink" aria-label="Search" data-i18n-aria="search">
@@ -590,7 +601,6 @@
   <div class="sheet-backdrop" id="postMenuSheet">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <button type="button" class="sheet-item" id="pinOptionBtn"><span id="pinOptionText" data-i18n="pinPost">Pin post</span></button>
       <button type="button" class="sheet-item" id="editOptionBtn"><span data-i18n="editPost">Edit post</span></button>
       <button type="button" class="sheet-item" id="sharePostBtn"><span data-i18n="share">Share</span></button>
       <button type="button" class="sheet-item danger" id="deletePostBtn"><span data-i18n="deletePost">Delete post</span></button>
@@ -660,73 +670,73 @@
       const I18N = {
         en: {
           feedTitle: 'Feed', home: 'Home', profile: 'Profile', miniVideos: 'Mini videos', create: 'Create',
-          search: 'Search', notifications: 'Notifications', user: 'User', pinned: 'Pinned',
-          pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', deletePost: 'Delete post',
-          share: 'Share', save: 'Save', cancel: 'Cancel', saved: 'Saved', copied: 'Link copied',
-          justNow: 'Just now', noPosts: 'No posts yet', noPostsDesc: 'Tap + to share audio, music videos, or photos.'
+          search: 'Search', notifications: 'Notifications', user: 'User',
+          editPost: 'Edit post', deletePost: 'Delete post', share: 'Share', save: 'Save', cancel: 'Cancel',
+          saved: 'Saved', copied: 'Link copied', justNow: 'Just now',
+          noPosts: 'No posts yet', noPostsDesc: 'Tap + to share audio, music videos, or photos.'
         },
         bn: {
           feedTitle: 'ফিড', home: 'হোম', profile: 'প্রোফাইল', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
-          search: 'খুঁজুন', notifications: 'নোটিফিকেশন', user: 'ব্যবহারকারী', pinned: 'পিন করা',
-          pinPost: 'পোস্ট পিন করুন', unpinPost: 'আনপিন করুন', editPost: 'পোস্ট এডিট', deletePost: 'পোস্ট ডিলিট',
-          share: 'শেয়ার', save: 'সেভ করুন', cancel: 'বাতিল', saved: 'সেভ হয়েছে', copied: 'লিঙ্ক কপি হয়েছে',
-          justNow: 'এইমাত্র', noPosts: 'এখনো কোনো পোস্ট নেই', noPostsDesc: '+ চাপুন অডিও, মিউজিক ভিডিও বা ছবি শেয়ার করতে।'
+          search: 'খুঁজুন', notifications: 'নোটিফিকেশন', user: 'ব্যবহারকারী',
+          editPost: 'পোস্ট এডিট', deletePost: 'পোস্ট ডিলিট', share: 'শেয়ার', save: 'সেভ করুন', cancel: 'বাতিল',
+          saved: 'সেভ হয়েছে', copied: 'লিঙ্ক কপি হয়েছে', justNow: 'এইমাত্র',
+          noPosts: 'এখনো কোনো পোস্ট নেই', noPostsDesc: '+ চাপুন অডিও, মিউজিক ভিডিও বা ছবি শেয়ার করতে।'
         },
         hi: {
           feedTitle: 'फ़ीड', home: 'होम', profile: 'प्रोफ़ाइल', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
-          search: 'खोजें', notifications: 'सूचनाएं', user: 'उपयोगकर्ता', pinned: 'पिन किया गया',
-          pinPost: 'पिन करें', unpinPost: 'अनपिन करें', editPost: 'संपादित करें', deletePost: 'हटाएं',
-          share: 'शेयर', save: 'सहेजें', cancel: 'रद्द करें', saved: 'सहेजा गया', copied: 'लिंक कॉपी हुआ',
-          justNow: 'अभी', noPosts: 'अभी कोई पोस्ट नहीं है', noPostsDesc: '+ दबाकर ऑडियो, वीडियो या फ़ोटो साझा करें।'
+          search: 'खोजें', notifications: 'सूचनाएं', user: 'उपयोगकर्ता',
+          editPost: 'संपादित करें', deletePost: 'हटाएं', share: 'शेयर', save: 'सहेजें', cancel: 'रद्द करें',
+          saved: 'सहेजा गया', copied: 'लिंक कॉपी हुआ', justNow: 'अभी',
+          noPosts: 'अभी कोई पोस्ट नहीं है', noPostsDesc: '+ दबाकर ऑडियो, वीडियो या फ़ोटो साझा करें।'
         },
         ar: {
           feedTitle: 'الخلاصة', home: 'الرئيسية', profile: 'الملف', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
-          search: 'بحث', notifications: 'الإشعارات', user: 'مستخدم', pinned: 'مثبت',
-          pinPost: 'تثبيت', unpinPost: 'إلغاء التثبيت', editPost: 'تعديل', deletePost: 'حذف',
-          share: 'مشاركة', save: 'حفظ', cancel: 'إلغاء', saved: 'تم الحفظ', copied: 'تم نسخ الرابط',
-          justNow: 'الآن', noPosts: 'لا توجد منشورات بعد', noPostsDesc: 'اضغط + لمشاركة الصوت أو الفيديو أو الصور.'
+          search: 'بحث', notifications: 'الإشعارات', user: 'مستخدم',
+          editPost: 'تعديل', deletePost: 'حذف', share: 'مشاركة', save: 'حفظ', cancel: 'إلغاء',
+          saved: 'تم الحفظ', copied: 'تم نسخ الرابط', justNow: 'الآن',
+          noPosts: 'لا توجد منشورات بعد', noPostsDesc: 'اضغط + لمشاركة الصوت أو الفيديو أو الصور.'
         },
         es: {
           feedTitle: 'Feed', home: 'Inicio', profile: 'Perfil', miniVideos: 'Minivideos', create: 'Crear',
-          search: 'Buscar', notifications: 'Notificaciones', user: 'Usuario', pinned: 'Fijado',
-          pinPost: 'Fijar', unpinPost: 'Desfijar', editPost: 'Editar', deletePost: 'Eliminar',
-          share: 'Compartir', save: 'Guardar', cancel: 'Cancelar', saved: 'Guardado', copied: 'Enlace copiado',
-          justNow: 'Ahora', noPosts: 'Aún no hay publicaciones', noPostsDesc: 'Toca + para compartir audio, video o fotos.'
+          search: 'Buscar', notifications: 'Notificaciones', user: 'Usuario',
+          editPost: 'Editar', deletePost: 'Eliminar', share: 'Compartir', save: 'Guardar', cancel: 'Cancelar',
+          saved: 'Guardado', copied: 'Enlace copiado', justNow: 'Ahora',
+          noPosts: 'Aún no hay publicaciones', noPostsDesc: 'Toca + para compartir audio, video o fotos.'
         },
         fr: {
           feedTitle: 'Fil', home: 'Accueil', profile: 'Profil', miniVideos: 'Mini-vidéos', create: 'Créer',
-          search: 'Rechercher', notifications: 'Notifications', user: 'Utilisateur', pinned: 'Épinglé',
-          pinPost: 'Épingler', unpinPost: 'Désépingler', editPost: 'Modifier', deletePost: 'Supprimer',
-          share: 'Partager', save: 'Enregistrer', cancel: 'Annuler', saved: 'Enregistré', copied: 'Lien copié',
-          justNow: 'À l’instant', noPosts: 'Aucune publication', noPostsDesc: 'Appuyez sur + pour publier.'
+          search: 'Rechercher', notifications: 'Notifications', user: 'Utilisateur',
+          editPost: 'Modifier', deletePost: 'Supprimer', share: 'Partager', save: 'Enregistrer', cancel: 'Annuler',
+          saved: 'Enregistré', copied: 'Lien copié', justNow: 'À l’instant',
+          noPosts: 'Aucune publication', noPostsDesc: 'Appuyez sur + pour publier.'
         },
         de: {
           feedTitle: 'Feed', home: 'Start', profile: 'Profil', miniVideos: 'Minivideos', create: 'Erstellen',
-          search: 'Suchen', notifications: 'Benachrichtigungen', user: 'Nutzer', pinned: 'Angepinnt',
-          pinPost: 'Anpinnen', unpinPost: 'Lösen', editPost: 'Bearbeiten', deletePost: 'Löschen',
-          share: 'Teilen', save: 'Speichern', cancel: 'Abbrechen', saved: 'Gespeichert', copied: 'Link kopiert',
-          justNow: 'Gerade eben', noPosts: 'Noch keine Beiträge', noPostsDesc: 'Tippe auf + zum Teilen.'
+          search: 'Suchen', notifications: 'Benachrichtigungen', user: 'Nutzer',
+          editPost: 'Bearbeiten', deletePost: 'Löschen', share: 'Teilen', save: 'Speichern', cancel: 'Abbrechen',
+          saved: 'Gespeichert', copied: 'Link kopiert', justNow: 'Gerade eben',
+          noPosts: 'Noch keine Beiträge', noPostsDesc: 'Tippe auf + zum Teilen.'
         },
         pt: {
           feedTitle: 'Feed', home: 'Início', profile: 'Perfil', miniVideos: 'Minivídeos', create: 'Criar',
-          search: 'Buscar', notifications: 'Notificações', user: 'Usuário', pinned: 'Fixado',
-          pinPost: 'Fixar', unpinPost: 'Desafixar', editPost: 'Editar', deletePost: 'Excluir',
-          share: 'Compartilhar', save: 'Salvar', cancel: 'Cancelar', saved: 'Salvo', copied: 'Link copiado',
-          justNow: 'Agora', noPosts: 'Nenhuma postagem', noPostsDesc: 'Toque em + para compartilhar.'
+          search: 'Buscar', notifications: 'Notificações', user: 'Usuário',
+          editPost: 'Editar', deletePost: 'Excluir', share: 'Compartilhar', save: 'Salvar', cancel: 'Cancelar',
+          saved: 'Salvo', copied: 'Link copiado', justNow: 'Agora',
+          noPosts: 'Nenhuma postagem', noPostsDesc: 'Toque em + para compartilhar.'
         },
         ru: {
           feedTitle: 'Лента', home: 'Главная', profile: 'Профиль', miniVideos: 'Мини-видео', create: 'Создать',
-          search: 'Поиск', notifications: 'Уведомления', user: 'Пользователь', pinned: 'Закреплено',
-          pinPost: 'Закрепить', unpinPost: 'Открепить', editPost: 'Изменить', deletePost: 'Удалить',
-          share: 'Поделиться', save: 'Сохранить', cancel: 'Отмена', saved: 'Сохранено', copied: 'Ссылка скопирована',
-          justNow: 'Только что', noPosts: 'Пока нет записей', noPostsDesc: 'Нажмите +, чтобы опубликовать.'
+          search: 'Поиск', notifications: 'Уведомления', user: 'Пользователь',
+          editPost: 'Изменить', deletePost: 'Удалить', share: 'Поделиться', save: 'Сохранить', cancel: 'Отмена',
+          saved: 'Сохранено', copied: 'Ссылка скопирована', justNow: 'Только что',
+          noPosts: 'Пока нет записей', noPostsDesc: 'Нажмите +, чтобы опубликовать.'
         },
         ja: {
           feedTitle: 'フィード', home: 'ホーム', profile: 'プロフィール', miniVideos: 'ミニ動画', create: '作成',
-          search: '検索', notifications: '通知', user: 'ユーザー', pinned: '固定済み',
-          pinPost: '固定する', unpinPost: '固定解除', editPost: '編集', deletePost: '削除',
-          share: '共有', save: '保存', cancel: 'キャンセル', saved: '保存しました', copied: 'リンクをコピーしました',
-          justNow: 'たった今', noPosts: '投稿はまだありません', noPostsDesc: '+ から共有できます。'
+          search: '検索', notifications: '通知', user: 'ユーザー',
+          editPost: '編集', deletePost: '削除', share: '共有', save: '保存', cancel: 'キャンセル',
+          saved: '保存しました', copied: 'リンクをコピーしました', justNow: 'たった今',
+          noPosts: '投稿はまだありません', noPostsDesc: '+ から共有できます。'
         }
       };
       const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
@@ -770,7 +780,7 @@
 
       const applyDOM = () => {
         applyDir(getCode());
-        document.title = 'Feed';
+        document.title = t('feedTitle', { default: 'Feed' });
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k);
@@ -902,6 +912,14 @@
     function getInitial(nameOrEmail) {
       const clean = String(nameOrEmail || '').trim();
       return clean ? clean.charAt(0).toUpperCase() : 'P';
+    }
+
+    function ensurePostIds(list) {
+      return (Array.isArray(list) ? list : []).map((p, i) => ({
+        ...p,
+        id: String(p?.id ?? p?.post_id ?? `post_${i}_${Date.parse(p?.created_at || '') || i}`),
+        pinned: false
+      }));
     }
 
     function withCacheBust(url, ver) {
@@ -1058,14 +1076,14 @@
       try {
         const raw = localStorage.getItem(POSTS_CACHE_KEY);
         const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
+        return ensurePostIds(Array.isArray(list) ? list : []);
       } catch (_) {
         return [];
       }
     }
 
     function saveCachedPosts(list) {
-      try { localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+      try { localStorage.setItem(POSTS_CACHE_KEY, JSON.stringify(ensurePostIds(list))); } catch (_) {}
     }
 
     async function loadNeonPosts() {
@@ -1079,16 +1097,17 @@
       const list = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
       if (list.length) {
         const localMap = new Map(readCachedPosts().map((p) => [String(p.id), p]));
-        posts = list.map((row) => {
-          const local = localMap.get(String(row.id));
+        posts = ensurePostIds(list.map((row) => {
+          const rid = String(row?.id ?? row?.post_id ?? '');
+          const local = localMap.get(rid);
           return {
             ...row,
-            pinned: typeof local?.pinned === 'boolean' ? local.pinned : Boolean(row.pinned ?? row.is_pinned),
+            pinned: false,
             userReaction: local?.userReaction ?? row.userReaction ?? null,
             loveCount: Math.max(Number(local?.loveCount ?? 0), Number(row.loveCount ?? row.love_count ?? 0)),
             dislikeCount: Math.max(Number(local?.dislikeCount ?? 0), Number(row.dislikeCount ?? row.dislike_count ?? 0))
           };
-        });
+        }));
         saveCachedPosts(posts);
       }
       renderFeed();
@@ -1099,8 +1118,7 @@
       const empty = document.getElementById('emptyState');
       if (!list || !empty) return;
 
-      const ordered = (Array.isArray(posts) ? posts : []).slice().sort((a, b) => {
-        if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+      const ordered = ensurePostIds(posts).slice().sort((a, b) => {
         return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
       });
 
@@ -1114,7 +1132,7 @@
       ordered.forEach((p, idx) => {
         const el = document.createElement('article');
         el.className = 'post-card';
-        el.dataset.postId = String(p.id ?? idx);
+        el.dataset.postId = String(p.id);
 
         const authorInfo = resolvePostAuthor(p);
         const author = escapeHTML(authorInfo.name);
@@ -1128,7 +1146,6 @@
         const isLove = p.userReaction === 'love';
         const isDislike = p.userReaction === 'dislike';
         const createdTs = p.createdAt || p.created_at || Date.now();
-        const pinHtml = p.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned', 'Pinned'))}</span>` : '';
 
         let media = '';
         if (type === 'photo' && isSafeMediaUrl(mediaSrc)) {
@@ -1140,7 +1157,7 @@
           media = `<div class="audio-box"><audio src="${escapeHTML(mediaSrc)}" controls preload="metadata"></audio></div>`;
         }
 
-        const slotId = `postAvatar_${idx}_${String(p.id ?? idx).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const slotId = `postAvatar_${idx}_${String(p.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
         el.innerHTML = `
           <div class="post-head">
             <a class="author-wrap" href="${postHref}">
@@ -1151,12 +1168,11 @@
               <div class="post-meta">
                 <div class="author-name">${author}</div>
                 <div class="post-meta-sub">
-                  ${pinHtml}
                   <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
                 </div>
               </div>
             </a>
-            <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(p.id ?? idx)}" aria-label="Post options">
+            <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(p.id)}" aria-label="Post options">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
             </button>
           </div>
@@ -1164,16 +1180,16 @@
           ${media}
           <div class="post-actions">
             <div class="reaction-group">
-              <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(p.id ?? idx)}">
+              <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(p.id)}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 <span>${loveCount > 0 ? loveCount : ''}</span>
               </button>
-              <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(p.id ?? idx)}">
+              <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(p.id)}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
                 <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
               </button>
             </div>
-            <button type="button" class="comment-btn" data-post-id="${escapeHTML(p.id ?? idx)}" aria-label="Comments">
+            <button type="button" class="comment-btn" data-post-id="${escapeHTML(p.id)}" aria-label="Comments">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </button>
           </div>
@@ -1219,8 +1235,6 @@
 
       if (more) {
         activeMenuPostId = more.dataset.postId;
-        const post = posts.find((item) => String(item.id) === String(activeMenuPostId));
-        document.getElementById('pinOptionText').textContent = post?.pinned ? tr('unpinPost', 'Unpin post') : tr('pinPost', 'Pin post');
         postMenuSheet.classList.add('open');
         return;
       }
@@ -1228,16 +1242,6 @@
       if (comment) {
         location.href = `comments.html?postId=${encodeURIComponent(comment.dataset.postId || '')}`;
       }
-    });
-
-    document.getElementById('pinOptionBtn').addEventListener('click', () => {
-      const post = posts.find((item) => String(item.id) === String(activeMenuPostId));
-      if (!post) return;
-      post.pinned = !post.pinned;
-      saveCachedPosts(posts);
-      postMenuSheet.classList.remove('open');
-      renderFeed();
-      showToast(tr('saved', 'Saved'));
     });
 
     document.getElementById('editOptionBtn').addEventListener('click', () => {
