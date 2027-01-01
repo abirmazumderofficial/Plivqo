@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
   <title>Plivqo — Create post</title>
 
-  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before first paint -->
+  <!-- Plivqo Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before first paint -->
   <style id="plivqo-flash-blocker">
     html, body { background: #202124 !important; color-scheme: dark; }
     html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
@@ -17,7 +17,7 @@
       var theme = 'dark';
       var foundTheme = false;
       try {
-        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        var tKeys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
         for (var i = 0; i < tKeys.length; i++) {
           var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
           if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
@@ -32,7 +32,7 @@
       var rtlSet = { ar: 1 };
       var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
       try {
-        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+        var lKeys = ['plivqo_lang', 'plivqo_language', 'plivqo_lang_code', 'lang', 'language'];
         for (var j = 0; j < lKeys.length; j++) {
           var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
           if (lv) {
@@ -241,11 +241,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .change-photo-btn {
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .change-photo-btn,
+    .enhance-toggle-btn {
       height: 38px;
       padding: 0 14px;
       border-radius: 999px;
@@ -260,7 +268,14 @@
       gap: 7px;
     }
 
-    .change-photo-btn.show { display: inline-flex; }
+    .change-photo-btn.show,
+    .enhance-toggle-btn.show { display: inline-flex; }
+
+    .enhance-toggle-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
 
     .meta-pill {
       display: inline-flex;
@@ -357,13 +372,22 @@
     </div>
 
     <div class="actions-row">
-      <button type="button" class="change-photo-btn" id="changePhotoBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-          <polyline points="21 3 21 9 15 9"></polyline>
-        </svg>
-        <span data-i18n="changePhoto">Change photo</span>
-      </button>
+      <div class="action-group">
+        <button type="button" class="change-photo-btn" id="changePhotoBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span data-i18n="changePhoto">Change photo</span>
+        </button>
+
+        <button type="button" class="enhance-toggle-btn active" id="enhanceToggleBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 4.1L18 9l-4.1 1.9L12 15l-1.9-4.1L6 9l4.1-1.9L12 3z"></path>
+          </svg>
+          <span data-i18n="autoEnhance">Auto enhance</span>
+        </button>
+      </div>
 
       <div class="meta-pill" id="fileMeta" style="display:none;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -391,7 +415,7 @@
     <span id="toastText"></span>
   </div>
 
-  <!-- 10-Language AutroI18n -->
+  <!-- 10-Language PlivqoI18n -->
   <script>
     (() => {
       const LANGS = {
@@ -463,8 +487,8 @@
         }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
-      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'plivqo_lang_code', 'lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       let pageDict = {};
       let channel = null;
 
@@ -536,8 +560,8 @@
 
       const emitChange = (code) => {
         const detail = { code, lang: code, label: LANGS[code] || 'English' };
-        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('plivqo:lang-updated', { detail }));
       };
 
       const setLang = (code) => {
@@ -578,84 +602,104 @@
         LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
         registerPageDict, registerPage: registerPageDict
       };
-      window.AutroI18n = api;
-      window.AutroI18N = api;
+      window.PlivqoI18n = api;
+      window.PlivqoI18N = api;
     })();
   </script>
 
-  <!-- Page Logic: Upload + Save into plivqo_posts_v1 (synced with own-profile.html & post.html) + post-published.mp3 -->
+  <!-- Page Logic: Auto Enhance + Smart Compress + Upload + Save into plivqo_posts_v1 -> own-profile.html -->
   <script>
     (() => {
-      window.AutroI18n.registerPageDict({
+      window.PlivqoI18n.registerPageDict({
         en: {
           backToCreateVideo: 'Back to create video', createPost: 'Create post', publish: 'Publish',
           selectedPhotoAlt: 'Selected photo', pickGalleryPhoto: 'Select photo from gallery',
-          changePhoto: 'Change photo', imagesOnly: 'Only gallery images are allowed.',
-          tooLarge: 'Image must be 6 MB or smaller.', uploading: 'Publishing...',
-          uploaded: 'Published', uploadFailed: 'Upload failed'
+          changePhoto: 'Change photo', autoEnhance: 'Auto enhance', enhancing: 'Enhancing & optimizing...',
+          optimizedSaved: 'Enhanced & compressed ({saved}% smaller)',
+          imagesOnly: 'Only gallery images are allowed.',
+          tooLarge: 'Image must be 12 MB or smaller.', uploading: 'Publishing...',
+          uploaded: 'Published to profile', uploadFailed: 'Upload failed'
         },
         bn: {
           backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন', createPost: 'পোস্ট তৈরি করুন', publish: 'পাবলিশ',
           selectedPhotoAlt: 'নির্বাচিত ছবি', pickGalleryPhoto: 'গ্যালারি থেকে ছবি নির্বাচন করুন',
-          changePhoto: 'ছবি পরিবর্তন', imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
-          tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।', uploading: 'পাবলিশ হচ্ছে...',
-          uploaded: 'পাবলিশ হয়েছে', uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+          changePhoto: 'ছবি পরিবর্তন', autoEnhance: 'অটো এনহ্যান্স', enhancing: 'এনহ্যান্স ও সাইজ কমানো হচ্ছে...',
+          optimizedSaved: 'এনহ্যান্স ও কমপ্রেসড ({saved}% সাইজ কমেছে)',
+          imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
+          tooLarge: 'ছবির সাইজ ১২ MB বা তার কম হতে হবে।', uploading: 'পাবলিশ হচ্ছে...',
+          uploaded: 'প্রোফাইলে পাবলিশ হয়েছে', uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
         },
         hi: {
           backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं', createPost: 'पोस्ट बनाएं', publish: 'प्रकाशित करें',
           selectedPhotoAlt: 'चयनित फ़ोटो', pickGalleryPhoto: 'गैलरी से फ़ोटो चुनें',
-          changePhoto: 'फ़ोटो बदलें', imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
-          tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।', uploading: 'प्रकाशित हो रहा है...',
-          uploaded: 'प्रकाशित हुआ', uploadFailed: 'अपलोड विफल रहा'
+          changePhoto: 'फ़ोटो बदलें', autoEnhance: 'ऑटो एन्हांस', enhancing: 'एन्हांस और कंप्रेस हो रहा है...',
+          optimizedSaved: 'एन्हांस और कंप्रेस्ड ({saved}% छोटा)',
+          imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
+          tooLarge: 'छवि 12 MB या उससे छोटी होनी चाहिए।', uploading: 'प्रकाशित हो रहा है...',
+          uploaded: 'प्रोफ़ाइल में प्रकाशित हुआ', uploadFailed: 'अपलोड विफल रहा'
         },
         ar: {
           backToCreateVideo: 'العودة إلى إنشاء الفيديو', createPost: 'إنشاء منشور', publish: 'نشر',
           selectedPhotoAlt: 'الصورة المحددة', pickGalleryPhoto: 'اختر صورة من المعرض',
-          changePhoto: 'تغيير الصورة', imagesOnly: 'يُسمح بصور المعرض فقط.',
-          tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.', uploading: 'جارٍ النشر...',
-          uploaded: 'تم النشر', uploadFailed: 'فشل الرفع'
+          changePhoto: 'تغيير الصورة', autoEnhance: 'تحسين تلقائي', enhancing: 'جارٍ التحسين والضغط...',
+          optimizedSaved: 'تم التحسين والضغط (أصغر بنسبة {saved}%)',
+          imagesOnly: 'يُسمح بصور المعرض فقط.',
+          tooLarge: 'يجب أن يكون حجم الصورة 12 ميجابايت أو أقل.', uploading: 'جارٍ النشر...',
+          uploaded: 'تم النشر في الملف الشخصي', uploadFailed: 'فشل الرفع'
         },
         es: {
           backToCreateVideo: 'Volver a crear video', createPost: 'Crear publicación', publish: 'Publicar',
           selectedPhotoAlt: 'Foto seleccionada', pickGalleryPhoto: 'Seleccionar foto de la galería',
-          changePhoto: 'Cambiar foto', imagesOnly: 'Solo se permiten imágenes de la galería.',
-          tooLarge: 'La imagen debe pesar 6 MB o menos.', uploading: 'Publicando...',
-          uploaded: 'Publicado', uploadFailed: 'Error al subir'
+          changePhoto: 'Cambiar foto', autoEnhance: 'Auto mejora', enhancing: 'Mejorando y optimizando...',
+          optimizedSaved: 'Mejorada y comprimida ({saved}% menos)',
+          imagesOnly: 'Solo se permiten imágenes de la galería.',
+          tooLarge: 'La imagen debe pesar 12 MB o menos.', uploading: 'Publicando...',
+          uploaded: 'Publicado en el perfil', uploadFailed: 'Error al subir'
         },
         fr: {
           backToCreateVideo: 'Retour à créer une vidéo', createPost: 'Créer une publication', publish: 'Publier',
           selectedPhotoAlt: 'Photo sélectionnée', pickGalleryPhoto: 'Choisir une photo dans la galerie',
-          changePhoto: 'Changer la photo', imagesOnly: 'Seules les images de la galerie sont autorisées.',
-          tooLarge: 'L’image doit faire 6 Mo maximum.', uploading: 'Publication...',
-          uploaded: 'Publié', uploadFailed: 'Échec du téléversement'
+          changePhoto: 'Changer la photo', autoEnhance: 'Amélioration auto', enhancing: 'Amélioration et compression...',
+          optimizedSaved: 'Améliorée et compressée (-{saved}%)',
+          imagesOnly: 'Seules les images de la galerie sont autorisées.',
+          tooLarge: 'L’image doit faire 12 Mo maximum.', uploading: 'Publication...',
+          uploaded: 'Publié sur le profil', uploadFailed: 'Échec du téléversement'
         },
         de: {
           backToCreateVideo: 'Zurück zu Video erstellen', createPost: 'Beitrag erstellen', publish: 'Veröffentlichen',
           selectedPhotoAlt: 'Ausgewähltes Foto', pickGalleryPhoto: 'Foto aus Galerie wählen',
-          changePhoto: 'Foto ändern', imagesOnly: 'Nur Galeriebilder sind erlaubt.',
-          tooLarge: 'Das Bild darf maximal 6 MB groß sein.', uploading: 'Wird veröffentlicht...',
-          uploaded: 'Veröffentlicht', uploadFailed: 'Upload fehlgeschlagen'
+          changePhoto: 'Foto ändern', autoEnhance: 'Auto-Optimierung', enhancing: 'Wird verbessert & komprimiert...',
+          optimizedSaved: 'Verbessert & komprimiert ({saved}% kleiner)',
+          imagesOnly: 'Nur Galeriebilder sind erlaubt.',
+          tooLarge: 'Das Bild darf maximal 12 MB groß sein.', uploading: 'Wird veröffentlicht...',
+          uploaded: 'Im Profil veröffentlicht', uploadFailed: 'Upload fehlgeschlagen'
         },
         pt: {
           backToCreateVideo: 'Voltar para criar vídeo', createPost: 'Criar publicação', publish: 'Publicar',
           selectedPhotoAlt: 'Foto selecionada', pickGalleryPhoto: 'Escolher foto da galeria',
-          changePhoto: 'Trocar foto', imagesOnly: 'Apenas imagens da galeria são permitidas.',
-          tooLarge: 'A imagem deve ter no máximo 6 MB.', uploading: 'Publicando...',
-          uploaded: 'Publicado', uploadFailed: 'Falha no envio'
+          changePhoto: 'Trocar foto', autoEnhance: 'Melhoria auto', enhancing: 'Melhorando e comprimindo...',
+          optimizedSaved: 'Melhorada e comprimida ({saved}% menor)',
+          imagesOnly: 'Apenas imagens da galeria são permitidas.',
+          tooLarge: 'A imagem deve ter no máximo 12 MB.', uploading: 'Publicando...',
+          uploaded: 'Publicado no perfil', uploadFailed: 'Falha no envio'
         },
         ru: {
           backToCreateVideo: 'Назад к созданию видео', createPost: 'Создать пост', publish: 'Опубликовать',
           selectedPhotoAlt: 'Выбранное фото', pickGalleryPhoto: 'Выберите фото из галереи',
-          changePhoto: 'Изменить фото', imagesOnly: 'Разрешены только фото из галереи.',
-          tooLarge: 'Размер фото должен быть не более 6 МБ.', uploading: 'Публикация...',
-          uploaded: 'Опубликовано', uploadFailed: 'Ошибка загрузки'
+          changePhoto: 'Изменить фото', autoEnhance: 'Автоулучшение', enhancing: 'Улучшение и сжатие...',
+          optimizedSaved: 'Улучшено и сжато (на {saved}% меньше)',
+          imagesOnly: 'Разрешены только фото из галереи.',
+          tooLarge: 'Размер фото должен быть не более 12 МБ.', uploading: 'Публикация...',
+          uploaded: 'Опубликовано в профиле', uploadFailed: 'Ошибка загрузки'
         },
         ja: {
           backToCreateVideo: '動画作成に戻る', createPost: '投稿を作成', publish: '公開',
           selectedPhotoAlt: '選択された写真', pickGalleryPhoto: 'ギャラリーから写真を選択',
-          changePhoto: '写真を変更', imagesOnly: 'ギャラリーの画像のみ許可されています。',
-          tooLarge: '画像は6MB以下にしてください。', uploading: '公開中...',
-          uploaded: '公開しました', uploadFailed: 'アップロードに失敗しました'
+          changePhoto: '写真を変更', autoEnhance: '自動補正', enhancing: '補正・圧縮中...',
+          optimizedSaved: '補正・圧縮完了（{saved}%削減）',
+          imagesOnly: 'ギャラリーの画像のみ許可されています。',
+          tooLarge: '画像は12MB以下にしてください。', uploading: '公開中...',
+          uploaded: 'プロフィールに公開しました', uploadFailed: 'アップロードに失敗しました'
         }
       });
 
@@ -664,10 +708,10 @@
       const POSTS_STORAGE_KEY = 'plivqo_posts_v1';
       const NEON_USER_KEY = 'plivqo_neon_user';
       const TAB_STORAGE_KEY = 'plivqo_profile_active_tab_v1';
-      const POST_PAGE_URL = window.PLIVQO_POST_PAGE_URL || 'post.html';
+      const PROFILE_PAGE_URL = window.PLIVQO_PROFILE_PAGE_URL || 'own-profile.html';
       const PUBLISHED_SOUND_SRC = 'sounds/post-published.mp3';
       const REDIRECT_DELAY_MS = 450;
-      const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+      const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
       const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
       const publishedAudio = new Audio(PUBLISHED_SOUND_SRC);
@@ -686,6 +730,7 @@
       const galleryInput = document.getElementById('galleryInput');
       const previewImg = document.getElementById('previewImg');
       const changePhotoBtn = document.getElementById('changePhotoBtn');
+      const enhanceToggleBtn = document.getElementById('enhanceToggleBtn');
       const publishBtn = document.getElementById('publishBtn');
       const fileMeta = document.getElementById('fileMeta');
       const fileSizeText = document.getElementById('fileSizeText');
@@ -694,7 +739,9 @@
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
 
-      let selectedFile = null;
+      let originalFile = null;
+      let processedFile = null;
+      let autoEnhanceEnabled = true;
       let objectUrl = '';
       let isUploading = false;
 
@@ -712,7 +759,7 @@
         }
       }
 
-      function savePostToLocal(postObj) {
+      function savePostToOwnProfile(postObj) {
         try {
           const raw = localStorage.getItem(POSTS_STORAGE_KEY);
           const list = raw ? JSON.parse(raw) : [];
@@ -739,7 +786,7 @@
         toastText.textContent = msg;
         toast.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2100);
       }
 
       function setStatus(msg, mode = 'idle') {
@@ -778,9 +825,138 @@
         }
       }
 
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      function applySoftUnsharpMask(ctx, width, height, amount = 0.25) {
+        try {
+          const srcData = ctx.getImageData(0, 0, width, height);
+          const blurCanvas = document.createElement('canvas');
+          blurCanvas.width = width;
+          blurCanvas.height = height;
+          const bctx = blurCanvas.getContext('2d');
+          bctx.filter = 'blur(1px)';
+          bctx.drawImage(ctx.canvas, 0, 0, width, height);
+          const blurData = bctx.getImageData(0, 0, width, height);
+
+          const dst = srcData.data;
+          const blr = blurData.data;
+          for (let i = 0; i < dst.length; i += 4) {
+            dst[i] = Math.max(0, Math.min(255, dst[i] + (dst[i] - blr[i]) * amount));
+            dst[i + 1] = Math.max(0, Math.min(255, dst[i + 1] + (dst[i + 1] - blr[i + 1]) * amount));
+            dst[i + 2] = Math.max(0, Math.min(255, dst[i + 2] + (dst[i + 2] - blr[i + 2]) * amount));
+          }
+          ctx.putImageData(srcData, 0, 0);
+        } catch (_) {}
+      }
+
+      async function enhanceAndCompressImage(file, shouldEnhance) {
+        if (file.type === 'image/gif' && !shouldEnhance) return file;
+
+        const img = await loadImageFromFile(file);
+        const maxSide = 1600;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+
+        if (Math.max(w, h) > maxSide) {
+          const ratio = maxSide / Math.max(w, h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        if (shouldEnhance) {
+          ctx.filter = 'contrast(1.08) saturate(1.12) brightness(1.03)';
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        ctx.filter = 'none';
+
+        if (shouldEnhance && w * h <= 2600000) {
+          applySoftUnsharpMask(ctx, w, h, 0.22);
+        }
+
+        const outputType = file.type === 'image/png' && file.size < 450 * 1024 ? 'image/png' : 'image/webp';
+        let quality = 0.82;
+        let blob = await new Promise((res) => canvas.toBlob(res, outputType, quality));
+
+        if (!blob || outputType === 'image/webp' && blob.size === 0) {
+          blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
+        }
+
+        if (blob && blob.size > 1.2 * 1024 * 1024) {
+          const lowerBlob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.74));
+          if (lowerBlob && lowerBlob.size < blob.size) blob = lowerBlob;
+        }
+
+        if (!blob || blob.size >= file.size) {
+          return file;
+        }
+
+        const ext = blob.type === 'image/webp' ? 'webp' : (blob.type === 'image/png' ? 'png' : 'jpg');
+        const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
+        return new File([blob], `${baseName}_plivqo.${ext}`, { type: blob.type, lastModified: Date.now() });
+      }
+
+      async function processSelectedPhoto() {
+        if (!originalFile) return;
+        publishBtn.disabled = true;
+        changePhotoBtn.disabled = true;
+        enhanceToggleBtn.disabled = true;
+        setStatus(window.PlivqoI18n.t('enhancing'), 'loading');
+
+        try {
+          processedFile = await enhanceAndCompressImage(originalFile, autoEnhanceEnabled);
+          resetPreviewUrl();
+          objectUrl = URL.createObjectURL(processedFile);
+          previewImg.src = objectUrl;
+          galleryBox.classList.add('has-image');
+          changePhotoBtn.classList.add('show');
+          enhanceToggleBtn.classList.add('show');
+
+          const savedPct = Math.max(0, Math.round((1 - processedFile.size / originalFile.size) * 100));
+          fileSizeText.textContent = `${formatSize(originalFile.size)} → ${formatSize(processedFile.size)}`;
+          fileMeta.style.display = 'inline-flex';
+          setStatus(window.PlivqoI18n.t('optimizedSaved', { saved: savedPct }), 'success');
+        } catch (_) {
+          processedFile = originalFile;
+          resetPreviewUrl();
+          objectUrl = URL.createObjectURL(originalFile);
+          previewImg.src = objectUrl;
+          galleryBox.classList.add('has-image');
+          changePhotoBtn.classList.add('show');
+          enhanceToggleBtn.classList.add('show');
+          fileSizeText.textContent = formatSize(originalFile.size);
+          fileMeta.style.display = 'inline-flex';
+          setStatus('');
+        } finally {
+          publishBtn.disabled = false;
+          changePhotoBtn.disabled = false;
+          enhanceToggleBtn.disabled = false;
+        }
+      }
+
       async function uploadMediaToApi(file) {
         const formData = new FormData();
-        formData.append('file', file, file.name || `upload_${Date.now()}.jpg`);
+        formData.append('file', file, file.name || `upload_${Date.now()}.webp`);
         formData.append('type', 'image');
         formData.append('provider', 'auto');
 
@@ -796,20 +972,21 @@
 
         if (!res.ok || !data?.ok || !data?.url || !/^https?:\/\//i.test(data.url)) {
           const detail = data?.error || rawText.slice(0, 160) || `HTTP ${res.status}`;
-          throw new Error(`${window.AutroI18n.t('uploadFailed')} (${res.status}): ${detail}`);
+          throw new Error(`${window.PlivqoI18n.t('uploadFailed')} (${res.status}): ${detail}`);
         }
         return data;
       }
 
-      function redirectToPostPage(uploadedMeta) {
+      function redirectToOwnProfile(uploadedMeta) {
         try {
           const serialized = JSON.stringify(uploadedMeta);
           sessionStorage.setItem('plivqo_last_uploaded_media', serialized);
           localStorage.setItem('plivqo_last_uploaded_media', serialized);
+          localStorage.setItem(TAB_STORAGE_KEY, 'post');
         } catch (_) {}
 
-        const target = new URL(POST_PAGE_URL, window.location.href);
-        target.searchParams.set('media', uploadedMeta.url);
+        const target = new URL(PROFILE_PAGE_URL, window.location.href);
+        target.searchParams.set('tab', 'post');
         window.location.replace(target.toString());
       }
 
@@ -822,43 +999,43 @@
       });
       changePhotoBtn.addEventListener('click', openGallery);
 
-      galleryInput.addEventListener('change', () => {
+      enhanceToggleBtn.addEventListener('click', () => {
+        if (!originalFile || isUploading) return;
+        autoEnhanceEnabled = !autoEnhanceEnabled;
+        enhanceToggleBtn.classList.toggle('active', autoEnhanceEnabled);
+        processSelectedPhoto();
+      });
+
+      galleryInput.addEventListener('change', async () => {
         const file = galleryInput.files && galleryInput.files[0];
         if (!file) return;
 
         const mime = String(file.type || '').toLowerCase();
         if (!ALLOWED_MIMES.has(mime)) {
-          showToast(window.AutroI18n.t('imagesOnly'));
+          showToast(window.PlivqoI18n.t('imagesOnly'));
           return;
         }
         if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
-          showToast(window.AutroI18n.t('tooLarge'));
+          showToast(window.PlivqoI18n.t('tooLarge'));
           return;
         }
 
-        resetPreviewUrl();
-        objectUrl = URL.createObjectURL(file);
-        selectedFile = file;
-
-        previewImg.src = objectUrl;
-        galleryBox.classList.add('has-image');
-        changePhotoBtn.classList.add('show');
-        fileSizeText.textContent = formatSize(file.size);
-        fileMeta.style.display = 'inline-flex';
-        publishBtn.disabled = false;
-        setStatus('');
+        originalFile = file;
+        await processSelectedPhoto();
       });
 
       publishBtn.addEventListener('click', async () => {
-        if (!selectedFile || isUploading) return;
+        const fileToUpload = processedFile || originalFile;
+        if (!fileToUpload || isUploading) return;
 
         isUploading = true;
         publishBtn.disabled = true;
         changePhotoBtn.disabled = true;
-        setStatus(window.AutroI18n.t('uploading'), 'loading');
+        enhanceToggleBtn.disabled = true;
+        setStatus(window.PlivqoI18n.t('uploading'), 'loading');
 
         try {
-          const uploaded = await uploadMediaToApi(selectedFile);
+          const uploaded = await uploadMediaToApi(fileToUpload);
           const user = readNeonUser();
           const now = Date.now();
           const caption = captionInput.value.trim();
@@ -874,7 +1051,8 @@
             image_url: uploaded.url,
             media_url: uploaded.url,
             thumb_url: uploaded.url,
-            href: POST_PAGE_URL,
+            href: PROFILE_PAGE_URL,
+            enhanced: autoEnhanceEnabled,
             pinned: false,
             userReaction: null,
             loveCount: 0,
@@ -883,7 +1061,7 @@
             created_at: new Date(now).toISOString()
           };
 
-          savePostToLocal(newPost);
+          savePostToOwnProfile(newPost);
           await syncPostToApi(newPost);
 
           const mediaMeta = {
@@ -893,27 +1071,28 @@
             kind: uploaded.kind || 'image',
             file_id: uploaded.file_id || '',
             public_id: uploaded.public_id || '',
-            bytes: uploaded.bytes || selectedFile.size,
+            bytes: uploaded.bytes || fileToUpload.size,
             uploaded_at: now
           };
 
           playPublishedSound();
-          setStatus(window.AutroI18n.t('uploaded'), 'success');
-          showToast(window.AutroI18n.t('uploaded'));
+          setStatus(window.PlivqoI18n.t('uploaded'), 'success');
+          showToast(window.PlivqoI18n.t('uploaded'));
 
           setTimeout(() => {
-            redirectToPostPage(mediaMeta);
+            redirectToOwnProfile(mediaMeta);
           }, REDIRECT_DELAY_MS);
         } catch (err) {
-          setStatus(err && err.message ? err.message : window.AutroI18n.t('uploadFailed'), 'error');
+          setStatus(err && err.message ? err.message : window.PlivqoI18n.t('uploadFailed'), 'error');
           isUploading = false;
-          publishBtn.disabled = !selectedFile;
-          changePhotoBtn.disabled = !selectedFile;
+          publishBtn.disabled = !fileToUpload;
+          changePhotoBtn.disabled = !fileToUpload;
+          enhanceToggleBtn.disabled = !fileToUpload;
         }
       });
 
       window.addEventListener('pagehide', resetPreviewUrl);
-      window.AutroI18n.applyDOM();
+      window.PlivqoI18n.applyDOM();
     })();
   </script>
 </body>
