@@ -139,34 +139,14 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand {
-      font-size: 1.35rem;
+    .feed-title {
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--text);
-      text-decoration: none;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       white-space: nowrap;
-    }
-
-    .feed-badge {
-      display: inline-flex;
-      align-items: center;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
+      user-select: none;
     }
 
     .top-actions {
@@ -561,10 +541,7 @@
 
   <!-- Top Bar -->
   <header class="topbar">
-    <div class="brand-wrap">
-      <a href="index.html" class="brand">Plivqo</a>
-      <span class="feed-badge" data-i18n="feedTitle">Feed</span>
-    </div>
+    <h1 class="feed-title" data-i18n="feedTitle">Feed</h1>
 
     <div class="top-actions">
       <a href="search.html" class="icon-link" id="searchLink" aria-label="Search" data-i18n-aria="search">
@@ -780,7 +757,7 @@
 
       const applyDOM = () => {
         applyDir(getCode());
-        document.title = t('feedTitle', { default: 'Feed' });
+        document.title = t('feedTitle', 'Feed');
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k);
@@ -1257,7 +1234,7 @@
       postMenuSheet.classList.remove('open');
       const shareUrl = new URL(`post.html?postId=${encodeURIComponent(activeMenuPostId || '')}`, location.origin).toString();
       if (navigator.share) {
-        try { await navigator.share({ title: 'Plivqo Post', url: shareUrl }); return; } catch (_) {}
+        try { await navigator.share({ title: 'Feed', url: shareUrl }); return; } catch (_) {}
       }
       try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
       showToast(tr('copied', 'Link copied'));
