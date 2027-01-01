@@ -117,7 +117,7 @@
       padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
     }
 
-    /* Top Bar: < own-profile.html + Edit profile (No search, No 3-dot) */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -168,7 +168,7 @@
     .banner-wrap {
       position: relative;
       width: 100%;
-      height: 164px;
+      height: 176px;
       background: var(--surface);
       overflow: hidden;
     }
@@ -192,7 +192,7 @@
       height: 38px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(0, 0, 0, 0.58);
+      background: rgba(0, 0, 0, 0.62);
       color: #FFFFFF;
       display: grid;
       place-items: center;
@@ -207,7 +207,7 @@
 
     .avatar-center-wrap {
       position: relative;
-      margin: -46px auto 12px;
+      margin: -48px auto 12px;
       width: 96px;
       height: 96px;
       z-index: 10;
@@ -250,7 +250,7 @@
       inset: 0;
       border-radius: 999px;
       border: none;
-      background: rgba(0, 0, 0, 0.34);
+      background: rgba(0, 0, 0, 0.36);
       color: #FFFFFF;
       display: grid;
       place-items: center;
@@ -502,7 +502,7 @@
   </header>
 
   <main class="container">
-    <!-- Cover Banner -->
+    <!-- Cover Banner (Replace-only via camera/edit icon) -->
     <div class="banner-wrap" id="bannerWrap">
       <img class="banner-img" id="bannerImg" alt="Cover" />
       <button type="button" class="cover-edit-btn" id="coverBtn" aria-label="Change cover photo">
@@ -513,7 +513,7 @@
       </button>
     </div>
 
-    <!-- Centered Profile Avatar with Camera -->
+    <!-- Centered Profile Avatar with Camera (Replace-only) -->
     <div class="avatar-center-wrap">
       <div class="avatar-slot" id="profileAvatarSlot">
         <span class="avatar-initial" id="profileAvatarInitial">P</span>
@@ -527,7 +527,7 @@
       </button>
     </div>
 
-    <!-- Editable Profile Rows (Name, Username, Profile link, Bio) -->
+    <!-- Editable Profile Rows -->
     <section class="field-list">
       <button type="button" class="field-row" id="editNameRow">
         <div>
@@ -583,11 +583,11 @@
     </section>
   </main>
 
-  <!-- Gallery Pickers -->
-  <input type="file" id="avatarInput" accept="image/*" hidden />
-  <input type="file" id="coverInput" accept="image/*" hidden />
+  <!-- Camera/Gallery Replacement Pickers (No remove option) -->
+  <input type="file" id="avatarInput" accept="image/*" capture="user" hidden />
+  <input type="file" id="coverInput" accept="image/*" capture="environment" hidden />
 
-  <!-- Bottom Sheet Editor (Name / Username / Bio) -->
+  <!-- Bottom Sheet Editor -->
   <div class="sheet-backdrop" id="editorSheet">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -616,7 +616,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Bottom Navigation -->
+  <!-- Bottom Navigation (Synced Avatar & No Remove) -->
   <nav class="bottom-nav" aria-label="Primary">
     <a href="own-profile.html" class="nav-item active" id="navProfile">
       <span class="nav-avatar-slot" id="navProfileAvatar">
@@ -672,6 +672,7 @@
           cooldownMsg: 'You can change this again in {days} day(s).',
           invalidName: 'Please enter a valid name.',
           invalidUsername: 'Username must be 3–30 chars (a-z, 0-9, _, .).',
+          photoLocked: 'Photos cannot be removed; use camera to replace.',
           copied: 'Profile link copied', saved: 'Saved'
         },
         bn: {
@@ -685,6 +686,7 @@
           cooldownMsg: '{days} দিন পর আবার পরিবর্তন করতে পারবেন।',
           invalidName: 'সঠিক নাম লিখুন।',
           invalidUsername: 'ইউজারনেম ৩–৩০ অক্ষরের হতে হবে (a-z, 0-9, _, .)।',
+          photoLocked: 'ছবি রিমুভ করা যাবে না; ক্যামেরা থেকে পরিবর্তন করুন।',
           copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে', saved: 'সেভ হয়েছে'
         },
         hi: {
@@ -698,6 +700,7 @@
           cooldownMsg: '{days} दिन बाद फिर बदल सकेंगे।',
           invalidName: 'कृपया सही नाम दर्ज करें।',
           invalidUsername: 'यूज़रनेम 3–30 अक्षरों का होना चाहिए (a-z, 0-9, _, .)।',
+          photoLocked: 'फ़ोटो हटाई नहीं जा सकती; कैमरे से बदलें।',
           copied: 'लिंक कॉपी किया गया', saved: 'सहेजा गया'
         },
         ar: {
@@ -711,6 +714,7 @@
           cooldownMsg: 'يمكنك التغيير مرة أخرى بعد {days} يوم.',
           invalidName: 'يرجى إدخال اسم صحيح.',
           invalidUsername: 'يجب أن يكون اسم المستخدم من 3 إلى 30 حرفًا.',
+          photoLocked: 'لا يمكن إزالة الصور؛ استخدم الكاميرا للتغيير.',
           copied: 'تم نسخ الرابط', saved: 'تم الحفظ'
         },
         es: {
@@ -724,6 +728,7 @@
           cooldownMsg: 'Podrás cambiarlo de nuevo en {days} día(s).',
           invalidName: 'Ingresa un nombre válido.',
           invalidUsername: 'El usuario debe tener entre 3 y 30 caracteres.',
+          photoLocked: 'Las fotos no se pueden eliminar; usa la cámara.',
           copied: 'Enlace copiado', saved: 'Guardado'
         },
         fr: {
@@ -737,6 +742,7 @@
           cooldownMsg: 'Modification possible dans {days} jour(s).',
           invalidName: 'Veuillez entrer un nom valide.',
           invalidUsername: 'Le nom d’utilisateur doit contenir 3 à 30 caractères.',
+          photoLocked: 'Suppression impossible ; utilisez la caméra.',
           copied: 'Lien copié', saved: 'Enregistré'
         },
         de: {
@@ -750,6 +756,7 @@
           cooldownMsg: 'Erneut möglich in {days} Tag(en).',
           invalidName: 'Bitte einen gültigen Namen eingeben.',
           invalidUsername: 'Der Benutzername muss 3–30 Zeichen lang sein.',
+          photoLocked: 'Fotos können nicht gelöscht werden; Kamera nutzen.',
           copied: 'Link kopiert', saved: 'Gespeichert'
         },
         pt: {
@@ -763,6 +770,7 @@
           cooldownMsg: 'Disponível novamente em {days} dia(s).',
           invalidName: 'Digite um nome válido.',
           invalidUsername: 'O usuário deve ter de 3 a 30 caracteres.',
+          photoLocked: 'Fotos não podem ser removidas; use a câmera.',
           copied: 'Link copiado', saved: 'Salvo'
         },
         ru: {
@@ -776,6 +784,7 @@
           cooldownMsg: 'Повторно доступно через {days} дн.',
           invalidName: 'Введите корректное имя.',
           invalidUsername: 'Имя пользователя должно быть от 3 до 30 символов.',
+          photoLocked: 'Фото нельзя удалить; замените через камеру.',
           copied: 'Ссылка скопирована', saved: 'Сохранено'
         },
         ja: {
@@ -789,6 +798,7 @@
           cooldownMsg: 'あと{days}日で変更できます。',
           invalidName: '有効な名前を入力してください。',
           invalidUsername: 'ユーザー名は3〜30文字で入力してください。',
+          photoLocked: '写真は削除できません。カメラから変更してください。',
           copied: 'リンクをコピーしました', saved: '保存しました'
         }
       };
@@ -847,7 +857,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Editor + Same Name/Username Sync + 15-Day Cooldown -->
+  <!-- Plivqo Neon Profile Editor + Replace-Only Photo Guard + Nav Sync -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -955,20 +965,38 @@
         return '';
       }
 
+      // Replace-only media lock: never clears an existing image unless a new valid image replaces it
+      function lockReplaceOnlyPhoto(kind, nextUrl, fallbackExisting) {
+        const cleanNext = String(nextUrl || '').trim();
+        if (isSafeUrl(cleanNext)) return cleanNext;
+        return isSafeUrl(fallbackExisting) ? String(fallbackExisting).trim() : '';
+      }
+
       function applyAvatar(slot, url, name) {
         if (!slot) return;
         const initEl = slot.querySelector('.avatar-initial');
         const imgEl = slot.querySelector('img');
         if (initEl) initEl.textContent = getInitial(name);
-        if (!imgEl || !isSafeUrl(url)) {
-          if (imgEl) imgEl.removeAttribute('src');
-          slot.classList.remove('has-image');
-          return;
-        }
+
+        const safe = lockReplaceOnlyPhoto('avatar', url, slot.dataset.lockedUrl || '');
+        if (!safe || !imgEl) return;
+
+        slot.dataset.lockedUrl = safe;
         imgEl.onload = () => slot.classList.add('has-image');
-        imgEl.onerror = () => { imgEl.removeAttribute('src'); slot.classList.remove('has-image'); };
-        imgEl.src = url.trim();
+        imgEl.onerror = () => {
+          if (slot.classList.contains('has-image')) return;
+          slot.classList.remove('has-image');
+        };
+        imgEl.src = safe;
         if (imgEl.complete && imgEl.naturalWidth > 0) slot.classList.add('has-image');
+      }
+
+      function syncBottomNavPhotos(avatarUrl, name) {
+        const safeAvatar = lockReplaceOnlyPhoto('avatar', avatarUrl, state.avatar_url);
+        applyAvatar(navAvatarSlot, safeAvatar, name);
+        document.querySelectorAll('.bottom-nav .nav-avatar-slot, .bottom-nav .avatar-slot').forEach((slot) => {
+          applyAvatar(slot, safeAvatar, name);
+        });
       }
 
       function renderUI() {
@@ -981,34 +1009,51 @@
         profileLinkValue.textContent = `plivqo.vercel.app/${uname}`;
         bioValue.textContent = state.bio || '';
 
-        applyAvatar(avatarSlot, state.avatar_url, displayName);
-        applyAvatar(navAvatarSlot, state.avatar_url, displayName);
+        state.avatar_url = lockReplaceOnlyPhoto('avatar', state.avatar_url, '');
+        state.cover_url = lockReplaceOnlyPhoto('cover', state.cover_url, '');
 
-        if (isSafeUrl(state.cover_url)) {
-          bannerImg.src = state.cover_url.trim();
-          bannerWrap.classList.add('has-banner');
-        } else {
-          bannerImg.removeAttribute('src');
-          bannerWrap.classList.remove('has-banner');
+        applyAvatar(avatarSlot, state.avatar_url, displayName);
+        syncBottomNavPhotos(state.avatar_url, displayName);
+
+        if (state.cover_url) {
+          bannerImg.onload = () => bannerWrap.classList.add('has-banner');
+          bannerImg.src = state.cover_url;
+          if (bannerImg.complete && bannerImg.naturalWidth > 0) bannerWrap.classList.add('has-banner');
         }
       }
 
       function persistCache() {
         try {
+          const safeAvatar = lockReplaceOnlyPhoto('avatar', state.avatar_url, readStorageString(['plivqo_neon_avatar_url', 'plivqo_avatar_url']));
+          const safeCover = lockReplaceOnlyPhoto('cover', state.cover_url, readStorageString(['plivqo_neon_cover_url', 'plivqo_cover_url']));
+          state.avatar_url = safeAvatar;
+          state.cover_url = safeCover;
+
           const payload = {
             id: state.id || '',
             email: state.email || '',
             name: state.name || FALLBACK_NAME,
             username: state.username || FALLBACK_USERNAME,
             bio: state.bio || '',
-            avatar_url: state.avatar_url || '',
-            cover_url: state.cover_url || '',
+            avatar_url: safeAvatar,
+            cover_url: safeCover,
+            photo_locked: true,
             name_changed_at: Number(state.name_changed_at || 0),
             username_changed_at: Number(state.username_changed_at || 0)
           };
+
           localStorage.setItem('plivqo_neon_user', JSON.stringify(payload));
           localStorage.setItem('plivqo_neon_name', payload.name);
           localStorage.setItem('plivqo_neon_username', payload.username);
+
+          if (safeAvatar) {
+            localStorage.setItem('plivqo_neon_avatar_url', safeAvatar);
+            localStorage.setItem('plivqo_avatar_url', safeAvatar);
+          }
+          if (safeCover) {
+            localStorage.setItem('plivqo_neon_cover_url', safeCover);
+            localStorage.setItem('plivqo_cover_url', safeCover);
+          }
 
           const rawSession = localStorage.getItem('plivqo_user_session_v1');
           if (rawSession) {
@@ -1019,17 +1064,13 @@
                 id: payload.id || parsed.user?.id || '',
                 email: payload.email || parsed.user?.email || '',
                 name: payload.name,
-                username: payload.username
+                username: payload.username,
+                avatar_url: safeAvatar || parsed.user?.avatar_url || '',
+                cover_url: safeCover || parsed.user?.cover_url || ''
               };
               localStorage.setItem('plivqo_user_session_v1', JSON.stringify(parsed));
             }
           }
-
-          if (state.avatar_url) localStorage.setItem('plivqo_neon_avatar_url', state.avatar_url);
-          else localStorage.removeItem('plivqo_neon_avatar_url');
-
-          if (state.cover_url) localStorage.setItem('plivqo_neon_cover_url', state.cover_url);
-          else localStorage.removeItem('plivqo_neon_cover_url');
         } catch (_) {}
       }
 
@@ -1048,6 +1089,8 @@
               if (u.name) state.name = String(u.name).trim();
               if (u.username) state.username = sanitizeUsername(u.username);
               if (typeof u.bio === 'string') state.bio = u.bio;
+              state.avatar_url = lockReplaceOnlyPhoto('avatar', u.avatar_url || u.avatar, state.avatar_url);
+              state.cover_url = lockReplaceOnlyPhoto('cover', u.cover_url || u.banner_url, state.cover_url);
             }
           }
         } catch (_) {}
@@ -1067,12 +1110,11 @@
               name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
               username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
               bio: u.bio ?? state.bio ?? '',
-              avatar_url: u.avatar_url || u.avatar || u.photo_url || state.avatar_url || '',
-              cover_url: u.cover_url || u.banner_url || u.cover_image || u.cover || state.cover_url || '',
+              avatar_url: lockReplaceOnlyPhoto('avatar', u.avatar_url || u.avatar || u.photo_url, state.avatar_url),
+              cover_url: lockReplaceOnlyPhoto('cover', u.cover_url || u.banner_url || u.cover_image || u.cover, state.cover_url),
               name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
               username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
             };
-            if (u.name || u.username) break;
           } catch (_) {}
         }
 
@@ -1089,8 +1131,13 @@
 
         const directName = readStorageString(['plivqo_neon_name', 'plivqo_name', 'autro_name']);
         const directUser = readStorageString(['plivqo_neon_username', 'plivqo_username', 'autro_username']);
+        const directAvatar = readStorageString(['plivqo_neon_avatar_url', 'plivqo_avatar_url', 'autro_avatar_url', 'avatar_url']);
+        const directCover = readStorageString(['plivqo_neon_cover_url', 'plivqo_cover_url', 'autro_cover_url', 'cover_url']);
+
         if (directName) state.name = directName;
         if (directUser) state.username = sanitizeUsername(directUser);
+        state.avatar_url = lockReplaceOnlyPhoto('avatar', directAvatar, state.avatar_url);
+        state.cover_url = lockReplaceOnlyPhoto('cover', directCover, state.cover_url);
       }
 
       async function loadInitialUser() {
@@ -1103,7 +1150,7 @@
             if (!res.ok) continue;
             const d = await res.json();
             const u = extractUserObj(d);
-            if (u && (u.id || u.name || u.username || u.avatar_url)) {
+            if (u && (u.id || u.name || u.username || u.avatar_url || u.cover_url)) {
               state = {
                 ...state,
                 id: u.id || state.id,
@@ -1111,8 +1158,8 @@
                 name: String(u.name || u.full_name || state.name || FALLBACK_NAME).trim() || FALLBACK_NAME,
                 username: sanitizeUsername(u.username || state.username || FALLBACK_USERNAME),
                 bio: u.bio ?? state.bio ?? '',
-                avatar_url: u.avatar_url ?? u.avatar ?? u.photo_url ?? state.avatar_url ?? '',
-                cover_url: u.cover_url ?? u.banner_url ?? u.cover_image ?? u.cover ?? state.cover_url ?? '',
+                avatar_url: lockReplaceOnlyPhoto('avatar', u.avatar_url ?? u.avatar ?? u.photo_url, state.avatar_url),
+                cover_url: lockReplaceOnlyPhoto('cover', u.cover_url ?? u.banner_url ?? u.cover_image ?? u.cover, state.cover_url),
                 name_changed_at: Number(u.name_changed_at || state.name_changed_at || 0),
                 username_changed_at: Number(u.username_changed_at || state.username_changed_at || 0)
               };
@@ -1124,12 +1171,17 @@
         }
       }
 
-      // Gallery Auto-Save for Avatar & Cover
-      async function handleMediaPick(file, kind) {
-        if (!file) return;
+      // Camera/Gallery Replace-Only Handler (never removes existing photos)
+      async function handleMediaReplace(file, kind) {
+        if (!file) {
+          showToast(window.PlivqoI18n.t('photoLocked'));
+          return;
+        }
         const previewUrl = URL.createObjectURL(file);
-        if (kind === 'avatar') state.avatar_url = previewUrl;
-        else state.cover_url = previewUrl;
+        if (!isSafeUrl(previewUrl)) return;
+
+        if (kind === 'avatar') state.avatar_url = lockReplaceOnlyPhoto('avatar', previewUrl, state.avatar_url);
+        else state.cover_url = lockReplaceOnlyPhoto('cover', previewUrl, state.cover_url);
         renderUI();
 
         let finalUrl = previewUrl;
@@ -1145,11 +1197,11 @@
         } catch (_) {}
 
         if (kind === 'avatar') {
-          state.avatar_url = finalUrl;
-          await syncNeonPatch({ avatar_url: finalUrl });
+          state.avatar_url = lockReplaceOnlyPhoto('avatar', finalUrl, state.avatar_url);
+          await syncNeonPatch({ avatar_url: state.avatar_url });
         } else {
-          state.cover_url = finalUrl;
-          await syncNeonPatch({ cover_url: finalUrl });
+          state.cover_url = lockReplaceOnlyPhoto('cover', finalUrl, state.cover_url);
+          await syncNeonPatch({ cover_url: state.cover_url });
         }
         persistCache();
         renderUI();
@@ -1160,8 +1212,8 @@
       const coverInput = document.getElementById('coverInput');
       document.getElementById('avatarBtn').addEventListener('click', () => { avatarInput.value = ''; avatarInput.click(); });
       document.getElementById('coverBtn').addEventListener('click', () => { coverInput.value = ''; coverInput.click(); });
-      avatarInput.addEventListener('change', () => handleMediaPick(avatarInput.files?.[0], 'avatar'));
-      coverInput.addEventListener('change', () => handleMediaPick(coverInput.files?.[0], 'cover'));
+      avatarInput.addEventListener('change', () => handleMediaReplace(avatarInput.files?.[0], 'avatar'));
+      coverInput.addEventListener('change', () => handleMediaReplace(coverInput.files?.[0], 'cover'));
 
       function getRemainingDays(lastTs) {
         if (!lastTs) return 0;
@@ -1269,7 +1321,7 @@
       document.getElementById('copyLinkBtn').addEventListener('click', (e) => { e.stopPropagation(); copyProfileLink(); });
 
       window.addEventListener('storage', (e) => {
-        if (!e.key || USER_JSON_KEYS.includes(e.key) || DRAFT_JSON_KEYS.includes(e.key) || e.key.startsWith('plivqo_neon_')) {
+        if (!e.key || USER_JSON_KEYS.includes(e.key) || DRAFT_JSON_KEYS.includes(e.key) || e.key.startsWith('plivqo_') || e.key.includes('avatar') || e.key.includes('cover')) {
           hydrateFromStorage();
           renderUI();
         }
