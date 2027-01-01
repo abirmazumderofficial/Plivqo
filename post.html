@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#202124" id="themeColorMeta" />
-  <title>Posts — Plivqo</title>
+  <title>Plivqo — Profile Posts</title>
 
-  <!-- Reload Flash Block: Theme (#FFFFFF / #202124) + Lang + RTL before first paint -->
+  <!-- Instant redirect when post.html is opened directly + Pre-paint flash block -->
   <style id="plivqo-flash-blocker">
     html, body { background: #202124 !important; color-scheme: dark; }
     html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
@@ -54,9 +54,18 @@
       var meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', bg);
 
-      // Keep active tab synced as 'post' for own-profile.html reload memory
+      // Remember active tab as 'post' and bounce direct post.html opens to own-profile.html
       try {
         localStorage.setItem('plivqo_profile_active_tab_v1', 'post');
+        var p = (location.pathname || '').toLowerCase();
+        var params = new URLSearchParams(location.search);
+        if (p.endsWith('/post.html') || p === 'post.html') {
+          var target = new URL('own-profile.html', location.href);
+          var media = params.get('media');
+          if (media) target.searchParams.set('media', media);
+          target.hash = 'tab=post';
+          location.replace(target.toString());
+        }
       } catch (_) {}
 
       function reveal() {
@@ -73,7 +82,7 @@
         reveal();
       }
       window.addEventListener('pageshow', reveal);
-      setTimeout(reveal, 220);
+      setTimeout(reveal, 90);
     })();
   </script>
 
@@ -84,11 +93,19 @@
       --text: #111315;
       --muted: #5F6368;
       --border: #E3E5E8;
+      --pill-bg: #F2F3F5;
+      --pill-hover: #E5E7EB;
+      --avatar-bg: #E5E7EB;
+      --avatar-text: #111315;
+      --cover-bg: linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 100%);
       --sheet-bg: #FFFFFF;
+      --sheet-hover: #F2F3F5;
       --love: #F43F5E;
       --dislike: #3B82F6;
-      --pill-bg: #111315;
-      --pill-text: #FFFFFF;
+      --accent: #111315;
+      --accent-text: #FFFFFF;
+      --tab-active-glow: rgba(17, 19, 21, 0.16);
+      --nav-height: 60px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -98,11 +115,18 @@
       --text: #F1F3F4;
       --muted: #9AA0A6;
       --border: #3C4043;
+      --pill-bg: #2C2E33;
+      --pill-hover: #36393F;
+      --avatar-bg: #3C4043;
+      --avatar-text: #F1F3F4;
+      --cover-bg: linear-gradient(135deg, #2C2E33 0%, #1B1D20 100%);
       --sheet-bg: #202124;
+      --sheet-hover: #2C2E33;
       --love: #FB7185;
       --dislike: #60A5FA;
-      --pill-bg: #F1F3F4;
-      --pill-text: #111315;
+      --accent: #F1F3F4;
+      --accent-text: #111315;
+      --tab-active-glow: rgba(255, 255, 255, 0.28);
     }
 
     * {
@@ -118,79 +142,218 @@
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: calc(78px + var(--safe-bottom));
-      transition: opacity 0.12s ease;
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+      transition: opacity 0.08s ease;
     }
 
-    /* Header */
+    /* Top Bar — top border removed as requested */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 60;
+      z-index: 90;
       height: 56px;
-      padding: 0 10px 0 6px;
+      padding: 0 8px 0 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
+      border-bottom: none;
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
+      width: 42px;
+      height: 42px;
       border: none;
       background: transparent;
       color: var(--text);
+      border-radius: 999px;
       display: grid;
       place-items: center;
-      cursor: pointer;
       text-decoration: none;
-      flex-shrink: 0;
+      cursor: pointer;
     }
-
     .icon-btn:hover { background: var(--surface); }
-    html[dir="rtl"] .back-svg { transform: rotate(180deg); }
 
-    .header-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-right {
+    .top-actions {
       display: flex;
       align-items: center;
       gap: 2px;
     }
 
-    /* Full-screen Feed */
-    .feed {
-      width: 100%;
-      max-width: none;
-      margin: 0;
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
     }
 
-    .empty-state {
+    /* Cover Photo — no bottom border line */
+    .cover-wrap {
+      position: relative;
       width: 100%;
-      min-height: calc(100dvh - 120px);
-      padding: 72px 24px;
+      aspect-ratio: 16 / 7;
+      max-height: 240px;
+      background: var(--cover-bg);
+      border-bottom: none;
+      overflow: hidden;
+      cursor: default;
+    }
+    .cover-wrap.has-cover { cursor: pointer; }
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .cover-wrap.has-cover img { display: block; }
+
+    .cover-placeholder {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .cover-wrap.has-cover .cover-placeholder { display: none; }
+
+    /* Profile Header */
+    .profile-head { padding: 0 14px 10px; }
+
+    .profile-top-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      margin-top: -34px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .avatar-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .profile-avatar {
+      width: 82px;
+      height: 82px;
+      font-size: 2rem;
+      border: 3px solid var(--bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .avatar-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .avatar-slot.has-image img { display: block; }
+    .avatar-slot.has-image .avatar-initial { display: none; }
+
+    .profile-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+      word-break: break-word;
+      padding-bottom: 6px;
+    }
+
+    /* Action Pills */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 14px 8px;
+    }
+
+    .pill-btn {
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: var(--pill-hover); }
+
+    /* Scrollable Tabs */
+    .tabs-wrap {
+      position: sticky;
+      top: 56px;
+      z-index: 80;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      border: none;
+      background: transparent;
       color: var(--muted);
       font-size: 0.96rem;
+      font-weight: 600;
+      padding: 13px 14px;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      font-weight: 700;
+      text-shadow: 0 0 14px var(--tab-active-glow);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--text);
+    }
+
+    /* Scrollable Full-Card Posts Feed inside Profile */
+    .posts-feed {
+      display: flex;
+      flex-direction: column;
     }
 
     .post-card {
@@ -213,9 +376,6 @@
       gap: 11px;
       min-width: 0;
       flex: 1;
-      cursor: pointer;
-      border-radius: 10px;
-      padding: 2px 0;
     }
 
     .author-avatar {
@@ -231,19 +391,9 @@
       overflow: hidden;
       flex-shrink: 0;
     }
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .author-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .author-name {
-      font-size: 0.96rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
+    .author-name { font-size: 0.96rem; font-weight: 700; line-height: 1.2; }
 
     .post-meta {
       display: flex;
@@ -268,19 +418,6 @@
       font-weight: 600;
     }
 
-    .sheet-svg-badge {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
     .post-caption {
       padding: 10px 14px 10px;
       font-size: 0.95rem;
@@ -297,7 +434,6 @@
       background: var(--surface);
     }
 
-    /* Reactions Bar */
     .post-actions {
       padding: 10px 14px 2px;
       display: flex;
@@ -306,11 +442,7 @@
       gap: 8px;
     }
 
-    .reaction-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .reaction-group { display: flex; align-items: center; gap: 8px; }
 
     .action-pill {
       height: 36px;
@@ -325,14 +457,9 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-
-    .action-pill:active { transform: scale(0.95); }
-
     .action-pill.active-love { border-color: var(--love); color: var(--love); }
     .action-pill.active-love svg { fill: var(--love); stroke: var(--love); }
-
     .action-pill.active-dislike { border-color: var(--dislike); color: var(--dislike); }
     .action-pill.active-dislike svg { fill: var(--dislike); stroke: var(--dislike); }
 
@@ -348,15 +475,55 @@
       justify-content: center;
       cursor: pointer;
     }
-
     .comment-btn:hover { background: var(--surface); }
 
-    /* Bottom Sheet */
+    /* Media Grid for other tabs */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 14px 14px 16px;
+    }
+
+    .media-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .media-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .empty-box {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Modals & Sheets */
+    .cover-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cover-modal.open { display: flex; }
+    .cover-modal img { max-width: 100%; max-height: 82dvh; border-radius: 12px; object-fit: contain; }
+
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 120;
-      background: rgba(0, 0, 0, 0.55);
+      z-index: 220;
+      background: rgba(0, 0, 0, 0.58);
       display: none;
       align-items: flex-end;
     }
@@ -364,7 +531,8 @@
 
     .sheet {
       width: 100%;
-      margin: 0;
+      max-width: 720px;
+      margin: 0 auto;
       background: var(--sheet-bg);
       color: var(--text);
       border-top-left-radius: 18px;
@@ -380,28 +548,26 @@
       margin: 0 auto 12px;
     }
 
-    .sheet-option {
+    .sheet-item {
       width: 100%;
-      padding: 14px 12px;
       border: none;
-      border-radius: 12px;
       background: transparent;
       color: var(--text);
-      font-size: 1rem;
-      font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
       cursor: pointer;
-      text-align: start;
     }
-    .sheet-option:hover { background: var(--surface); }
+    html[dir="rtl"] .sheet-item { text-align: right; }
+    .sheet-item:hover { background: var(--sheet-hover); }
 
-    .sheet-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
+    .sheet-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
 
     .edit-textarea {
       width: 100%;
@@ -415,14 +581,8 @@
       resize: vertical;
       outline: none;
     }
-    .edit-textarea:focus { border-color: var(--text); }
 
-    .sheet-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .sheet-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 
     .btn-cancel {
       height: 40px;
@@ -440,11 +600,28 @@
       padding: 0 20px;
       border-radius: 999px;
       border: none;
-      background: var(--pill-bg);
-      color: var(--pill-text);
+      background: var(--accent);
+      color: var(--accent-text);
       font-weight: 700;
       cursor: pointer;
     }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 18px);
+      transform: translateX(-50%);
+      z-index: 260;
+      background: #111315;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -452,14 +629,14 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 80;
-      height: calc(64px + var(--safe-bottom));
+      height: calc(var(--nav-height) + var(--safe-bottom));
       padding-bottom: var(--safe-bottom);
       background: var(--bg);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       align-items: center;
+      z-index: 150;
     }
 
     .nav-item {
@@ -470,97 +647,119 @@
       gap: 3px;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 4px 0;
+      height: 100%;
     }
     .nav-item.active { color: var(--text); }
 
     .nav-avatar-wrap {
       width: 26px;
       height: 26px;
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      overflow: hidden;
-      border: none;
+      font-size: 0.75rem;
+      border: none !important;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
     }
-    .nav-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(76px + var(--safe-bottom));
-      transform: translateX(-50%);
-      z-index: 200;
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--pill-text);
-      font-size: 0.84rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
+  <!-- Top Bar -->
   <header class="topbar">
-    <div class="topbar-left">
-      <a href="own-profile.html#tab=post" class="icon-btn" aria-label="Back">
-        <svg class="back-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
+    <a href="index.html" class="icon-btn" aria-label="Back to Home" title="Home">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+    <div class="top-actions">
+      <a href="search.html" class="icon-btn" aria-label="Search" title="Search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
         </svg>
       </a>
-      <h1 class="header-title" id="channelTitle">Plivqo user</h1>
-    </div>
-    <div class="topbar-right">
-      <button type="button" class="icon-btn" id="searchBtn" aria-label="Search">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </button>
-      <button type="button" class="icon-btn" id="headerMoreBtn" aria-label="More">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="12" cy="5" r="2"></circle>
-          <circle cx="12" cy="12" r="2"></circle>
-          <circle cx="12" cy="19" r="2"></circle>
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
       </button>
     </div>
   </header>
 
-  <main class="feed" id="postsFeed"></main>
+  <main class="container">
+    <!-- Cover Photo -->
+    <div class="cover-wrap" id="profileCoverWrap" role="button" tabindex="0" aria-label="Cover photo">
+      <img id="profileCoverImg" alt="Cover photo" />
+      <div class="cover-placeholder">
+        <span data-i18n="coverPhoto">Cover photo</span>
+      </div>
+    </div>
 
-  <!-- Three-dot Action Sheet -->
+    <!-- Profile Header -->
+    <section class="profile-head">
+      <div class="profile-top-row">
+        <span class="avatar-slot profile-avatar" id="profileAvatarSlot">
+          <span class="avatar-initial" id="profileAvatarInitial">P</span>
+          <img id="profileAvatarImg" alt="Profile" />
+        </span>
+        <h1 class="profile-name" id="profileName">Plivqo user</h1>
+      </div>
+    </section>
+
+    <!-- Dashboard & Edit profile -->
+    <section class="action-row">
+      <a href="dashboard.html" class="pill-btn">
+        <span data-i18n="dashboard">Dashboard</span>
+      </a>
+      <a href="edit-profile.html" class="pill-btn">
+        <span data-i18n="editProfile">Edit profile</span>
+      </a>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs-wrap">
+      <nav class="tabs" id="profileTabs" aria-label="Profile sections">
+        <a href="home.html" class="tab-btn" data-tab="home" data-i18n="home">Home</a>
+        <a href="video.html" class="tab-btn" data-tab="videos" data-i18n="videos">Videos</a>
+        <a href="clips.html" class="tab-btn" data-tab="clips" data-i18n="clips">Clips</a>
+        <a href="live-videos.html" class="tab-btn" data-tab="live" data-i18n="live">Live</a>
+        <button type="button" class="tab-btn active" data-tab="post" aria-current="page" data-i18n="post">Post</button>
+      </nav>
+    </div>
+
+    <!-- Full-Card Posts Feed (shown on Post tab) -->
+    <section class="posts-feed" id="postsFeed"></section>
+
+    <!-- Media Grid (shown on other tabs) -->
+    <section class="media-grid" id="mediaGrid" style="display:none;"></section>
+    <div class="empty-box" id="emptyBox" style="display:none;" data-i18n="emptyTab">No items yet.</div>
+  </main>
+
+  <!-- Cover Modal -->
+  <div class="cover-modal" id="coverModal">
+    <img id="coverModalImg" alt="Cover preview" />
+  </div>
+
+  <!-- Profile Menu Sheet -->
   <div class="sheet-backdrop" id="menuSheet">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <button type="button" class="sheet-option" id="pinOptionBtn">
-        <span class="sheet-svg-badge" id="pinOptionBadge" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 17v5"></path>
-            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-          </svg>
-        </span>
-        <span id="pinOptionText" data-i18n="pinPost">Pin post</span>
-      </button>
-      <button type="button" class="sheet-option" id="editOptionBtn">
-        <span class="sheet-svg-badge" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-          </svg>
-        </span>
-        <span data-i18n="editPost">Edit post</span>
-      </button>
+      <a href="settings.html" class="sheet-item"><span data-i18n="settings">Settings</span></a>
+      <button type="button" class="sheet-item" id="shareProfileBtn"><span data-i18n="share">Share</span></button>
+      <a href="profile-info.html" class="sheet-item"><span data-i18n="profileInfo">Profile info</span></a>
+      <a href="support.html" class="sheet-item"><span data-i18n="helpAndSupport">Help &amp; support</span></a>
+    </div>
+  </div>
+
+  <!-- Post Pin/Edit Sheet -->
+  <div class="sheet-backdrop" id="postMenuSheet">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <button type="button" class="sheet-item" id="pinOptionBtn"><span id="pinOptionText" data-i18n="pinPost">Pin post</span></button>
+      <button type="button" class="sheet-item" id="editOptionBtn"><span data-i18n="editPost">Edit post</span></button>
     </div>
   </div>
 
@@ -577,36 +776,21 @@
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Primary navigation">
+  <nav class="bottom-nav" aria-label="Primary">
     <a href="own-profile.html#tab=post" class="nav-item active">
-      <span class="nav-avatar-wrap" id="navAvatarWrap">P</span>
+      <span class="avatar-slot nav-avatar-wrap" id="navProfileAvatar">
+        <span class="avatar-initial" id="navProfileInitial">P</span>
+        <img id="navProfileImg" alt="Profile" />
+      </span>
       <span data-i18n="profile">Profile</span>
     </a>
-    <a href="index.html" class="nav-item">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
-      </svg>
-      <span data-i18n="home">Home</span>
-    </a>
-    <a href="mini-videos.html" class="nav-item">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="6,4 20,12 6,20"></polygon>
-        <line x1="20" y1="5" x2="20" y2="19"></line>
-      </svg>
-      <span data-i18n="miniVideos">Mini videos</span>
-    </a>
-    <a href="create-video.html" class="nav-item">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="9"></circle>
-        <line x1="12" y1="8" x2="12" y2="16"></line>
-        <line x1="8" y1="12" x2="16" y2="12"></line>
-      </svg>
-      <span data-i18n="create">Create</span>
-    </a>
+    <a href="index.html" class="nav-item"><span data-i18n="home">Home</span></a>
+    <a href="mini-videos.html" class="nav-item"><span data-i18n="miniVideos">Mini videos</span></a>
+    <a href="create-video.html" class="nav-item"><span data-i18n="create">Create</span></a>
   </nav>
-
-  <div class="toast" id="toast"></div>
 
   <!-- 10-Language PlivqoI18n -->
   <script>
@@ -616,578 +800,312 @@
         fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
       };
       const RTL_LANGS = new Set(['ar']);
-
       const I18N = {
-        en: {
-          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
-          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
-          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
-          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares',
-          posts: 'Posts', noPosts: 'No items yet.', miniVideos: 'Mini videos', create: 'Create',
-          love: 'Love', dislike: 'Dislike', pinned: 'Pinned', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Saved'
-        },
-        bn: {
-          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
-          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
-          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
-          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার',
-          posts: 'পোস্ট', noPosts: 'No items yet.', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
-          love: 'Love', dislike: 'Dislike', pinned: 'পিন করা', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'সেভ হয়েছে'
-        },
-        hi: {
-          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
-          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
-          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
-          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर',
-          posts: 'पोस्ट', noPosts: 'No items yet.', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
-          love: 'Love', dislike: 'Dislike', pinned: 'पिन किया गया', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'सहेजा गया'
-        },
-        ar: {
-          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
-          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
-          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
-          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات',
-          posts: 'المنشورات', noPosts: 'No items yet.', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
-          love: 'Love', dislike: 'Dislike', pinned: 'مثبت', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'تم الحفظ'
-        },
-        es: {
-          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
-          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
-          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
-          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido',
-          posts: 'Publicaciones', noPosts: 'No items yet.', miniVideos: 'Minivideos', create: 'Crear',
-          love: 'Love', dislike: 'Dislike', pinned: 'Fijado', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Guardado'
-        },
-        fr: {
-          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
-          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
-          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
-          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages',
-          posts: 'Publications', noPosts: 'No items yet.', miniVideos: 'Mini-vidéos', create: 'Créer',
-          love: 'Love', dislike: 'Dislike', pinned: 'Épinglé', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Enregistré'
-        },
-        de: {
-          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
-          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
-          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
-          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt',
-          posts: 'Beiträge', noPosts: 'No items yet.', miniVideos: 'Minivideos', create: 'Erstellen',
-          love: 'Love', dislike: 'Dislike', pinned: 'Angepinnt', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Gespeichert'
-        },
-        pt: {
-          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
-          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
-          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
-          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos',
-          posts: 'Publicações', noPosts: 'No items yet.', miniVideos: 'Minivídeos', create: 'Criar',
-          love: 'Love', dislike: 'Dislike', pinned: 'Fixado', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Salvo'
-        },
-        ru: {
-          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
-          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
-          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
-          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов',
-          posts: 'Публикации', noPosts: 'No items yet.', miniVideos: 'Мини-видео', create: 'Создать',
-          love: 'Love', dislike: 'Dislike', pinned: 'Закреплено', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: 'Сохранено'
-        },
-        ja: {
-          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
-          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
-          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
-          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件',
-          posts: '投稿', noPosts: 'No items yet.', miniVideos: 'ミニ動画', create: '作成',
-          love: 'Love', dislike: 'Dislike', pinned: '固定済み', pinPost: 'Pin post',
-          unpinPost: 'Unpin post', editPost: 'Edit post', justNow: 'Just now', saved: '保存しました'
-        }
+        en: { home: 'Home', profile: 'Profile', editProfile: 'Edit profile', coverPhoto: 'Cover photo', settings: 'Settings', dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live', post: 'Post', miniVideos: 'Mini videos', create: 'Create', share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support', emptyTab: 'No items yet.', copied: 'Profile link copied', pinned: 'Pinned', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Cancel', save: 'Save', justNow: 'Just now', saved: 'Saved' },
+        bn: { home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', coverPhoto: 'কভার ফটো', settings: 'সেটিংস', dashboard: 'ড্যাশবোর্ড', videos: 'ভিডিও', clips: 'ক্লিপস', live: 'লাইভ', post: 'পোস্ট', miniVideos: 'মিনি ভিডিও', create: 'তৈরি', share: 'শেয়ার', profileInfo: 'প্রোফাইল তথ্য', helpAndSupport: 'সাহায্য ও সাপোর্ট', emptyTab: 'এখনো কোনো আইটেম নেই।', copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে', pinned: 'পিন করা', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'বাতিল', save: 'সেভ করুন', justNow: 'Just now', saved: 'সেভ হয়েছে' },
+        hi: { home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', coverPhoto: 'कवर फ़ोटो', settings: 'सेटिंग्स', dashboard: 'डैशबोर्ड', videos: 'वीडियो', clips: 'क्लिप्स', live: 'लाइव', post: 'पोस्ट', miniVideos: 'मिनी वीडियो', create: 'बनाएं', share: 'शेयर', profileInfo: 'प्रोफ़ाइल जानकारी', helpAndSupport: 'सहायता और समर्थन', emptyTab: 'अभी कोई आइटम नहीं है।', copied: 'लिंक कॉपी किया गया', pinned: 'पिन किया गया', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'रद्द करें', save: 'सहेजें', justNow: 'Just now', saved: 'सहेजा गया' },
+        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', coverPhoto: 'صورة الغلاف', settings: 'الإعدادات', dashboard: 'لوحة التحكم', videos: 'فيديوهات', clips: 'مقاطع', live: 'مباشر', post: 'منشور', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء', share: 'مشاركة', profileInfo: 'معلومات الملف الشخصي', helpAndSupport: 'المساعدة والدعم', emptyTab: 'لا توجد عناصر بعد.', copied: 'تم نسخ الرابط', pinned: 'مثبت', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'إلغاء', save: 'حفظ', justNow: 'Just now', saved: 'تم الحفظ' },
+        es: { home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', coverPhoto: 'Portada', settings: 'Ajustes', dashboard: 'Panel', videos: 'Videos', clips: 'Clips', live: 'En vivo', post: 'Publicación', miniVideos: 'Minivideos', create: 'Crear', share: 'Compartir', profileInfo: 'Info', helpAndSupport: 'Ayuda', emptyTab: 'Sin elementos.', copied: 'Copiado', pinned: 'Fijado', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Cancelar', save: 'Guardar', justNow: 'Just now', saved: 'Guardado' },
+        fr: { home: 'Accueil', profile: 'Profil', editProfile: 'Modifier', coverPhoto: 'Couverture', settings: 'Paramètres', dashboard: 'Tableau', videos: 'Vidéos', clips: 'Clips', live: 'Direct', post: 'Post', miniVideos: 'Mini-vidéos', create: 'Créer', share: 'Partager', profileInfo: 'Infos', helpAndSupport: 'Aide', emptyTab: 'Aucun élément.', copied: 'Copié', pinned: 'Épinglé', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Annuler', save: 'Enregistrer', justNow: 'Just now', saved: 'Enregistré' },
+        de: { home: 'Start', profile: 'Profil', editProfile: 'Bearbeiten', coverPhoto: 'Titelbild', settings: 'Einstellungen', dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live', post: 'Beitrag', miniVideos: 'Minivideos', create: 'Erstellen', share: 'Teilen', profileInfo: 'Info', helpAndSupport: 'Hilfe', emptyTab: 'Noch leer.', copied: 'Kopiert', pinned: 'Angepinnt', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Abbrechen', save: 'Speichern', justNow: 'Just now', saved: 'Gespeichert' },
+        pt: { home: 'Início', profile: 'Perfil', editProfile: 'Editar', coverPhoto: 'Capa', settings: 'Configurações', dashboard: 'Painel', videos: 'Vídeos', clips: 'Clipes', live: 'Ao vivo', post: 'Post', miniVideos: 'Minivídeos', create: 'Criar', share: 'Compartilhar', profileInfo: 'Info', helpAndSupport: 'Ajuda', emptyTab: 'Sem itens.', copied: 'Copiado', pinned: 'Fixado', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Cancelar', save: 'Salvar', justNow: 'Just now', saved: 'Salvo' },
+        ru: { home: 'Главная', profile: 'Профиль', editProfile: 'Изменить', coverPhoto: 'Обложка', settings: 'Настройки', dashboard: 'Панель', videos: 'Видео', clips: 'Клипы', live: 'Эфир', post: 'Пост', miniVideos: 'Мини-видео', create: 'Создать', share: 'Поделиться', profileInfo: 'Инфо', helpAndSupport: 'Помощь', emptyTab: 'Пусто.', copied: 'Скопировано', pinned: 'Закреплено', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'Отмена', save: 'Сохранить', justNow: 'Just now', saved: 'Сохранено' },
+        ja: { home: 'ホーム', profile: 'プロフィール', editProfile: '編集', coverPhoto: 'カバー', settings: '設定', dashboard: 'ダッシュボード', videos: '動画', clips: 'クリップ', live: 'ライブ', post: '投稿', miniVideos: 'ミニ動画', create: '作成', share: '共有', profileInfo: '情報', helpAndSupport: 'サポート', emptyTab: '項目なし。', copied: 'コピー済み', pinned: '固定済み', pinPost: 'Pin post', unpinPost: 'Unpin post', editPost: 'Edit post', cancel: 'キャンセル', save: '保存', justNow: 'Just now', saved: '保存しました' }
       };
-
       const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'language'];
-      const CHANNEL_NAME = 'plivqo_lang_sync';
-      let pageDict = {};
-      let channel = null;
-
-      try {
-        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
-      } catch (_) {}
-
-      const normalizeCode = (raw) => {
-        const clean = String(raw || 'en').toLowerCase().trim();
-        const base = clean.split('-')[0];
-        if (LANGS[clean]) return clean;
-        if (LANGS[base]) return base;
-        return 'en';
-      };
-
       const getCode = () => {
-        for (let i = 0; i < KEYS.length; i++) {
-          try {
-            const val = localStorage.getItem(KEYS[i]);
-            if (val && String(val).trim()) return normalizeCode(val);
-          } catch (_) {}
+        for (const k of KEYS) {
+          const v = (localStorage.getItem(k) || '').toLowerCase().trim();
+          if (v) return LANGS[v] ? v : (LANGS[v.split('-')[0]] ? v.split('-')[0] : 'en');
         }
         return 'en';
       };
-
-      const t = (key, vars = {}) => {
-        const code = getCode();
-        const dict =
-          pageDict[code] && pageDict[code][key] != null ? pageDict[code]
-            : I18N[code] && I18N[code][key] != null ? I18N[code]
-            : pageDict.en && pageDict.en[key] != null ? pageDict.en : I18N.en;
-
-        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
-        Object.keys(vars).forEach((vk) => {
-          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
-        });
-        return str;
-      };
-
-      const applyDir = (code = getCode()) => {
-        const finalCode = normalizeCode(code);
-        document.documentElement.lang = finalCode;
-        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
-        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
-      };
-
+      const t = (k) => (I18N[getCode()] && I18N[getCode()][k]) || I18N.en[k] || k;
       const applyDOM = () => {
-        applyDir(getCode());
+        const code = getCode();
+        document.documentElement.lang = code;
+        document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const key = el.getAttribute('data-i18n');
           if (key) el.textContent = t(key);
         });
       };
-
-      const emitChange = (code) => {
-        const detail = { code, lang: code, label: LANGS[code] || 'English' };
-        window.dispatchEvent(new CustomEvent('plivqo:lang-changed', { detail }));
-        window.dispatchEvent(new CustomEvent('plivqo:lang-updated', { detail }));
-      };
-
-      const setLang = (code) => {
-        const finalCode = normalizeCode(code);
-        try { KEYS.forEach((k) => localStorage.setItem(k, finalCode)); } catch (_) {}
-        applyDOM();
-        try { if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode }); } catch (_) {}
-        emitChange(finalCode);
-        return finalCode;
-      };
-
-      const registerPageDict = (customDict) => {
-        if (!customDict || typeof customDict !== 'object') return;
-        Object.keys(customDict).forEach((code) => {
-          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
-        });
-      };
-
-      window.addEventListener('storage', (e) => {
-        if (!e.key || KEYS.includes(e.key)) { applyDOM(); emitChange(getCode()); }
-      });
-
-      if (channel) {
-        channel.onmessage = (ev) => {
-          if (ev && ev.data && ev.data.code) {
-            const incoming = normalizeCode(ev.data.code);
-            try { KEYS.forEach((k) => localStorage.setItem(k, incoming)); } catch (_) {}
-            applyDOM();
-            emitChange(incoming);
-          }
-        };
-      }
-
+      window.PlivqoI18n = { t, getCode, applyDOM };
       document.addEventListener('DOMContentLoaded', applyDOM);
-      applyDir(getCode());
-
-      const api = {
-        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
-        registerPageDict, registerPage: registerPageDict
-      };
-      window.PlivqoI18n = api;
-      window.PlivqoI18N = api;
     })();
   </script>
 
-  <!-- Plivqo Posts Engine: Synced with own-profile.html (Pin-Safe Merge + Live Cache) -->
+  <!-- Synced Profile + Full-Card Scrollable Post Feed -->
   <script>
     (() => {
-      const STORAGE_KEY = 'plivqo_posts_v1';
+      const POSTS_STORAGE_KEY = 'plivqo_posts_v1';
       const NEON_USER_KEY = 'plivqo_neon_user';
-      const PROFILE_PAGE = 'own-profile.html#tab=post';
-      const PROFILE_BASE = 'own-profile.html';
+      const TAB_STORAGE_KEY = 'plivqo_profile_active_tab_v1';
       const POSTS_API_URL = '/api/posts';
-      const DO_SOUND_SRC = 'sounds/reaction-do.mp3';
-      const UNDO_SOUND_SRC = 'sounds/reaction-undo.mp3';
+      const MEDIA_API = '/api/media';
+      const FALLBACK_NAME = 'Plivqo user';
 
-      const doAudio = new Audio(DO_SOUND_SRC);
-      const undoAudio = new Audio(UNDO_SOUND_SRC);
+      const doAudio = new Audio('sounds/reaction-do.mp3');
+      const undoAudio = new Audio('sounds/reaction-undo.mp3');
       doAudio.preload = 'auto';
       undoAudio.preload = 'auto';
 
-      function playSound(isUndo) {
-        try {
-          const aud = isUndo ? undoAudio : doAudio;
-          aud.currentTime = 0;
-          const p = aud.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
-      }
-
-      function readNeonUser() {
-        try {
-          const u = JSON.parse(localStorage.getItem(NEON_USER_KEY) || 'null');
-          if (!u || typeof u !== 'object') return { id: '', name: 'Plivqo user', avatar_url: '' };
-          return {
-            id: String(u.id || u.user_id || '').trim(),
-            name: String(u.name || u.full_name || '').trim() || 'Plivqo user',
-            avatar_url: String(u.avatar_url || u.avatar || '').trim()
-          };
-        } catch (_) {
-          return { id: '', name: 'Plivqo user', avatar_url: '' };
-        }
-      }
-
-      let neonUser = readNeonUser();
-
-      function getInitial(name) {
-        const clean = String(name || '').trim();
-        return clean ? clean.charAt(0).toUpperCase() : 'P';
-      }
-
-      function normalizePosts(list) {
-        if (!Array.isArray(list)) return [];
-        const uid = neonUser.id;
-        return list.filter((item) => {
-          if (!item || typeof item !== 'object') return false;
-          const postUid = String(item.user_id || item.userId || '').trim();
-          if (uid && postUid) return postUid === uid;
-          return true;
-        });
-      }
-
-      function loadPosts() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return [];
-          return normalizePosts(JSON.parse(raw));
-        } catch (_) {
-          return [];
-        }
-      }
-
-      function mergePostsPreservingPins(apiRows, localRows) {
-        const localMap = new Map();
-        (Array.isArray(localRows) ? localRows : []).forEach((p) => {
-          if (p && p.id != null) localMap.set(String(p.id), p);
-        });
-
-        const merged = (Array.isArray(apiRows) ? apiRows : []).map((row) => {
-          const local = localMap.get(String(row.id));
-          const pinned =
-            typeof local?.pinned === 'boolean'
-              ? local.pinned
-              : Boolean(row.pinned ?? row.is_pinned);
-          return {
-            ...row,
-            pinned,
-            userReaction: local?.userReaction ?? row.userReaction ?? null,
-            loveCount: Math.max(Number(local?.loveCount ?? 0), Number(row.loveCount ?? row.love_count ?? 0)),
-            dislikeCount: Math.max(Number(local?.dislikeCount ?? 0), Number(row.dislikeCount ?? row.dislike_count ?? 0))
-          };
-        });
-
-        localMap.forEach((local, id) => {
-          if (!merged.some((m) => String(m.id) === id)) merged.push(local);
-        });
-
-        return normalizePosts(merged);
-      }
-
-      function savePosts() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); } catch (_) {}
-      }
-
-      function formatReactionCount(count) {
-        const n = Number(count || 0);
-        return n > 0 ? String(n) : '';
-      }
-
-      let posts = loadPosts();
+      let currentUser = { id: '', name: FALLBACK_NAME, avatar_url: '', cover_url: '' };
+      let posts = [];
+      let activeTab = 'post';
       let activeMenuPostId = null;
       let activeEditPostId = null;
 
-      const feedEl = document.getElementById('postsFeed');
+      const profileNameEl = document.getElementById('profileName');
+      const profileSlot = document.getElementById('profileAvatarSlot');
+      const navSlot = document.getElementById('navProfileAvatar');
+      const coverWrap = document.getElementById('profileCoverWrap');
+      const coverImg = document.getElementById('profileCoverImg');
+      const coverModal = document.getElementById('coverModal');
+      const coverModalImg = document.getElementById('coverModalImg');
+      const postsFeed = document.getElementById('postsFeed');
+      const mediaGrid = document.getElementById('mediaGrid');
+      const emptyBox = document.getElementById('emptyBox');
       const menuSheet = document.getElementById('menuSheet');
+      const postMenuSheet = document.getElementById('postMenuSheet');
       const editSheet = document.getElementById('editSheet');
-      const pinOptionText = document.getElementById('pinOptionText');
-      const pinOptionBadge = document.getElementById('pinOptionBadge');
       const editCaptionInput = document.getElementById('editCaptionInput');
-      const toastEl = document.getElementById('toast');
+      const toast = document.getElementById('toast');
 
       function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
+        toast.textContent = msg;
+        toast.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
       }
 
-      function escapeHTML(str) {
-        return String(str || '').replace(/[&<>"']/g, (m) => ({
+      function escapeHTML(s) {
+        return String(s || '').replace(/[&<>"']/g, (m) => ({
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[m]));
       }
 
+      function isSafeUrl(u) {
+        if (!u || typeof u !== 'string') return false;
+        const t = u.trim();
+        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('./') || t.startsWith('blob:') || t.startsWith('data:image/');
+      }
+
+      function getInitial(name) {
+        const c = String(name || '').trim();
+        return c ? c.charAt(0).toUpperCase() : 'P';
+      }
+
       function formatLiveTime(createdAt) {
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-        const ts = typeof createdAt === 'string' && isNaN(Number(createdAt))
-          ? Date.parse(createdAt)
-          : Number(createdAt || Date.now());
-        const diffSec = Math.max(0, Math.floor((Date.now() - (ts || Date.now())) / 1000));
-        if (diffSec < 60) return tr('justNow');
+        const t = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+        const ts = typeof createdAt === 'string' && isNaN(Number(createdAt)) ? Date.parse(createdAt) : Number(createdAt || Date.now());
+        const s = Math.max(0, Math.floor((Date.now() - (ts || Date.now())) / 1000));
+        if (s < 60) return t('justNow');
+        const m = Math.floor(s / 60); if (m < 60) return `${m} m`;
+        const h = Math.floor(m / 60); if (h < 24) return `${h} h`;
+        const d = Math.floor(h / 24); if (d < 7) return `${d} d`;
+        return `${Math.floor(d / 7)} w`;
+      }
 
-        const diffMin = Math.floor(diffSec / 60);
-        if (diffMin < 60) return `${diffMin} m`;
+      function applyAvatar(slot, url, name) {
+        if (!slot) return;
+        const init = slot.querySelector('.avatar-initial');
+        const img = slot.querySelector('img');
+        if (init) init.textContent = getInitial(name);
+        if (!img || !isSafeUrl(url)) {
+          if (img) img.removeAttribute('src');
+          slot.classList.remove('has-image');
+          return;
+        }
+        img.onload = () => slot.classList.add('has-image');
+        img.onerror = () => { img.removeAttribute('src'); slot.classList.remove('has-image'); };
+        img.src = url.trim();
+        if (img.complete && img.naturalWidth > 0) slot.classList.add('has-image');
+      }
 
-        const diffHour = Math.floor(diffMin / 60);
-        if (diffHour < 24) return `${diffHour} h`;
+      function applyCover(url) {
+        if (!isSafeUrl(url)) {
+          coverImg.removeAttribute('src');
+          coverWrap.classList.remove('has-cover');
+          return;
+        }
+        coverImg.onload = () => coverWrap.classList.add('has-cover');
+        coverImg.onerror = () => { coverImg.removeAttribute('src'); coverWrap.classList.remove('has-cover'); };
+        coverImg.src = url.trim();
+        if (coverImg.complete && coverImg.naturalWidth > 0) coverWrap.classList.add('has-cover');
+      }
 
-        const diffDay = Math.floor(diffHour / 24);
-        if (diffDay < 7) return `${diffDay} d`;
+      function syncUser() {
+        try {
+          const u = JSON.parse(localStorage.getItem(NEON_USER_KEY) || 'null') || {};
+          currentUser = {
+            id: String(u.id || u.user_id || '').trim(),
+            name: String(u.name || u.full_name || localStorage.getItem('plivqo_neon_name') || FALLBACK_NAME).trim() || FALLBACK_NAME,
+            avatar_url: String(u.avatar_url || u.avatar || localStorage.getItem('plivqo_neon_avatar_url') || '').trim(),
+            cover_url: String(u.cover_url || u.banner_url || localStorage.getItem('plivqo_neon_cover_url') || '').trim()
+          };
+        } catch (_) {}
+        profileNameEl.textContent = currentUser.name;
+        applyAvatar(profileSlot, currentUser.avatar_url, currentUser.name);
+        applyAvatar(navSlot, currentUser.avatar_url, currentUser.name);
+        applyCover(currentUser.cover_url);
+      }
 
-        const diffWeek = Math.floor(diffDay / 7);
-        if (diffWeek < 5) return `${diffWeek} w`;
+      function loadPosts() {
+        try {
+          const raw = localStorage.getItem(POSTS_STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) return [];
+          return list.filter((p) => {
+            if (!p || typeof p !== 'object') return false;
+            const uid = String(p.user_id || p.userId || '').trim();
+            return currentUser.id && uid ? uid === currentUser.id : true;
+          });
+        } catch (_) { return []; }
+      }
 
-        const diffMonth = Math.floor(diffDay / 30);
-        if (diffMonth < 12) return `${diffMonth} m`;
-
-        const d = new Date(ts);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
+      function savePosts() {
+        try { localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(posts)); } catch (_) {}
       }
 
       function orderedPosts() {
         return posts.slice().sort((a, b) => {
           if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
-          const ta = Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
-          const tb = Number(b.createdAt || Date.parse(b.created_at || 0) || 0);
-          return tb - ta;
+          return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
         });
       }
 
-      function applyAvatarFallback(container, initial) {
-        container.textContent = initial;
-      }
-
-      function syncNeonUI() {
-        neonUser = readNeonUser();
-        const initial = getInitial(neonUser.name);
-        const titleEl = document.getElementById('channelTitle');
-        if (titleEl) titleEl.textContent = neonUser.name;
-
-        const navWrap = document.getElementById('navAvatarWrap');
-        if (!navWrap) return;
-        if (neonUser.avatar_url) {
-          const img = document.createElement('img');
-          img.src = neonUser.avatar_url;
-          img.alt = neonUser.name;
-          img.onerror = () => applyAvatarFallback(navWrap, initial);
-          navWrap.innerHTML = '';
-          navWrap.appendChild(img);
-        } else {
-          applyAvatarFallback(navWrap, initial);
-        }
-      }
-
-      function getPinBadgeSVG(pinned) {
-        if (pinned) {
-          return `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-1-1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4-1-1z"/></svg>`;
-        }
-        return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>`;
-      }
-
-      function syncMenuLabels(post) {
-        if (!post) return;
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-        pinOptionText.textContent = post.pinned ? tr('unpinPost') : tr('pinPost');
-        if (pinOptionBadge) pinOptionBadge.innerHTML = getPinBadgeSVG(Boolean(post.pinned));
-      }
-
-      function openMenuSheet(postId) {
-        activeMenuPostId = postId;
-        const post = posts.find((p) => String(p.id) === String(postId));
-        if (!post) return;
-        syncMenuLabels(post);
-        menuSheet.classList.add('open');
-      }
-
-      function redirectToOwnProfileIfEmpty(list) {
-        if (!list.length) {
-          const current = (window.location.pathname || '').split('/').pop().toLowerCase();
-          if (current !== PROFILE_BASE) {
-            window.location.replace(PROFILE_PAGE);
-          }
-          return true;
-        }
-        return false;
-      }
-
-      function renderFeed() {
+      function renderPostsFeed() {
+        const t = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
         const list = orderedPosts();
-        if (redirectToOwnProfileIfEmpty(list)) return;
-
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-
-        feedEl.innerHTML = list.map((post) => {
+        mediaGrid.style.display = 'none';
+        if (!list.length) {
+          postsFeed.innerHTML = '';
+          emptyBox.style.display = 'block';
+          return;
+        }
+        emptyBox.style.display = 'none';
+        postsFeed.innerHTML = list.map((post) => {
+          const author = String(post.author_name || post.author || currentUser.name || FALLBACK_NAME);
+          const avatar = String(post.avatar_url || post.avatar || currentUser.avatar_url || '');
+          const media = String(post.image || post.image_url || post.media_url || '');
+          const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
+          const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
           const isLove = post.userReaction === 'love';
           const isDislike = post.userReaction === 'dislike';
-          const authorName = String(post.author_name || post.author || neonUser.name || '').trim() || 'Plivqo user';
-          const avatarUrl = String(post.avatar_url || post.avatar || neonUser.avatar_url || '').trim();
-          const initial = getInitial(authorName);
-          const loveText = formatReactionCount(post.loveCount ?? post.love_count);
-          const dislikeText = formatReactionCount(post.dislikeCount ?? post.dislike_count);
           const createdTs = post.createdAt || post.created_at || Date.now();
-          const mediaSrc = post.image || post.image_url || post.media_url || '';
-
-          const avatarHtml = avatarUrl
-            ? `<div class="author-avatar"><img src="${escapeHTML(avatarUrl)}" alt="${escapeHTML(authorName)}" data-initial="${escapeHTML(initial)}" /></div>`
-            : `<div class="author-avatar">${escapeHTML(initial)}</div>`;
-
-          const pinBadge = post.pinned
-            ? `<span class="pin-badge">${getPinBadgeSVG(true)}<span>${escapeHTML(tr('pinned'))}</span></span>`
-            : '';
-
-          const mediaHtml = mediaSrc
-            ? `<img class="post-media" src="${escapeHTML(mediaSrc)}" alt="Post media" />`
-            : '';
+          const avatarHtml = isSafeUrl(avatar)
+            ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" /></div>`
+            : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
+          const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(t('pinned'))}</span>` : '';
+          const mediaHtml = isSafeUrl(media) ? `<img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" />` : '';
 
           return `
             <article class="post-card" data-post-id="${escapeHTML(post.id)}">
               <div class="post-head">
-                <div class="author-wrap" role="link" tabindex="0" data-profile-link="${PROFILE_PAGE}">
+                <div class="author-wrap">
                   ${avatarHtml}
                   <div>
-                    <div class="author-name">${escapeHTML(authorName)}</div>
+                    <div class="author-name">${escapeHTML(author)}</div>
                     <div class="post-meta">
-                      ${pinBadge}
+                      ${pinHtml}
                       <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
                     </div>
                   </div>
                 </div>
                 <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Post options">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="5" r="2"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                    <circle cx="12" cy="19" r="2"></circle>
-                  </svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                 </button>
               </div>
-
               <div class="post-caption">${escapeHTML(post.caption || post.content || '')}</div>
               ${mediaHtml}
-
               <div class="post-actions">
                 <div class="reaction-group">
-                  <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}" aria-label="Love">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    <span class="love-count">${escapeHTML(loveText)}</span>
+                  <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span>${loveCount > 0 ? loveCount : ''}</span>
                   </button>
-
-                  <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}" aria-label="Dislike">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17 14V2"></path>
-                      <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"></path>
-                    </svg>
-                    <span class="dislike-count">${escapeHTML(dislikeText)}</span>
+                  <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                    <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
                   </button>
                 </div>
-
                 <button type="button" class="comment-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Comments">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                  </svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 </button>
               </div>
             </article>
           `;
         }).join('');
-
-        feedEl.querySelectorAll('.author-avatar img').forEach((img) => {
-          img.addEventListener('error', () => {
-            const wrap = img.parentElement;
-            if (wrap) applyAvatarFallback(wrap, img.dataset.initial || 'P');
-          }, { once: true });
-        });
       }
 
-      function toggleReaction(postId, type) {
-        const post = posts.find((p) => String(p.id) === String(postId));
-        if (!post) return;
-
-        const prev = post.userReaction;
-        if (prev === type) {
-          post.userReaction = null;
-          if (type === 'love') post.loveCount = Math.max(0, Number(post.loveCount || post.love_count || 0) - 1);
-          if (type === 'dislike') post.dislikeCount = Math.max(0, Number(post.dislikeCount || post.dislike_count || 0) - 1);
-          playSound(true);
-        } else {
-          if (prev === 'love') post.loveCount = Math.max(0, Number(post.loveCount || post.love_count || 0) - 1);
-          if (prev === 'dislike') post.dislikeCount = Math.max(0, Number(post.dislikeCount || post.dislike_count || 0) - 1);
-
-          post.userReaction = type;
-          if (type === 'love') post.loveCount = Number(post.loveCount || post.love_count || 0) + 1;
-          if (type === 'dislike') post.dislikeCount = Number(post.dislikeCount || post.dislike_count || 0) + 1;
-          playSound(false);
-        }
-
-        savePosts();
-        renderFeed();
-      }
-
-      async function fetchNeonPosts() {
+      async function loadOtherTab(tab) {
+        postsFeed.innerHTML = '';
+        mediaGrid.style.display = 'grid';
+        emptyBox.style.display = 'none';
         try {
-          const qs = neonUser.id ? `?user_id=${encodeURIComponent(neonUser.id)}` : '';
-          const res = await fetch(`${POSTS_API_URL}${qs}`, { cache: 'no-store', credentials: 'include' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const rows = Array.isArray(data) ? data : (Array.isArray(data.posts) ? data.posts : []);
-          posts = mergePostsPreservingPins(rows, posts);
-          savePosts();
-          renderFeed();
-        } catch (_) {}
+          const res = await fetch(`${MEDIA_API}?tab=${encodeURIComponent(tab)}`, { credentials: 'include' });
+          const data = res.ok ? await res.json() : [];
+          const items = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+          if (!items.length) { mediaGrid.style.display = 'none'; emptyBox.style.display = 'block'; return; }
+          mediaGrid.innerHTML = items.map((it) => {
+            const src = it.thumb_url || it.media_url || it.url || '';
+            return isSafeUrl(src) ? `<a class="media-card" href="${escapeHTML(it.href || 'home.html')}"><img src="${escapeHTML(src)}" loading="lazy" alt="" /></a>` : '';
+          }).join('');
+        } catch (_) {
+          mediaGrid.style.display = 'none';
+          emptyBox.style.display = 'block';
+        }
       }
 
-      feedEl.addEventListener('click', (e) => {
-        const loveBtn = e.target.closest('.love-btn');
-        if (loveBtn) return toggleReaction(loveBtn.dataset.postId, 'love');
+      function switchTab(tab) {
+        activeTab = tab;
+        try { localStorage.setItem(TAB_STORAGE_KEY, tab); history.replaceState(null, '', '#tab=' + tab); } catch (_) {}
+        document.querySelectorAll('#profileTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'post') renderPostsFeed();
+        else loadOtherTab(tab);
+      }
 
-        const dislikeBtn = e.target.closest('.dislike-btn');
-        if (dislikeBtn) return toggleReaction(dislikeBtn.dataset.postId, 'dislike');
+      postsFeed.addEventListener('click', (e) => {
+        const love = e.target.closest('.love-btn');
+        const dislike = e.target.closest('.dislike-btn');
+        const more = e.target.closest('.more-btn');
+        const comment = e.target.closest('.comment-btn');
 
-        const moreBtn = e.target.closest('.more-btn');
-        if (moreBtn) return openMenuSheet(moreBtn.dataset.postId);
-
-        const commentBtn = e.target.closest('.comment-btn');
-        if (commentBtn) {
-          const id = encodeURIComponent(commentBtn.dataset.postId || '');
-          window.location.href = `comments.html?postId=${id}`;
+        if (love || dislike) {
+          const type = love ? 'love' : 'dislike';
+          const id = (love || dislike).dataset.postId;
+          const post = posts.find((p) => String(p.id) === String(id));
+          if (!post) return;
+          const prev = post.userReaction;
+          let isUndo = false;
+          if (prev === type) {
+            post.userReaction = null;
+            if (type === 'love') post.loveCount = Math.max(0, Number(post.loveCount || 0) - 1);
+            else post.dislikeCount = Math.max(0, Number(post.dislikeCount || 0) - 1);
+            isUndo = true;
+          } else {
+            if (prev === 'love') post.loveCount = Math.max(0, Number(post.loveCount || 0) - 1);
+            if (prev === 'dislike') post.dislikeCount = Math.max(0, Number(post.dislikeCount || 0) - 1);
+            post.userReaction = type;
+            if (type === 'love') post.loveCount = Number(post.loveCount || 0) + 1;
+            else post.dislikeCount = Number(post.dislikeCount || 0) + 1;
+          }
+          try { const aud = isUndo ? undoAudio : doAudio; aud.currentTime = 0; aud.play().catch(() => {}); } catch (_) {}
+          savePosts();
+          renderPostsFeed();
           return;
         }
-
-        const authorWrap = e.target.closest('.author-wrap');
-        if (authorWrap) {
-          window.location.href = authorWrap.dataset.profileLink || PROFILE_PAGE;
+        if (more) {
+          activeMenuPostId = more.dataset.postId;
+          const post = posts.find((p) => String(p.id) === String(activeMenuPostId));
+          const t = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+          document.getElementById('pinOptionText').textContent = post?.pinned ? t('unpinPost') : t('pinPost');
+          postMenuSheet.classList.add('open');
+          return;
+        }
+        if (comment) {
+          location.href = `comments.html?postId=${encodeURIComponent(comment.dataset.postId || '')}`;
         }
       });
 
@@ -1196,10 +1114,9 @@
         if (!post) return;
         post.pinned = !post.pinned;
         savePosts();
-        syncMenuLabels(post);
-        renderFeed();
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-        showToast(tr('saved'));
+        postMenuSheet.classList.remove('open');
+        renderPostsFeed();
+        showToast(window.PlivqoI18n ? window.PlivqoI18n.t('saved') : 'Saved');
       });
 
       document.getElementById('editOptionBtn').addEventListener('click', () => {
@@ -1207,68 +1124,79 @@
         if (!post) return;
         activeEditPostId = post.id;
         editCaptionInput.value = post.caption || post.content || '';
-        menuSheet.classList.remove('open');
+        postMenuSheet.classList.remove('open');
         editSheet.classList.add('open');
-        editCaptionInput.focus();
       });
 
       document.getElementById('cancelEditBtn').addEventListener('click', () => editSheet.classList.remove('open'));
-
       document.getElementById('saveEditBtn').addEventListener('click', () => {
         const post = posts.find((p) => String(p.id) === String(activeEditPostId));
         if (!post) return;
-        const nextCaption = editCaptionInput.value.trim();
-        post.caption = nextCaption;
-        post.content = nextCaption;
+        const val = editCaptionInput.value.trim();
+        post.caption = val; post.content = val;
         savePosts();
         editSheet.classList.remove('open');
-        renderFeed();
-        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-        showToast(tr('saved'));
+        renderPostsFeed();
+        showToast(window.PlivqoI18n ? window.PlivqoI18n.t('saved') : 'Saved');
       });
 
-      menuSheet.addEventListener('click', (e) => {
-        if (e.target === menuSheet) menuSheet.classList.remove('open');
+      document.querySelectorAll('#profileTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const tab = btn.dataset.tab;
+          if (tab === 'post') { e.preventDefault(); switchTab('post'); }
+        });
       });
 
-      editSheet.addEventListener('click', (e) => {
-        if (e.target === editSheet) editSheet.classList.remove('open');
+      document.getElementById('menuBtn').addEventListener('click', () => menuSheet.classList.add('open'));
+      menuSheet.addEventListener('click', (e) => { if (e.target === menuSheet) menuSheet.classList.remove('open'); });
+      postMenuSheet.addEventListener('click', (e) => { if (e.target === postMenuSheet) postMenuSheet.classList.remove('open'); });
+      editSheet.addEventListener('click', (e) => { if (e.target === editSheet) editSheet.classList.remove('open'); });
+
+      coverWrap.addEventListener('click', () => {
+        if (!currentUser.cover_url) return;
+        coverModalImg.src = currentUser.cover_url;
+        coverModal.classList.add('open');
+      });
+      coverModal.addEventListener('click', () => coverModal.classList.remove('open'));
+
+      document.getElementById('shareProfileBtn').addEventListener('click', async () => {
+        menuSheet.classList.remove('open');
+        const url = `${location.origin}/own-profile.html#tab=${activeTab}`;
+        if (navigator.share) { try { await navigator.share({ title: currentUser.name, url }); return; } catch (_) {} }
+        try { await navigator.clipboard.writeText(url); } catch (_) {}
+        showToast(window.PlivqoI18n ? window.PlivqoI18n.t('copied') : 'Profile link copied');
       });
 
-      window.addEventListener('storage', (e) => {
-        if (!e.key || e.key === NEON_USER_KEY || e.key === STORAGE_KEY) {
-          syncNeonUI();
-          posts = loadPosts();
-          renderFeed();
-        }
-      });
+      async function backgroundSyncPosts() {
+        try {
+          const q = currentUser.id ? `?user_id=${encodeURIComponent(currentUser.id)}` : '';
+          const res = await fetch(`${POSTS_API_URL}${q}`, { credentials: 'include' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const rows = Array.isArray(data) ? data : (Array.isArray(data?.posts) ? data.posts : []);
+          if (!rows.length) return;
+          const localMap = new Map(posts.map((p) => [String(p.id), p]));
+          posts = rows.map((r) => {
+            const loc = localMap.get(String(r.id));
+            return { ...r, pinned: typeof loc?.pinned === 'boolean' ? loc.pinned : Boolean(r.pinned ?? r.is_pinned), userReaction: loc?.userReaction ?? r.userReaction ?? null };
+          });
+          localMap.forEach((loc, id) => { if (!posts.some((p) => String(p.id) === id)) posts.push(loc); });
+          savePosts();
+          if (activeTab === 'post') renderPostsFeed();
+        } catch (_) {}
+      }
 
-      window.addEventListener('pageshow', () => {
-        syncNeonUI();
-        posts = loadPosts();
-        renderFeed();
-      });
+      window.addEventListener('storage', () => { syncUser(); posts = loadPosts(); if (activeTab === 'post') renderPostsFeed(); });
+      window.addEventListener('pageshow', () => { syncUser(); posts = loadPosts(); switchTab('post'); });
 
-      window.addEventListener('plivqo:neon-user-updated', () => {
-        syncNeonUI();
-        posts = loadPosts();
-        renderFeed();
-      });
-
-      syncNeonUI();
-      renderFeed();
-      fetchNeonPosts();
-
-      window.addEventListener('plivqo:lang-changed', () => {
-        renderFeed();
-        const activePost = posts.find((p) => String(p.id) === String(activeMenuPostId));
-        if (activePost) syncMenuLabels(activePost);
-      });
+      syncUser();
+      posts = loadPosts();
+      switchTab('post');
+      backgroundSyncPosts();
 
       setInterval(() => {
         document.querySelectorAll('.live-time').forEach((el) => {
-          const ts = el.dataset.created;
-          if (ts) el.textContent = formatLiveTime(ts);
+          if (el.dataset.created) el.textContent = formatLiveTime(el.dataset.created);
         });
       }, 5000);
     })();
