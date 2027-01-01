@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>Plivqo — Create post</title>
+
+  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
+  <style id="plivqo-flash-blocker">
+    html { visibility: hidden; opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+      try {
+        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
+      document.documentElement.style.backgroundColor = bg;
+
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var blocker = document.getElementById('plivqo-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        document.documentElement.style.visibility = 'visible';
+        document.documentElement.style.opacity = '1';
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      setTimeout(reveal, 350);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --accent: #111315;
+      --accent-text: #FFFFFF;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --accent: #F1F3F4;
+      --accent-text: #111315;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: calc(var(--safe-bottom) + 28px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      padding: 0 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--surface);
+    }
+
+    html[dir="rtl"] .back-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .post-btn:active {
+      transform: scale(0.95);
+    }
+
+    .post-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gallery-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 500px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      color: var(--muted);
+    }
+
+    .gallery-box.has-image {
+      border-style: solid;
+    }
+
+    .gallery-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .gallery-box.has-image img {
+      display: block;
+    }
+
+    .gallery-box.has-image .gallery-placeholder {
+      display: none;
+    }
+
+    .gallery-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .change-photo-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .change-photo-btn.show {
+      display: inline-flex;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .status-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    .spin {
+      animation: plivqoSpin 0.85s linear infinite;
+    }
+
+    @keyframes plivqoSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 22px);
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="create-video.html" class="back-btn" data-i18n-aria-label="backToCreateVideo" data-i18n-title="backToCreateVideo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <h1 class="page-title" data-i18n="createPost">Create post</h1>
+    </div>
+
+    <button type="button" class="post-btn" id="publishBtn" disabled data-i18n-aria-label="publish" data-i18n-title="publish">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <div class="gallery-box" id="galleryBox" role="button" tabindex="0">
+      <img id="previewImg" alt="Selected photo" />
+      <div class="gallery-placeholder">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span data-i18n="pickGalleryPhoto">Select photo from gallery</span>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="change-photo-btn" id="changePhotoBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <polyline points="21 3 21 9 15 9"></polyline>
+        </svg>
+        <span data-i18n="changePhoto">Change photo</span>
+      </button>
+
+      <div class="meta-pill" id="fileMeta" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span id="fileSizeText"></span>
+      </div>
+    </div>
+
+    <div class="status-row" id="statusRow">
+      <svg id="statusIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span id="statusText"></span>
+    </div>
+  </main>
+
+  <!-- Gallery-only image picker (no capture, no video) -->
+  <input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+
+  <div class="toast" id="toast">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- 10-Language AutroI18n -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
+      };
+
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          home: 'Home',
+          profile: 'Profile',
+          editProfile: 'Edit Profile',
+          settings: 'Settings',
+          language: 'Language',
+          selectLang: 'Select Language',
+          save: 'Save',
+          cancel: 'Cancel',
+          login: 'Log In',
+          logout: 'Log Out',
+          mindPlaceholder: "What's on your mind?",
+          createStory: 'Create story',
+          comments: '{n} comments',
+          shares: '{n} shares'
+        },
+        bn: {
+          home: 'হোম',
+          profile: 'প্রোফাইল',
+          editProfile: 'প্রোফাইল এডিট',
+          settings: 'সেটিংস',
+          language: 'ভাষা',
+          selectLang: 'ভাষা নির্বাচন করুন',
+          save: 'সেভ করুন',
+          cancel: 'বাতিল',
+          login: 'লগ ইন',
+          logout: 'লগ আউট',
+          mindPlaceholder: 'আপনার মনে কী চলছে?',
+          createStory: 'স্টোরি তৈরি করুন',
+          comments: '{n}টি মন্তব্য',
+          shares: '{n}টি শেয়ার'
+        },
+        hi: {
+          home: 'होम',
+          profile: 'प्रोफ़ाइल',
+          editProfile: 'प्रोफ़ाइल संपादित करें',
+          settings: 'सेटिंग्स',
+          language: 'भाषा',
+          selectLang: 'भाषा चुनें',
+          save: 'सहेजें',
+          cancel: 'रद्द करें',
+          login: 'लॉग इन',
+          logout: 'लॉग आउट',
+          mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          createStory: 'स्टोरी बनाएं',
+          comments: '{n} टिप्पणियाँ',
+          shares: '{n} शेयर'
+        },
+        ar: {
+          home: 'الرئيسية',
+          profile: 'الملف الشخصي',
+          editProfile: 'تعديل الملف الشخصي',
+          settings: 'الإعدادات',
+          language: 'اللغة',
+          selectLang: 'اختر اللغة',
+          save: 'حفظ',
+          cancel: 'إلغاء',
+          login: 'تسجيل الدخول',
+          logout: 'تسجيل الخروج',
+          mindPlaceholder: 'بم تفكر؟',
+          createStory: 'إنشاء قصة',
+          comments: '{n} تعليقات',
+          shares: '{n} مشاركات'
+        },
+        es: {
+          home: 'Inicio',
+          profile: 'Perfil',
+          editProfile: 'Editar perfil',
+          settings: 'Configuración',
+          language: 'Idioma',
+          selectLang: 'Seleccionar idioma',
+          save: 'Guardar',
+          cancel: 'Cancelar',
+          login: 'Iniciar sesión',
+          logout: 'Cerrar sesión',
+          mindPlaceholder: '¿Qué estás pensando?',
+          createStory: 'Crear historia',
+          comments: '{n} comentarios',
+          shares: '{n} veces compartido'
+        },
+        fr: {
+          home: 'Accueil',
+          profile: 'Profil',
+          editProfile: 'Modifier le profil',
+          settings: 'Paramètres',
+          language: 'Langue',
+          selectLang: 'Choisir la langue',
+          save: 'Enregistrer',
+          cancel: 'Annuler',
+          login: 'Connexion',
+          logout: 'Déconnexion',
+          mindPlaceholder: 'À quoi pensez-vous ?',
+          createStory: 'Créer une story',
+          comments: '{n} commentaires',
+          shares: '{n} partages'
+        },
+        de: {
+          home: 'Startseite',
+          profile: 'Profil',
+          editProfile: 'Profil bearbeiten',
+          settings: 'Einstellungen',
+          language: 'Sprache',
+          selectLang: 'Sprache auswählen',
+          save: 'Speichern',
+          cancel: 'Abbrechen',
+          login: 'Anmelden',
+          logout: 'Abmelden',
+          mindPlaceholder: 'Was machst du gerade?',
+          createStory: 'Story erstellen',
+          comments: '{n} Kommentare',
+          shares: '{n} Mal geteilt'
+        },
+        pt: {
+          home: 'Início',
+          profile: 'Perfil',
+          editProfile: 'Editar perfil',
+          settings: 'Configurações',
+          language: 'Idioma',
+          selectLang: 'Selecionar idioma',
+          save: 'Salvar',
+          cancel: 'Cancelar',
+          login: 'Entrar',
+          logout: 'Sair',
+          mindPlaceholder: 'No que você está pensando?',
+          createStory: 'Criar story',
+          comments: '{n} comentários',
+          shares: '{n} compartilhamentos'
+        },
+        ru: {
+          home: 'Главная',
+          profile: 'Профиль',
+          editProfile: 'Редактировать профиль',
+          settings: 'Настройки',
+          language: 'Язык',
+          selectLang: 'Выберите язык',
+          save: 'Сохранить',
+          cancel: 'Отмена',
+          login: 'Войти',
+          logout: 'Выйти',
+          mindPlaceholder: 'О чём вы думаете?',
+          createStory: 'Создать историю',
+          comments: '{n} комментариев',
+          shares: '{n} репостов'
+        },
+        ja: {
+          home: 'ホーム',
+          profile: 'プロフィール',
+          editProfile: 'プロフィール編集',
+          settings: '設定',
+          language: '言語',
+          selectLang: '言語を選択',
+          save: '保存',
+          cancel: 'キャンセル',
+          login: 'ログイン',
+          logout: 'ログアウト',
+          mindPlaceholder: '今何を考えていますか？',
+          createStory: 'ストーリーズを作成',
+          comments: 'コメント{n}件',
+          shares: 'シェア{n}件'
+        }
+      };
+
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'autrobook_lang_sync';
+      let pageDict = {};
+      let channel = null;
+
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel(CHANNEL_NAME);
+        }
+      } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        if (LANGS[clean]) return clean;
+        if (LANGS[base]) return base;
+        return 'en';
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const val = localStorage.getItem(KEYS[i]);
+            if (val && String(val).trim()) {
+              return normalizeCode(val);
+            }
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}) => {
+        const code = getCode();
+        const dict =
+          pageDict[code] && pageDict[code][key] != null
+            ? pageDict[code]
+            : I18N[code] && I18N[code][key] != null
+              ? I18N[code]
+              : pageDict.en && pageDict.en[key] != null
+                ? pageDict.en
+                : I18N.en;
+
+        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDir = (code = getCode()) => {
+        const finalCode = normalizeCode(code);
+        document.documentElement.lang = finalCode;
+        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
+        if (document.body) {
+          document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
+        }
+      };
+
+      const applyDOM = () => {
+        applyDir(getCode());
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (key) el.setAttribute('placeholder', t(key));
+        });
+
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-title');
+          if (key) el.setAttribute('title', t(key));
+        });
+
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria-label');
+          if (key) el.setAttribute('aria-label', t(key));
+        });
+      };
+
+      const emitChange = (code) => {
+        const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try {
+          KEYS.forEach((k) => localStorage.setItem(k, finalCode));
+        } catch (_) {}
+
+        applyDOM();
+
+        try {
+          if (channel) {
+            channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
+          }
+        } catch (_) {}
+
+        emitChange(finalCode);
+        return finalCode;
+      };
+
+      const registerPageDict = (customDict) => {
+        if (!customDict || typeof customDict !== 'object') return;
+        Object.keys(customDict).forEach((code) => {
+          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
+        });
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) {
+          applyDOM();
+          emitChange(getCode());
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try {
+              KEYS.forEach((k) => localStorage.setItem(k, incoming));
+            } catch (_) {}
+            applyDOM();
+            emitChange(incoming);
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      applyDir(getCode());
+
+      const api = {
+        LANGS,
+        I18N,
+        KEYS,
+        getCode,
+        t,
+        setLang,
+        applyDir,
+        applyDOM,
+        registerPageDict,
+        registerPage: registerPageDict
+      };
+
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <script>
+    (() => {
+      window.AutroI18n.registerPageDict({
+        en: {
+          backToCreateVideo: 'Back to create video',
+          createPost: 'Create post',
+          publish: 'Post',
+          pickGalleryPhoto: 'Select photo from gallery',
+          changePhoto: 'Change photo',
+          imagesOnly: 'Only gallery images are allowed.',
+          tooLarge: 'Image must be 6 MB or smaller.',
+          uploading: 'Uploading image...',
+          posted: 'Photo posted',
+          uploadFailed: 'Upload failed'
+        },
+        bn: {
+          backToCreateVideo: 'ক্রিয়েট ভিডিওতে ফিরুন',
+          createPost: 'পোস্ট তৈরি করুন',
+          publish: 'পোস্ট',
+          pickGalleryPhoto: 'গ্যালারি থেকে ছবি নির্বাচন করুন',
+          changePhoto: 'ছবি পরিবর্তন',
+          imagesOnly: 'শুধু গ্যালারির ছবি অনুমোদিত।',
+          tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।',
+          uploading: 'ছবি আপলোড হচ্ছে...',
+          posted: 'ছবি পোস্ট হয়েছে',
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে'
+        },
+        hi: {
+          backToCreateVideo: 'क्रिएट वीडियो पर वापस जाएं',
+          createPost: 'पोस्ट बनाएं',
+          publish: 'पोस्ट',
+          pickGalleryPhoto: 'गैलरी से फ़ोटो चुनें',
+          changePhoto: 'फ़ोटो बदलें',
+          imagesOnly: 'केवल गैलरी की छवियाँ मान्य हैं।',
+          tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।',
+          uploading: 'छवि अपलोड हो रही है...',
+          posted: 'फ़ोटो पोस्ट हो गई',
+          uploadFailed: 'अपलोड विफल रहा'
+        },
+        ar: {
+          backToCreateVideo: 'العودة إلى إنشاء الفيديو',
+          createPost: 'إنشاء منشور',
+          publish: 'نشر',
+          pickGalleryPhoto: 'اختر صورة من المعرض',
+          changePhoto: 'تغيير الصورة',
+          imagesOnly: 'يُسمح بصور المعرض فقط.',
+          tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.',
+          uploading: 'جارٍ رفع الصورة...',
+          posted: 'تم نشر الصورة',
+          uploadFailed: 'فشل الرفع'
+        },
+        es: {
+          backToCreateVideo: 'Volver a crear video',
+          createPost: 'Crear publicación',
+          publish: 'Publicar',
+          pickGalleryPhoto: 'Seleccionar foto de la galería',
+          changePhoto: 'Cambiar foto',
+          imagesOnly: 'Solo se permiten imágenes de la galería.',
+          tooLarge: 'La imagen debe pesar 6 MB o menos.',
+          uploading: 'Subiendo imagen...',
+          posted: 'Foto publicada',
+          uploadFailed: 'Error al subir'
+        },
+        fr: {
+          backToCreateVideo: 'Retour à créer une vidéo',
+          createPost: 'Créer une publication',
+          publish: 'Publier',
+          pickGalleryPhoto: 'Choisir une photo dans la galerie',
+          changePhoto: 'Changer la photo',
+          imagesOnly: 'Seules les images de la galerie sont autorisées.',
+          tooLarge: 'L’image doit faire 6 Mo maximum.',
+          uploading: 'Téléversement en cours...',
+          posted: 'Photo publiée',
+          uploadFailed: 'Échec du téléversement'
+        },
+        de: {
+          backToCreateVideo: 'Zurück zu Video erstellen',
+          createPost: 'Beitrag erstellen',
+          publish: 'Posten',
+          pickGalleryPhoto: 'Foto aus Galerie wählen',
+          changePhoto: 'Foto ändern',
+          imagesOnly: 'Nur Galeriebilder sind erlaubt.',
+          tooLarge: 'Das Bild darf maximal 6 MB groß sein.',
+          uploading: 'Bild wird hochgeladen...',
+          posted: 'Foto gepostet',
+          uploadFailed: 'Upload fehlgeschlagen'
+        },
+        pt: {
+          backToCreateVideo: 'Voltar para criar vídeo',
+          createPost: 'Criar publicação',
+          publish: 'Publicar',
+          pickGalleryPhoto: 'Escolher foto da galeria',
+          changePhoto: 'Trocar foto',
+          imagesOnly: 'Apenas imagens da galeria são permitidas.',
+          tooLarge: 'A imagem deve ter no máximo 6 MB.',
+          uploading: 'Enviando imagem...',
+          posted: 'Foto publicada',
+          uploadFailed: 'Falha no envio'
+        },
+        ru: {
+          backToCreateVideo: 'Назад к созданию видео',
+          createPost: 'Создать пост',
+          publish: 'Опубликовать',
+          pickGalleryPhoto: 'Выберите фото из галереи',
+          changePhoto: 'Изменить фото',
+          imagesOnly: 'Разрешены только фото из галереи.',
+          tooLarge: 'Размер фото должен быть не более 6 МБ.',
+          uploading: 'Загрузка фото...',
+          posted: 'Фото опубликовано',
+          uploadFailed: 'Ошибка загрузки'
+        },
+        ja: {
+          backToCreateVideo: '動画作成に戻る',
+          createPost: '投稿を作成',
+          publish: '投稿',
+          pickGalleryPhoto: 'ギャラリーから写真を選択',
+          changePhoto: '写真を変更',
+          imagesOnly: 'ギャラリーの画像のみ許可されています。',
+          tooLarge: '画像は6MB以下にしてください。',
+          uploading: '画像をアップロード中...',
+          posted: '写真を投稿しました',
+          uploadFailed: 'アップロードに失敗しました'
+        }
+      });
+
+      const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
+      const POSTS_API = window.PLIVQO_POSTS_API || '/api/neon/posts';
+      const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+
+      const galleryBox = document.getElementById('galleryBox');
+      const galleryInput = document.getElementById('galleryInput');
+      const previewImg = document.getElementById('previewImg');
+      const changePhotoBtn = document.getElementById('changePhotoBtn');
+      const publishBtn = document.getElementById('publishBtn');
+      const fileMeta = document.getElementById('fileMeta');
+      const fileSizeText = document.getElementById('fileSizeText');
+      const statusIcon = document.getElementById('statusIcon');
+      const statusText = document.getElementById('statusText');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      let selectedFile = null;
+      let objectUrl = '';
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      function setStatus(msg, mode = 'idle') {
+        statusText.textContent = msg || '';
+        statusIcon.classList.remove('spin');
+        if (!msg) {
+          statusIcon.style.display = 'none';
+          return;
+        }
+        statusIcon.style.display = 'inline-block';
+        if (mode === 'loading') {
+          statusIcon.innerHTML = '<path d="M21 12a9 9 0 1 1-6.219-8.56"></path>';
+          statusIcon.classList.add('spin');
+        } else {
+          statusIcon.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>';
+        }
+      }
+
+      function formatSize(bytes) {
+        const mb = bytes / (1024 * 1024);
+        return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      }
+
+      function openGallery() {
+        galleryInput.value = '';
+        galleryInput.click();
+      }
+
+      galleryBox.addEventListener('click', openGallery);
+      galleryBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openGallery();
+        }
+      });
+      changePhotoBtn.addEventListener('click', openGallery);
+
+      galleryInput.addEventListener('change', () => {
+        const file = galleryInput.files && galleryInput.files[0];
+        if (!file) return;
+
+        const mime = String(file.type || '').toLowerCase();
+        if (!mime.startsWith('image/') || mime === 'image/svg+xml') {
+          showToast(window.AutroI18n.t('imagesOnly'));
+          return;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          showToast(window.AutroI18n.t('tooLarge'));
+          return;
+        }
+
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        selectedFile = file;
+
+        previewImg.src = objectUrl;
+        galleryBox.classList.add('has-image');
+        changePhotoBtn.classList.add('show');
+        fileSizeText.textContent = formatSize(file.size);
+        fileMeta.style.display = 'inline-flex';
+        publishBtn.disabled = false;
+        setStatus('');
+      });
+
+      publishBtn.addEventListener('click', async () => {
+        if (!selectedFile) return;
+
+        publishBtn.disabled = true;
+        changePhotoBtn.disabled = true;
+        setStatus(window.AutroI18n.t('uploading'), 'loading');
+
+        try {
+          const fd = new FormData();
+          fd.append('file', selectedFile);
+          fd.append('type', 'image');
+          fd.append('provider', 'imagekit');
+
+          const upRes = await fetch(MEDIA_API, {
+            method: 'POST',
+            credentials: 'include',
+            body: fd
+          });
+          const upData = await upRes.json().catch(() => ({}));
+          if (!upRes.ok || !upData.url || !/^https?:\/\//i.test(upData.url)) {
+            throw new Error(upData.error || window.AutroI18n.t('uploadFailed'));
+          }
+
+          let createdPostId = '';
+          const postRes = await fetch(POSTS_API, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              media_url: upData.url,
+              media_provider: upData.provider || 'imagekit'
+            })
+          }).catch(() => null);
+
+          if (postRes && postRes.ok) {
+            const postData = await postRes.json().catch(() => ({}));
+            createdPostId = postData?.id || postData?.post?.id || '';
+          }
+
+          try {
+            const draft = {
+              id: createdPostId,
+              media_url: upData.url,
+              media_provider: upData.provider || 'imagekit',
+              created_at: Date.now()
+            };
+            sessionStorage.setItem('plivqo_last_created_post', JSON.stringify(draft));
+            localStorage.setItem('plivqo_last_created_post', JSON.stringify(draft));
+          } catch (_) {}
+
+          showToast(window.AutroI18n.t('posted'));
+          const target = createdPostId
+            ? `post.html?id=${encodeURIComponent(createdPostId)}`
+            : 'post.html';
+
+          setTimeout(() => {
+            window.location.href = target;
+          }, 450);
+        } catch (err) {
+          setStatus(err && err.message ? err.message : window.AutroI18n.t('uploadFailed'), 'error');
+          publishBtn.disabled = false;
+          changePhotoBtn.disabled = false;
+        }
+      });
+
+      window.AutroI18n.applyDOM();
+    })();
+  </script>
+</body>
+</html>
