@@ -1709,9 +1709,8 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
           return;
         }
         if (comment) {
-          location.href = `comments.html?postId=${encodeURIComponent(comment.dataset.postId || '')}`;
+  { openCommentsSheet(comment.dataset.postId || ''); }
         }
-      });
 
       document.getElementById('pinOptionBtn').addEventListener('click', () => {
         const list = readLocalPosts();
