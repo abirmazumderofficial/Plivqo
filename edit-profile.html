@@ -256,6 +256,12 @@
       cursor: pointer;
     }
 
+    .cover-edit-btn:disabled,
+    .avatar-cam-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     /* Profile Rows */
     .field-list {
       padding: 4px 0 12px;
@@ -443,7 +449,7 @@
   </header>
 
   <main class="container">
-    <!-- Cover Banner (Replace-only via camera/edit icon) -->
+    <!-- Cover Banner (Gallery replace-only via camera/edit icon -> /api/media) -->
     <div class="banner-wrap" id="bannerWrap">
       <img class="banner-img" id="bannerImg" alt="Cover" />
       <button type="button" class="cover-edit-btn" id="coverBtn" aria-label="Change cover photo">
@@ -454,7 +460,7 @@
       </button>
     </div>
 
-    <!-- Centered Profile Avatar with Camera (Replace-only) -->
+    <!-- Centered Profile Avatar with Camera (Gallery replace-only -> /api/media) -->
     <div class="avatar-center-wrap">
       <div class="avatar-slot" id="profileAvatarSlot">
         <span class="avatar-initial" id="profileAvatarInitial">P</span>
@@ -524,9 +530,9 @@
     </section>
   </main>
 
-  <!-- Camera/Gallery Replacement Pickers (No remove option) -->
-  <input type="file" id="avatarInput" accept="image/*" capture="user" hidden />
-  <input type="file" id="coverInput" accept="image/*" capture="environment" hidden />
+  <!-- Gallery-only Replacement Pickers (No capture attribute, no remove option) -->
+  <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+  <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
 
   <!-- Bottom Sheet Editor -->
   <div class="sheet-backdrop" id="editorSheet">
@@ -578,7 +584,11 @@
           cooldownMsg: 'You can change this again in {days} day(s).',
           invalidName: 'Please enter a valid name.',
           invalidUsername: 'Username must be 3–30 chars (a-z, 0-9, _, .).',
-          photoLocked: 'Photos cannot be removed; use camera to replace.',
+          photoLocked: 'Photos cannot be removed; pick from gallery to replace.',
+          uploading: 'Uploading...',
+          uploadFailed: 'Upload failed',
+          invalidImage: 'Only JPG, PNG, WebP, or GIF images are allowed.',
+          tooLarge: 'Image must be 6 MB or smaller.',
           copied: 'Profile link copied', saved: 'Saved'
         },
         bn: {
@@ -592,7 +602,11 @@
           cooldownMsg: '{days} দিন পর আবার পরিবর্তন করতে পারবেন।',
           invalidName: 'সঠিক নাম লিখুন।',
           invalidUsername: 'ইউজারনেম ৩–৩০ অক্ষরের হতে হবে (a-z, 0-9, _, .)।',
-          photoLocked: 'ছবি রিমুভ করা যাবে না; ক্যামেরা থেকে পরিবর্তন করুন।',
+          photoLocked: 'ছবি রিমুভ করা যাবে না; গ্যালারি থেকে পরিবর্তন করুন।',
+          uploading: 'আপলোড হচ্ছে...',
+          uploadFailed: 'আপলোড ব্যর্থ হয়েছে',
+          invalidImage: 'শুধু JPG, PNG, WebP বা GIF ছবি অনুমোদিত।',
+          tooLarge: 'ছবির সাইজ ৬ MB বা তার কম হতে হবে।',
           copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে', saved: 'সেভ হয়েছে'
         },
         hi: {
@@ -606,7 +620,11 @@
           cooldownMsg: '{days} दिन बाद फिर बदल सकेंगे।',
           invalidName: 'कृपया सही नाम दर्ज करें।',
           invalidUsername: 'यूज़रनेम 3–30 अक्षरों का होना चाहिए (a-z, 0-9, _, .)।',
-          photoLocked: 'फ़ोटो हटाई नहीं जा सकती; कैमरे से बदलें।',
+          photoLocked: 'फ़ोटो हटाई नहीं जा सकती; गैलरी से बदलें।',
+          uploading: 'अपलोड हो रहा है...',
+          uploadFailed: 'अपलोड विफल रहा',
+          invalidImage: 'केवल JPG, PNG, WebP या GIF छवियाँ मान्य हैं।',
+          tooLarge: 'छवि 6 MB या उससे छोटी होनी चाहिए।',
           copied: 'लिंक कॉपी किया गया', saved: 'सहेजा गया'
         },
         ar: {
@@ -620,7 +638,11 @@
           cooldownMsg: 'يمكنك التغيير مرة أخرى بعد {days} يوم.',
           invalidName: 'يرجى إدخال اسم صحيح.',
           invalidUsername: 'يجب أن يكون اسم المستخدم من 3 إلى 30 حرفًا.',
-          photoLocked: 'لا يمكن إزالة الصور؛ استخدم الكاميرا للتغيير.',
+          photoLocked: 'لا يمكن إزالة الصور؛ اختر من المعرض للتغيير.',
+          uploading: 'جارٍ الرفع...',
+          uploadFailed: 'فشل الرفع',
+          invalidImage: 'يُسمح بصور JPG وPNG وWebP وGIF فقط.',
+          tooLarge: 'يجب أن يكون حجم الصورة 6 ميجابايت أو أقل.',
           copied: 'تم نسخ الرابط', saved: 'تم الحفظ'
         },
         es: {
@@ -634,7 +656,11 @@
           cooldownMsg: 'Podrás cambiarlo de nuevo en {days} día(s).',
           invalidName: 'Ingresa un nombre válido.',
           invalidUsername: 'El usuario debe tener entre 3 y 30 caracteres.',
-          photoLocked: 'Las fotos no se pueden eliminar; usa la cámara.',
+          photoLocked: 'Las fotos no se pueden eliminar; elige de la galería.',
+          uploading: 'Subiendo...',
+          uploadFailed: 'Error al subir',
+          invalidImage: 'Solo se permiten imágenes JPG, PNG, WebP o GIF.',
+          tooLarge: 'La imagen debe pesar 6 MB o menos.',
           copied: 'Enlace copiado', saved: 'Guardado'
         },
         fr: {
@@ -648,7 +674,11 @@
           cooldownMsg: 'Modification possible dans {days} jour(s).',
           invalidName: 'Veuillez entrer un nom valide.',
           invalidUsername: 'Le nom d’utilisateur doit contenir 3 à 30 caractères.',
-          photoLocked: 'Suppression impossible ; utilisez la caméra.',
+          photoLocked: 'Suppression impossible ; choisissez dans la galerie.',
+          uploading: 'Téléversement...',
+          uploadFailed: 'Échec du téléversement',
+          invalidImage: 'Seules les images JPG, PNG, WebP ou GIF sont autorisées.',
+          tooLarge: 'L’image doit faire 6 Mo maximum.',
           copied: 'Lien copié', saved: 'Enregistré'
         },
         de: {
@@ -662,7 +692,11 @@
           cooldownMsg: 'Erneut möglich in {days} Tag(en).',
           invalidName: 'Bitte einen gültigen Namen eingeben.',
           invalidUsername: 'Der Benutzername muss 3–30 Zeichen lang sein.',
-          photoLocked: 'Fotos können nicht gelöscht werden; Kamera nutzen.',
+          photoLocked: 'Fotos können nicht gelöscht werden; aus Galerie wählen.',
+          uploading: 'Wird hochgeladen...',
+          uploadFailed: 'Upload fehlgeschlagen',
+          invalidImage: 'Nur JPG-, PNG-, WebP- oder GIF-Bilder sind erlaubt.',
+          tooLarge: 'Das Bild darf maximal 6 MB groß sein.',
           copied: 'Link kopiert', saved: 'Gespeichert'
         },
         pt: {
@@ -676,7 +710,11 @@
           cooldownMsg: 'Disponível novamente em {days} dia(s).',
           invalidName: 'Digite um nome válido.',
           invalidUsername: 'O usuário deve ter de 3 a 30 caracteres.',
-          photoLocked: 'Fotos não podem ser removidas; use a câmera.',
+          photoLocked: 'Fotos não podem ser removidas; escolha na galeria.',
+          uploading: 'Enviando...',
+          uploadFailed: 'Falha no envio',
+          invalidImage: 'Apenas imagens JPG, PNG, WebP ou GIF são permitidas.',
+          tooLarge: 'A imagem deve ter no máximo 6 MB.',
           copied: 'Link copiado', saved: 'Salvo'
         },
         ru: {
@@ -690,7 +728,11 @@
           cooldownMsg: 'Повторно доступно через {days} дн.',
           invalidName: 'Введите корректное имя.',
           invalidUsername: 'Имя пользователя должно быть от 3 до 30 символов.',
-          photoLocked: 'Фото нельзя удалить; замените через камеру.',
+          photoLocked: 'Фото нельзя удалить; выберите из галереи.',
+          uploading: 'Загрузка...',
+          uploadFailed: 'Ошибка загрузки',
+          invalidImage: 'Разрешены только JPG, PNG, WebP или GIF.',
+          tooLarge: 'Размер фото должен быть не более 6 МБ.',
           copied: 'Ссылка скопирована', saved: 'Сохранено'
         },
         ja: {
@@ -704,7 +746,11 @@
           cooldownMsg: 'あと{days}日で変更できます。',
           invalidName: '有効な名前を入力してください。',
           invalidUsername: 'ユーザー名は3〜30文字で入力してください。',
-          photoLocked: '写真は削除できません。カメラから変更してください。',
+          photoLocked: '写真は削除できません。ギャラリーから選択してください。',
+          uploading: 'アップロード中...',
+          uploadFailed: 'アップロードに失敗しました',
+          invalidImage: 'JPG、PNG、WebP、GIF画像のみ許可されています。',
+          tooLarge: '画像は6MB以下にしてください。',
           copied: 'リンクをコピーしました', saved: '保存しました'
         }
       };
@@ -763,7 +809,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Editor + Replace-Only Photo Guard -->
+  <!-- Plivqo Neon Profile Editor + /api/media Gallery Replace-Only Save -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -774,7 +820,9 @@
       ].filter(Boolean);
 
       const PROFILE_API = window.PLIVQO_NEON_PROFILE_API || '/api/neon/profile';
-      const UPLOAD_API = window.PLIVQO_NEON_UPLOAD_API || '/api/neon/upload';
+      const MEDIA_API = window.PLIVQO_MEDIA_API || '/api/media';
+      const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+      const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
       const COOLDOWN_MS = 15 * 24 * 60 * 60 * 1000;
       const FALLBACK_NAME = 'Plivqo user';
       const FALLBACK_USERNAME = 'plivqo_user';
@@ -802,9 +850,12 @@
       };
 
       let editingField = null;
+      let isUploadingMedia = false;
 
       const bannerWrap = document.getElementById('bannerWrap');
       const bannerImg = document.getElementById('bannerImg');
+      const coverBtn = document.getElementById('coverBtn');
+      const avatarBtn = document.getElementById('avatarBtn');
       const avatarSlot = document.getElementById('profileAvatarSlot');
       const nameValue = document.getElementById('nameValue');
       const usernameValue = document.getElementById('usernameValue');
@@ -824,7 +875,7 @@
         toast.textContent = msg;
         toast.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toast.classList.remove('show'), 1700);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 1900);
       }
 
       function isSafeUrl(u) {
@@ -870,7 +921,6 @@
         return '';
       }
 
-      // Replace-only media lock: never clears an existing image unless a new valid image replaces it
       function lockReplaceOnlyPhoto(kind, nextUrl, fallbackExisting) {
         const cleanNext = String(nextUrl || '').trim();
         if (isSafeUrl(cleanNext)) return cleanNext;
@@ -1067,47 +1117,91 @@
         }
       }
 
-      // Camera/Gallery Replace-Only Handler (never removes existing photos)
+      async function uploadToMediaApi(file, purpose) {
+        const fd = new FormData();
+        fd.append('file', file, file.name || `${purpose}_${Date.now()}.jpg`);
+        fd.append('type', 'image');
+        fd.append('purpose', purpose);
+        fd.append('provider', 'auto');
+
+        const res = await fetch(MEDIA_API, {
+          method: 'POST',
+          credentials: 'include',
+          body: fd
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) {}
+
+        if (!res.ok || !data?.ok || !data?.url || !/^https?:\/\//i.test(data.url)) {
+          throw new Error(data?.error || `${window.PlivqoI18n.t('uploadFailed')} (${res.status})`);
+        }
+        return data.url;
+      }
+
+      // Gallery Replace-Only Handler -> saves to /api/media.js and syncs profile
       async function handleMediaReplace(file, kind) {
-        if (!file) {
-          showToast(window.PlivqoI18n.t('photoLocked'));
+        if (!file || isUploadingMedia) return;
+
+        const mime = String(file.type || '').toLowerCase();
+        if (!ALLOWED_MIMES.has(mime)) {
+          showToast(window.PlivqoI18n.t('invalidImage'));
           return;
         }
-        const previewUrl = URL.createObjectURL(file);
-        if (!isSafeUrl(previewUrl)) return;
+        if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
+          showToast(window.PlivqoI18n.t('tooLarge'));
+          return;
+        }
 
+        isUploadingMedia = true;
+        avatarBtn.disabled = true;
+        coverBtn.disabled = true;
+        showToast(window.PlivqoI18n.t('uploading'));
+
+        const previewUrl = URL.createObjectURL(file);
         if (kind === 'avatar') state.avatar_url = lockReplaceOnlyPhoto('avatar', previewUrl, state.avatar_url);
         else state.cover_url = lockReplaceOnlyPhoto('cover', previewUrl, state.cover_url);
         renderUI();
 
-        let finalUrl = previewUrl;
         try {
-          const fd = new FormData();
-          fd.append('file', file);
-          fd.append('kind', kind);
-          const res = await fetch(UPLOAD_API, { method: 'POST', credentials: 'include', body: fd });
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.url && isSafeUrl(data.url)) finalUrl = data.url;
-          }
-        } catch (_) {}
+          const uploadedUrl = await uploadToMediaApi(file, kind);
 
-        if (kind === 'avatar') {
-          state.avatar_url = lockReplaceOnlyPhoto('avatar', finalUrl, state.avatar_url);
-          await syncNeonPatch({ avatar_url: state.avatar_url });
-        } else {
-          state.cover_url = lockReplaceOnlyPhoto('cover', finalUrl, state.cover_url);
-          await syncNeonPatch({ cover_url: state.cover_url });
+          if (kind === 'avatar') {
+            state.avatar_url = lockReplaceOnlyPhoto('avatar', uploadedUrl, state.avatar_url);
+            await syncNeonPatch({ avatar_url: state.avatar_url });
+          } else {
+            state.cover_url = lockReplaceOnlyPhoto('cover', uploadedUrl, state.cover_url);
+            await syncNeonPatch({ cover_url: state.cover_url });
+          }
+
+          persistCache();
+          renderUI();
+          showToast(window.PlivqoI18n.t('saved'));
+        } catch (err) {
+          hydrateFromStorage();
+          renderUI();
+          showToast(err?.message || window.PlivqoI18n.t('uploadFailed'));
+        } finally {
+          URL.revokeObjectURL(previewUrl);
+          isUploadingMedia = false;
+          avatarBtn.disabled = false;
+          coverBtn.disabled = false;
         }
-        persistCache();
-        renderUI();
-        showToast(window.PlivqoI18n.t('saved'));
       }
 
       const avatarInput = document.getElementById('avatarInput');
       const coverInput = document.getElementById('coverInput');
-      document.getElementById('avatarBtn').addEventListener('click', () => { avatarInput.value = ''; avatarInput.click(); });
-      document.getElementById('coverBtn').addEventListener('click', () => { coverInput.value = ''; coverInput.click(); });
+      avatarBtn.addEventListener('click', () => {
+        if (isUploadingMedia) return;
+        avatarInput.value = '';
+        avatarInput.click();
+      });
+      coverBtn.addEventListener('click', () => {
+        if (isUploadingMedia) return;
+        coverInput.value = '';
+        coverInput.click();
+      });
       avatarInput.addEventListener('change', () => handleMediaReplace(avatarInput.files?.[0], 'avatar'));
       coverInput.addEventListener('change', () => handleMediaReplace(coverInput.files?.[0], 'cover'));
 
