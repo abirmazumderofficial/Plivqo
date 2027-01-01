@@ -2115,6 +2115,10 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
       });
 
       window.addEventListener('storage', (e) => {
+        if (e.key === COMMENTS_STORAGE_KEY) {
+          refreshCommentCountsUI();
+          if (commentSheet && commentSheet.classList.contains('open')) renderCommentsList();
+        }
         const watchKeys = [...USER_JSON_KEYS, ...DRAFT_JSON_KEYS, ...COVER_KEYS, ...AVATAR_KEYS, ...NAME_KEYS, POSTS_STORAGE_KEY, TAB_STORAGE_KEY];
         if (!e.key || watchKeys.includes(e.key)) {
           syncProfileFromNeon();
@@ -2128,6 +2132,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         const savedTab = getPersistedTab();
         setActiveTabUI(savedTab);
         if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
+        refreshCommentCountsUI();
       });
 
       const initialTab = getPersistedTab();
