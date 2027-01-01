@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Plivqo</title>
+
+  <!-- Flash Block: Theme (#FFFFFF / #202124) before paint -->
+  <style id="plivqo-flash-blocker">
+    html { visibility: hidden; opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      document.documentElement.style.backgroundColor = bg;
+
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var blocker = document.getElementById('plivqo-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        document.documentElement.style.visibility = 'visible';
+        document.documentElement.style.opacity = '1';
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      setTimeout(reveal, 250);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --text: #111315;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --text: #F1F3F4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .splash {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    }
+
+    .logo-frame {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(0.94);
+      animation: logoIn 0.35s ease-out forwards;
+    }
+
+    .brand-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .logo-fallback {
+      display: none;
+      width: 64px;
+      height: 64px;
+      color: var(--text);
+    }
+
+    .logo-frame.fallback .brand-logo { display: none; }
+    .logo-frame.fallback .logo-fallback { display: block; }
+
+    @keyframes logoIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="splash" aria-label="Plivqo loading">
+    <div class="logo-frame" id="logoFrame">
+      <img src="logo.png" alt="Plivqo" class="brand-logo" id="brandLogo" />
+      <svg class="logo-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+        <path d="M8 15V9h5a2.5 2.5 0 0 1 0 5H8"></path>
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var logoFrame = document.getElementById('logoFrame');
+      var brandLogo = document.getElementById('brandLogo');
+
+      function showFallback() {
+        if (logoFrame) logoFrame.classList.add('fallback');
+      }
+
+      if (brandLogo) {
+        brandLogo.addEventListener('error', showFallback, { once: true });
+        if (brandLogo.complete && brandLogo.naturalWidth === 0) showFallback();
+      }
+
+      var redirected = false;
+      function goWelcome() {
+        if (redirected) return;
+        redirected = true;
+        try {
+          window.location.replace('welcome.html');
+        } catch (_) {
+          window.location.assign('welcome.html');
+        }
+      }
+
+      var timer = setTimeout(goWelcome, 2000);
+
+      window.addEventListener('pagehide', function () {
+        clearTimeout(timer);
+      }, { once: true });
+    })();
+  </script>
+</body>
+</html>
