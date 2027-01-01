@@ -83,7 +83,6 @@
       --save-bg: #111315;
       --save-text: #FFFFFF;
       --link: #1A73E8;
-      --nav-height: 60px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -114,7 +113,7 @@
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
+      padding-bottom: calc(var(--safe-bottom) + 28px);
     }
 
     /* Top Bar */
@@ -416,7 +415,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--nav-height) + var(--safe-bottom) + 18px);
+      bottom: calc(var(--safe-bottom) + 24px);
       transform: translateX(-50%);
       z-index: 280;
       background: #111315;
@@ -429,64 +428,6 @@
       transition: opacity 0.2s ease;
     }
     .toast.show { opacity: 1; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: calc(var(--nav-height) + var(--safe-bottom));
-      padding-bottom: var(--safe-bottom);
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      z-index: 150;
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.7rem;
-      font-weight: 600;
-      height: 100%;
-    }
-
-    .nav-item.active {
-      color: var(--text);
-    }
-
-    .nav-avatar-slot {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: var(--avatar-bg);
-      color: var(--avatar-text);
-      border: none !important;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      overflow: hidden;
-    }
-
-    .nav-avatar-slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .nav-avatar-slot.has-image img { display: block; }
-    .nav-avatar-slot.has-image .avatar-initial { display: none; }
   </style>
 </head>
 <body>
@@ -615,41 +556,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <!-- Bottom Navigation (Synced Avatar & No Remove) -->
-  <nav class="bottom-nav" aria-label="Primary">
-    <a href="own-profile.html" class="nav-item active" id="navProfile">
-      <span class="nav-avatar-slot" id="navProfileAvatar">
-        <span class="avatar-initial" id="navProfileInitial">P</span>
-        <img id="navProfileImg" alt="Profile" />
-      </span>
-      <span data-i18n="profile">Profile</span>
-    </a>
-
-    <a href="index.html" class="nav-item" id="navHome">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1v-9.4L12 3.2z"></path>
-      </svg>
-      <span data-i18n="home">Home</span>
-    </a>
-
-    <a href="mini-videos.html" class="nav-item" id="navMini">
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-        <polygon points="6,4 20,12 6,20"></polygon>
-        <line x1="20" y1="5" x2="20" y2="19"></line>
-      </svg>
-      <span data-i18n="miniVideos">Mini videos</span>
-    </a>
-
-    <a href="create-video.html" class="nav-item" id="navCreate">
-      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="9"></circle>
-        <line x1="12" y1="8" x2="12" y2="16"></line>
-        <line x1="8" y1="12" x2="16" y2="12"></line>
-      </svg>
-      <span data-i18n="create">Create</span>
-    </a>
-  </nav>
 
   <!-- 10-Language PlivqoI18n -->
   <script>
@@ -857,7 +763,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Editor + Replace-Only Photo Guard + Nav Sync -->
+  <!-- Plivqo Neon Profile Editor + Replace-Only Photo Guard -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -900,7 +806,6 @@
       const bannerWrap = document.getElementById('bannerWrap');
       const bannerImg = document.getElementById('bannerImg');
       const avatarSlot = document.getElementById('profileAvatarSlot');
-      const navAvatarSlot = document.getElementById('navProfileAvatar');
       const nameValue = document.getElementById('nameValue');
       const usernameValue = document.getElementById('usernameValue');
       const profileLinkValue = document.getElementById('profileLinkValue');
@@ -991,14 +896,6 @@
         if (imgEl.complete && imgEl.naturalWidth > 0) slot.classList.add('has-image');
       }
 
-      function syncBottomNavPhotos(avatarUrl, name) {
-        const safeAvatar = lockReplaceOnlyPhoto('avatar', avatarUrl, state.avatar_url);
-        applyAvatar(navAvatarSlot, safeAvatar, name);
-        document.querySelectorAll('.bottom-nav .nav-avatar-slot, .bottom-nav .avatar-slot').forEach((slot) => {
-          applyAvatar(slot, safeAvatar, name);
-        });
-      }
-
       function renderUI() {
         const displayName = String(state.name || '').trim() || FALLBACK_NAME;
         const uname = sanitizeUsername(state.username);
@@ -1013,7 +910,6 @@
         state.cover_url = lockReplaceOnlyPhoto('cover', state.cover_url, '');
 
         applyAvatar(avatarSlot, state.avatar_url, displayName);
-        syncBottomNavPhotos(state.avatar_url, displayName);
 
         if (state.cover_url) {
           bannerImg.onload = () => bannerWrap.classList.add('has-banner');
