@@ -82,6 +82,7 @@
       --pill-hover: #E5E7EB;
       --avatar-bg: #E5E7EB;
       --avatar-text: #111315;
+      --cover-bg: linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 100%);
       --sheet-bg: #FFFFFF;
       --sheet-hover: #F2F3F5;
       --nav-height: 60px;
@@ -99,6 +100,7 @@
       --pill-hover: #36393F;
       --avatar-bg: #3C4043;
       --avatar-text: #F1F3F4;
+      --cover-bg: linear-gradient(135deg, #2C2E33 0%, #1B1D20 100%);
       --sheet-bg: #202124;
       --sheet-hover: #2C2E33;
     }
@@ -119,7 +121,7 @@
       padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 18px);
     }
 
-    /* Top Bar (< index.html, Search -> search.html, 3-line menu) */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -161,15 +163,62 @@
       margin: 0 auto;
     }
 
+    /* Cover Photo (View-only on profile; editing happens in edit-profile.html) */
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      max-height: 240px;
+      background: var(--cover-bg);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .cover-wrap.has-cover {
+      cursor: pointer;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .cover-wrap.has-cover img {
+      display: block;
+    }
+
+    .cover-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .cover-wrap.has-cover .cover-placeholder {
+      display: none;
+    }
+
     /* Profile Header */
     .profile-head {
-      padding: 12px 14px 10px;
+      padding: 0 14px 10px;
     }
 
     .profile-top-row {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       gap: 14px;
+      margin-top: -34px;
+      position: relative;
+      z-index: 6;
     }
 
     .avatar-slot {
@@ -187,10 +236,11 @@
     }
 
     .profile-avatar {
-      width: 76px;
-      height: 76px;
-      font-size: 1.9rem;
-      border: 1px solid var(--border);
+      width: 82px;
+      height: 82px;
+      font-size: 2rem;
+      border: 3px solid var(--bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
 
     .avatar-slot img {
@@ -214,9 +264,10 @@
       line-height: 1.2;
       color: var(--text);
       word-break: break-word;
+      padding-bottom: 6px;
     }
 
-    /* Action Pills (Dashboard + Edit profile) */
+    /* Action Pills */
     .action-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -244,7 +295,7 @@
       background: var(--pill-hover);
     }
 
-    /* Scrollable Tabs (Right-to-Left / Horizontal Drag + Touch Scroll) */
+    /* Scrollable Tabs */
     .tabs-wrap {
       position: sticky;
       top: 56px;
@@ -298,7 +349,7 @@
       background: var(--text);
     }
 
-    /* Media Content (No Home heading above) */
+    /* Media Grid */
     .media-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -343,6 +394,25 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.94rem;
+    }
+
+    /* Cover Lightbox Modal */
+    .cover-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cover-modal.open { display: flex; }
+    .cover-modal img {
+      max-width: 100%;
+      max-height: 82dvh;
+      border-radius: 12px;
+      object-fit: contain;
     }
 
     /* Bottom Sheet Menu */
@@ -419,7 +489,7 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Bottom Navigation (2nd Screenshot Design: NO border around Profile avatar) */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -491,7 +561,20 @@
   </header>
 
   <main class="container">
-    <!-- Only Name + Avatar from Neon Sync -->
+    <!-- Cover Photo (Neon Sync Display Only; no file picker/edit button here) -->
+    <div class="cover-wrap" id="profileCoverWrap" role="button" tabindex="0" aria-label="Cover photo">
+      <img id="profileCoverImg" alt="Cover photo" />
+      <div class="cover-placeholder">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <circle cx="8.5" cy="10.5" r="1.5"></circle>
+          <path d="M21 15l-5-5L5 19"></path>
+        </svg>
+        <span data-i18n="coverPhoto">Cover photo</span>
+      </div>
+    </div>
+
+    <!-- Cover + Avatar + Name from Neon Sync -->
     <section class="profile-head">
       <div class="profile-top-row">
         <span class="avatar-slot profile-avatar" id="profileAvatarSlot">
@@ -502,7 +585,7 @@
       </div>
     </section>
 
-    <!-- Dashboard & Edit profile (No Community) -->
+    <!-- Dashboard & Edit profile -->
     <section class="action-row">
       <a href="dashboard.html" class="pill-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -522,7 +605,7 @@
       </a>
     </section>
 
-    <!-- Horizontal Scrollable Tabs (Direct link fast navigation) -->
+    <!-- Horizontal Scrollable Tabs -->
     <div class="tabs-wrap">
       <nav class="tabs" id="profileTabs" aria-label="Profile sections">
         <a href="home.html" class="tab-btn active" data-tab="home" data-i18n="home">Home</a>
@@ -534,10 +617,15 @@
       </nav>
     </div>
 
-    <!-- Media Content (Home heading removed) -->
+    <!-- Media Content -->
     <section class="media-grid" id="mediaGrid"></section>
     <div class="empty-box" id="emptyBox" style="display:none;" data-i18n="emptyTab">No items yet.</div>
   </main>
+
+  <!-- Cover Modal -->
+  <div class="cover-modal" id="coverModal" role="dialog" aria-modal="true">
+    <img id="coverModalImg" alt="Cover preview" />
+  </div>
 
   <!-- 3-Line Bottom Sheet -->
   <div class="sheet-backdrop" id="menuSheet">
@@ -582,7 +670,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Bottom Navigation (2nd Screenshot Order: own-profile.html, index.html, mini-videos.html, create-video.html) -->
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Primary">
     <a href="own-profile.html" class="nav-item active" id="navProfile">
       <span class="avatar-slot nav-avatar-wrap" id="navProfileAvatar">
@@ -629,9 +717,9 @@
 
       const I18N = {
         en: {
-          home: 'Home', profile: 'Profile', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
-          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
+          home: 'Home', profile: 'Profile', editProfile: 'Edit profile', coverPhoto: 'Cover photo',
+          settings: 'Settings', language: 'Language', selectLang: 'Select Language', save: 'Save',
+          cancel: 'Cancel', login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
           createStory: 'Create story', comments: '{n} comments', shares: '{n} shares',
           dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
           playlists: 'Playlists', post: 'Post', miniVideos: 'Mini videos', create: 'Create',
@@ -639,93 +727,93 @@
           emptyTab: 'No items yet.', copied: 'Profile link copied'
         },
         bn: {
-          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
-          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', coverPhoto: 'কভার ফটো',
+          settings: 'সেটিংস', language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন',
+          cancel: 'বাতিল', login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
           createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'ড্যাশবোর্ড', videos: 'ভিডিও', clips: 'ক্লিপস', live: 'লাইভ',
+          playlists: 'প্লেলিস্ট', post: 'পোস্ট', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
+          share: 'শেয়ার', profileInfo: 'প্রোফাইল তথ্য', helpAndSupport: 'সাহায্য ও সাপোর্ট',
           emptyTab: 'এখনো কোনো আইটেম নেই।', copied: 'প্রোফাইল লিঙ্ক কপি হয়েছে'
         },
         hi: {
-          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
-          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', coverPhoto: 'कवर फ़ोटो',
+          settings: 'सेटिंग्स', language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें',
+          cancel: 'रद्द करें', login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
           createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'डैशबोर्ड', videos: 'वीडियो', clips: 'क्लिप्स', live: 'लाइव',
+          playlists: 'प्लेलिस्ट', post: 'पोस्ट', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
+          share: 'शेयर', profileInfo: 'प्रोफ़ाइल जानकारी', helpAndSupport: 'सहायता और समर्थन',
           emptyTab: 'अभी कोई आइटम नहीं है।', copied: 'प्रोफ़ाइल लिंक कॉपी किया गया'
         },
         ar: {
-          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
-          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', coverPhoto: 'صورة الغلاف',
+          settings: 'الإعدادات', language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ',
+          cancel: 'إلغاء', login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
           createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'لوحة التحكم', videos: 'فيديوهات', clips: 'مقاطع', live: 'مباشر',
+          playlists: 'قوائم التشغيل', post: 'منشور', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
+          share: 'مشاركة', profileInfo: 'معلومات الملف الشخصي', helpAndSupport: 'المساعدة والدعم',
           emptyTab: 'لا توجد عناصر بعد.', copied: 'تم نسخ رابط الملف الشخصي'
         },
         es: {
-          home: 'Inicio', profile: 'Perfil', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
-          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', coverPhoto: 'Foto de portada',
+          settings: 'Ajustes', language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar',
+          cancel: 'Cancelar', login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
           createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'Minivideos', create: 'Crear',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'Panel', videos: 'Videos', clips: 'Clips', live: 'En vivo',
+          playlists: 'Listas', post: 'Publicación', miniVideos: 'Minivideos', create: 'Crear',
+          share: 'Compartir', profileInfo: 'Info del perfil', helpAndSupport: 'Ayuda y soporte',
           emptyTab: 'Aún no hay elementos.', copied: 'Enlace copiado'
         },
         fr: {
-          home: 'Accueil', profile: 'Profil', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
-          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
+          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', coverPhoto: 'Photo de couverture',
+          settings: 'Paramètres', language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer',
+          cancel: 'Annuler', login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
           createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'Mini-vidéos', create: 'Créer',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'Tableau de bord', videos: 'Vidéos', clips: 'Clips', live: 'Direct',
+          playlists: 'Playlists', post: 'Publication', miniVideos: 'Mini-vidéos', create: 'Créer',
+          share: 'Partager', profileInfo: 'Infos du profil', helpAndSupport: 'Aide et support',
           emptyTab: 'Aucun élément.', copied: 'Lien copié'
         },
         de: {
-          home: 'Startseite', profile: 'Profil', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
-          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
+          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', coverPhoto: 'Titelbild',
+          settings: 'Einstellungen', language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern',
+          cancel: 'Abbrechen', login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
           createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt',
           dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'Minivideos', create: 'Erstellen',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          playlists: 'Playlists', post: 'Beitrag', miniVideos: 'Minivideos', create: 'Erstellen',
+          share: 'Teilen', profileInfo: 'Profilinfo', helpAndSupport: 'Hilfe & Support',
           emptyTab: 'Noch keine Einträge.', copied: 'Link kopiert'
         },
         pt: {
-          home: 'Início', profile: 'Perfil', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
-          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
+          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', coverPhoto: 'Foto de capa',
+          settings: 'Configurações', language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar',
+          cancel: 'Cancelar', login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
           createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'Minivídeos', create: 'Criar',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'Painel', videos: 'Vídeos', clips: 'Clipes', live: 'Ao vivo',
+          playlists: 'Playlists', post: 'Publicação', miniVideos: 'Minivídeos', create: 'Criar',
+          share: 'Compartilhar', profileInfo: 'Info do perfil', helpAndSupport: 'Ajuda e suporte',
           emptyTab: 'Nenhum item ainda.', copied: 'Link copiado'
         },
         ru: {
-          home: 'Главная', profile: 'Профиль', editProfile: 'Edit profile', settings: 'Settings',
-          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
-          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
+          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', coverPhoto: 'Обложка',
+          settings: 'Настройки', language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить',
+          cancel: 'Отмена', login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
           createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'Мини-видео', create: 'Создать',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'Панель', videos: 'Видео', clips: 'Клипы', live: 'Эфир',
+          playlists: 'Плейлисты', post: 'Пост', miniVideos: 'Мини-видео', create: 'Создать',
+          share: 'Поделиться', profileInfo: 'О профиле', helpAndSupport: 'Помощь и поддержка',
           emptyTab: 'Пока нет элементов.', copied: 'Ссылка скопирована'
         },
         ja: {
-          home: 'ホーム', profile: 'プロフィール', editProfile: 'Edit profile', settings: 'Settings',
-          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
-          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', coverPhoto: 'カバー写真',
+          settings: '設定', language: '言語', selectLang: '言語を選択', save: '保存',
+          cancel: 'キャンセル', login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
           createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件',
-          dashboard: 'Dashboard', videos: 'Videos', clips: 'Clips', live: 'Live',
-          playlists: 'Playlists', post: 'Post', miniVideos: 'ミニ動画', create: '作成',
-          share: 'Share', profileInfo: 'Profile info', helpAndSupport: 'Help & support',
+          dashboard: 'ダッシュボード', videos: '動画', clips: 'クリップ', live: 'ライブ',
+          playlists: '再生リスト', post: '投稿', miniVideos: 'ミニ動画', create: '作成',
+          share: '共有', profileInfo: 'プロフィール情報', helpAndSupport: 'ヘルプとサポート',
           emptyTab: 'まだ項目がありません。', copied: 'リンクをコピーしました'
         }
       };
@@ -836,7 +924,7 @@
     })();
   </script>
 
-  <!-- Plivqo Neon Profile Sync + Fast Tab Navigation -->
+  <!-- Plivqo Neon Profile Sync (Cover + Avatar + Name) + Fast Tab Navigation -->
   <script>
     (() => {
       const AUTH_ENDPOINTS = [
@@ -850,12 +938,42 @@
       const CACHE_KEY = 'plivqo_profile_media_cache_v1';
       const FALLBACK_NAME = 'Plivqo user';
 
+      const USER_JSON_KEYS = [
+        'plivqo_neon_user',
+        'pikra_neon_user',
+        'plivqo_profile',
+        'autro_profile',
+        'plivqo_user'
+      ];
+      const COVER_KEYS = [
+        'plivqo_neon_cover_url',
+        'plivqo_cover_url',
+        'autro_cover_url',
+        'cover_url'
+      ];
+      const AVATAR_KEYS = [
+        'plivqo_neon_avatar_url',
+        'plivqo_avatar_url',
+        'autro_avatar_url',
+        'avatar_url'
+      ];
+      const NAME_KEYS = [
+        'plivqo_neon_name',
+        'plivqo_name',
+        'autro_name'
+      ];
+
       let currentUser = null;
       let activeTab = 'home';
+      let currentCoverUrl = '';
 
       const profileNameEl = document.getElementById('profileName');
       const profileSlot = document.getElementById('profileAvatarSlot');
       const navSlot = document.getElementById('navProfileAvatar');
+      const coverWrap = document.getElementById('profileCoverWrap');
+      const coverImg = document.getElementById('profileCoverImg');
+      const coverModal = document.getElementById('coverModal');
+      const coverModalImg = document.getElementById('coverModalImg');
       const menuSheet = document.getElementById('menuSheet');
       const mediaGrid = document.getElementById('mediaGrid');
       const emptyBox = document.getElementById('emptyBox');
@@ -877,12 +995,30 @@
       function isSafeUrl(u) {
         if (!u || typeof u !== 'string') return false;
         const t = u.trim();
-        return t.startsWith('https://') || t.startsWith('http://') || t.startsWith('/') || t.startsWith('blob:');
+        return (
+          t.startsWith('https://') ||
+          t.startsWith('http://') ||
+          t.startsWith('/') ||
+          t.startsWith('./') ||
+          t.startsWith('../') ||
+          t.startsWith('blob:') ||
+          t.startsWith('data:image/')
+        );
       }
 
       function getInitial(name) {
         const clean = String(name || '').trim();
         return clean ? clean.charAt(0).toUpperCase() : 'P';
+      }
+
+      function readFirstStorage(keys) {
+        for (let i = 0; i < keys.length; i++) {
+          try {
+            const v = localStorage.getItem(keys[i]);
+            if (v && String(v).trim()) return String(v).trim();
+          } catch (_) {}
+        }
+        return '';
       }
 
       function applyAvatar(slot, url, name) {
@@ -905,11 +1041,31 @@
         if (imgEl.complete && imgEl.naturalWidth > 0) slot.classList.add('has-image');
       }
 
-      function renderUser(name, avatarUrl) {
+      function applyCover(url) {
+        const clean = String(url || '').trim();
+        if (!coverWrap || !coverImg || !isSafeUrl(clean)) {
+          currentCoverUrl = '';
+          if (coverImg) coverImg.removeAttribute('src');
+          if (coverWrap) coverWrap.classList.remove('has-cover');
+          return;
+        }
+        currentCoverUrl = clean;
+        coverImg.onload = () => coverWrap.classList.add('has-cover');
+        coverImg.onerror = () => {
+          currentCoverUrl = '';
+          coverImg.removeAttribute('src');
+          coverWrap.classList.remove('has-cover');
+        };
+        coverImg.src = clean;
+        if (coverImg.complete && coverImg.naturalWidth > 0) coverWrap.classList.add('has-cover');
+      }
+
+      function renderUser(name, avatarUrl, coverUrl) {
         const cleanName = String(name || '').trim() || FALLBACK_NAME;
         profileNameEl.textContent = cleanName;
         applyAvatar(profileSlot, avatarUrl, cleanName);
         applyAvatar(navSlot, avatarUrl, cleanName);
+        applyCover(coverUrl);
       }
 
       async function fetchFirstJSON(endpoints, timeoutMs = 4500) {
@@ -936,33 +1092,43 @@
       async function syncProfileFromNeon() {
         let cachedName = FALLBACK_NAME;
         let cachedAvatar = '';
-        try {
-          const raw = localStorage.getItem('plivqo_neon_user') || localStorage.getItem('pikra_neon_user');
-          if (raw) {
-            const u = JSON.parse(raw);
-            cachedName = u?.name || FALLBACK_NAME;
-            cachedAvatar = u?.avatar_url || '';
-          } else {
-            cachedName = localStorage.getItem('plivqo_neon_name') || FALLBACK_NAME;
-            cachedAvatar = localStorage.getItem('plivqo_neon_avatar_url') || '';
-          }
-        } catch (_) {}
+        let cachedCover = '';
 
-        renderUser(cachedName, cachedAvatar);
+        for (let i = 0; i < USER_JSON_KEYS.length; i++) {
+          try {
+            const raw = localStorage.getItem(USER_JSON_KEYS[i]);
+            if (!raw) continue;
+            const u = JSON.parse(raw);
+            if (!u || typeof u !== 'object') continue;
+            cachedName = u.name || u.full_name || cachedName;
+            cachedAvatar = u.avatar_url || u.avatar || u.photo_url || cachedAvatar;
+            cachedCover = u.cover_url || u.banner_url || u.cover_image || u.cover || cachedCover;
+            break;
+          } catch (_) {}
+        }
+
+        cachedName = readFirstStorage(NAME_KEYS) || cachedName || FALLBACK_NAME;
+        cachedAvatar = readFirstStorage(AVATAR_KEYS) || cachedAvatar || '';
+        cachedCover = readFirstStorage(COVER_KEYS) || cachedCover || '';
+
+        renderUser(cachedName, cachedAvatar, cachedCover);
 
         const data = await fetchFirstJSON(AUTH_ENDPOINTS);
         const user = data?.user || data?.profile || data;
-        if (user && (user.id || user.name || user.avatar_url)) {
-          const name = String(user.name || '').trim() || FALLBACK_NAME;
-          const avatarUrl = String(user.avatar_url || '').trim();
-          currentUser = { id: user.id || '', name, avatar_url: avatarUrl };
+        if (user && (user.id || user.name || user.avatar_url || user.cover_url || user.banner_url)) {
+          const name = String(user.name || user.full_name || '').trim() || FALLBACK_NAME;
+          const avatarUrl = String(user.avatar_url || user.avatar || user.photo_url || '').trim();
+          const coverUrl = String(user.cover_url || user.banner_url || user.cover_image || user.cover || '').trim();
+          currentUser = { id: user.id || '', name, avatar_url: avatarUrl, cover_url: coverUrl };
           try {
             localStorage.setItem('plivqo_neon_user', JSON.stringify(currentUser));
             localStorage.setItem('plivqo_neon_name', name);
             if (avatarUrl) localStorage.setItem('plivqo_neon_avatar_url', avatarUrl);
             else localStorage.removeItem('plivqo_neon_avatar_url');
+            if (coverUrl) localStorage.setItem('plivqo_neon_cover_url', coverUrl);
+            else localStorage.removeItem('plivqo_neon_cover_url');
           } catch (_) {}
-          renderUser(name, avatarUrl);
+          renderUser(name, avatarUrl, coverUrl);
         }
       }
 
@@ -998,7 +1164,6 @@
       async function loadTabContent(tab) {
         activeTab = tab;
 
-        // Instant cached render for fast perceived loading
         let cache = {};
         try { cache = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (_) {}
         if (Array.isArray(cache[tab])) {
@@ -1028,6 +1193,21 @@
           }
         }
       }
+
+      // Cover view-only lightbox modal (no file picker / edit redirect)
+      coverWrap.addEventListener('click', () => {
+        if (!currentCoverUrl) return;
+        coverModalImg.src = currentCoverUrl;
+        coverModal.classList.add('open');
+      });
+      coverWrap.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && currentCoverUrl) {
+          e.preventDefault();
+          coverModalImg.src = currentCoverUrl;
+          coverModal.classList.add('open');
+        }
+      });
+      coverModal.addEventListener('click', () => coverModal.classList.remove('open'));
 
       // Tabs: drag scroll + fast direct link navigation
       const tabsEl = document.getElementById('profileTabs');
@@ -1095,7 +1275,8 @@
       });
 
       window.addEventListener('storage', (e) => {
-        if (!e.key || ['plivqo_neon_user', 'plivqo_neon_name', 'plivqo_neon_avatar_url', 'pikra_neon_user'].includes(e.key)) {
+        const watchKeys = [...USER_JSON_KEYS, ...COVER_KEYS, ...AVATAR_KEYS, ...NAME_KEYS];
+        if (!e.key || watchKeys.includes(e.key)) {
           syncProfileFromNeon();
         }
       });
