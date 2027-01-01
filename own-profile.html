@@ -1779,8 +1779,7 @@ commentForm?.addEventListener('submit', (e) => {
         } catch (_) {}
         return 'home';
       }
-
-      function setActiveTabUI(tab) {
+function setActiveTabUI(tab) {
         const valid = ['home', 'mini-video', 'live', 'post'];
         const normalized = normalizeTabName(tab);
         const nextTab = valid.includes(normalized) ? normalized : 'home';
@@ -1797,12 +1796,12 @@ commentForm?.addEventListener('submit', (e) => {
           btn.classList.toggle('active', isMatch);
           if (isMatch) {
             btn.setAttribute('aria-current', 'page');
-            btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
           } else {
             btn.removeAttribute('aria-current');
           }
         });
-      }
+}
+       
       function readLocalPosts() {
         try {
           const raw = localStorage.getItem(POSTS_STORAGE_KEY);
