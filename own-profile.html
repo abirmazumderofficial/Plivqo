@@ -1983,14 +1983,17 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
 
       function normalizeTabName(raw) {
         const key = String(raw || '').trim().toLowerCase();
+        if (key === 'home') return 'post';
         if (key === 'clips' || key === 'videos' || key === 'mini-videos' || key === 'mini_video' || key === 'mini video') {
           return 'mini-video';
         }
+        if (key === 'highlights') return 'highlight';
+        if (key === 'profile-info' || key === 'info') return 'about';
         return key;
       }
 
       function getPersistedTab() {
-        const valid = ['home', 'mini-video', 'live', 'post'];
+        const valid = ['post', 'mini-video', 'highlight', 'about'];
         try {
           const hash = normalizeTabName((location.hash || '').replace(/^#/, '').replace(/^tab=/, ''));
           if (valid.includes(hash)) return hash;
@@ -2001,13 +2004,13 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
           const saved = normalizeTabName(localStorage.getItem(TAB_STORAGE_KEY));
           if (valid.includes(saved)) return saved;
         } catch (_) {}
-        return 'home';
+        return 'post';
       }
 
       function setActiveTabUI(tab) {
-        const valid = ['home', 'mini-video', 'live', 'post'];
+        const valid = ['post', 'mini-video', 'highlight', 'about'];
         const normalized = normalizeTabName(tab);
-        const nextTab = valid.includes(normalized) ? normalized : 'home';
+        const nextTab = valid.includes(normalized) ? normalized : 'post';
         activeTab = nextTab;
         try {
           localStorage.setItem(TAB_STORAGE_KEY, nextTab);
