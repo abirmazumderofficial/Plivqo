@@ -2,9 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/splash.html" },
-    { "source": "/api/send-otp", "destination": "/api/send-otp.js" },
-    { "source": "/api/verify-otp", "destination": "/api/verify-otp.js" }
+    { "source": "/", "destination": "/splash.html" }
   ],
   "headers": [
     {
