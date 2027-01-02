@@ -1978,43 +1978,78 @@
           isSongRequest(m.content) ||
           /\b(verse|chorus|bridge|tempo|bpm|chord|sargam|রাগ|কর্ড|স্তবক)\b/i.test(m.content)
         );
+          if (m.audioUrl) {
+            const audioEl = document.createElement('audio');
+            audioEl.className = 'msg-audio-player';
+            audioEl.controls = true;
+            audioEl.preload = 'metadata';
+            audioEl.src = m.audioUrl;
+            col.appendChild(audioEl);
+          }
 
-        if (isSongMsg) {
-          const volBtn = document.createElement('button');
-          volBtn.type = 'button';
-          volBtn.className = 'song-volume-btn';
-          volBtn.setAttribute('aria-label', 'Play song');
-          volBtn.title = 'Play song';
-          volBtn.innerHTML = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-          `;
+          const cornerActions = document.createElement('div');
+          cornerActions.className = 'bubble-corner-actions';
 
-          volBtn.addEventListener('click', async () => {
-            const lang = normalizeCode(detectLanguageHint(m.content) || getCode());
-            const wasPlaying = volBtn.classList.contains('playing');
-            document.querySelectorAll('.song-volume-btn.playing').forEach((el) => el.classList.remove('playing'));
-            stopActiveVoice();
-            if (wasPlaying) return;
+          const isSongMsg = m.role === 'assistant' && !isErrorReplyText(m.content) && (
+            Boolean(m.audioUrl) ||
+            isSongRequest(m.content) ||
+            /\b(verse|chorus|bridge|tempo|bpm|chord|sargam|রাগ|কর্ড|স্তবক)\b/i.test(m.content)
+          );
 
-            volBtn.classList.add('playing');
-            const remoteUrl = m.audioUrl || (await fetchAiAudioReply(m.content, lang, true));
-            if (remoteUrl) {
-              activeAudioEl = new Audio(remoteUrl);
-              activeAudioEl.onended = () => volBtn.classList.remove('playing');
-              activeAudioEl.play().catch(() => {
+          if (isSongMsg) {
+            const volBtn = document.createElement('button');
+            volBtn.type = 'button';
+            volBtn.className = 'corner-audio-btn';
+            volBtn.setAttribute('aria-label', 'Play song');
+            volBtn.title = 'Play song';
+            volBtn.innerHTML = `
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            `;
+
+            volBtn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              const lang = normalizeCode(detectLanguageHint(m.content) || getCode());
+              const wasPlaying = volBtn.classList.contains('playing');
+              document.querySelectorAll('.corner-audio-btn.playing').forEach((el) => el.classList.remove('playing'));
+              stopActiveVoice();
+              if (wasPlaying) return;
+
+              volBtn.classList.add('playing');
+              const remoteUrl = m.audioUrl || (await fetchAiAudioReply(m.content, lang, true));
+              if (remoteUrl) {
+                activeAudioEl = new Audio(remoteUrl);
+                activeAudioEl.onended = () => volBtn.classList.remove('playing');
+                activeAudioEl.play().catch(() => {
+                  playSongWithMelody(m.content, lang, () => volBtn.classList.remove('playing'));
+                });
+              } else {
                 playSongWithMelody(m.content, lang, () => volBtn.classList.remove('playing'));
-              });
-            } else {
-              playSongWithMelody(m.content, lang, () => volBtn.classList.remove('playing'));
-            }
-          });
+              }
+            });
 
-          col.appendChild(volBtn);
-        }
+            cornerActions.appendChild(volBtn);
+          }
+
+          if (m.reacted) {
+            const badge = document.createElement('button');
+            badge.type = 'button';
+            badge.className = 'heart-badge';
+            badge.setAttribute('aria-label', 'Remove heart reaction');
+            badge.innerHTML = `${HEART_SVG_MARKUP}<span>1</span>`;
+            badge.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              toggleHeartReaction(m, burst);
+            });
+            cornerActions.appendChild(badge);
+          }
+
+          if (cornerActions.childElementCount > 0) {
+            bubbleWrap.appendChild(cornerActions);
+          }
+          
 
           const meta = document.createElement('div');
           meta.className = 'msg-meta';
