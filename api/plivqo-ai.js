@@ -93,14 +93,23 @@ function buildModelQueue(envModel, fallbacks) {
   return [...new Set([...(primary ? [primary] : []), ...fallbacks])];
 }
 
-function isModelUnavailableError(message = '') {
+function isRetryableModelError(status, message = '') {
   const s = String(message).toLowerCase();
   return (
+    status === 400 ||
+    status === 404 ||
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
     s.includes('does not exist') ||
     s.includes('not found') ||
     s.includes('decommissioned') ||
     s.includes('no longer supported') ||
-    s.includes('do not have access')
+    s.includes('do not have access') ||
+    s.includes('quota') ||
+    s.includes('rate limit')
   );
 }
 
@@ -195,6 +204,14 @@ async function handler(req, res) {
 
     const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
     const groqKey = (process.env.GROQ_API_KEY || '').trim();
+
+    if (!geminiKey && !groqKey) {
+      return res.status(500).json({
+        error: 'Both GEMINI_API_KEY and GROQ_API_KEY are missing in environment variables',
+        elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
+      });
+    }
+
     const geminiModels = buildModelQueue(process.env.GEMINI_MODEL, GEMINI_FALLBACK_MODELS);
     const groqModels = buildModelQueue(process.env.GROQ_MODEL, GROQ_FALLBACK_MODELS);
 
@@ -207,33 +224,38 @@ async function handler(req, res) {
 
       let lastErr = null;
       for (const model of geminiModels) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-        const r = await fetchWithTimeout(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents,
-            generationConfig: {
-              temperature: safeTone === 'serious' ? 0.3 : 0.65,
-              maxOutputTokens: 2048
-            }
-          })
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          const msg = data?.error?.message || `Gemini HTTP ${r.status}`;
-          lastErr = new Error(msg);
-          if (isModelUnavailableError(msg) || r.status === 404 || r.status === 429 || r.status === 503) continue;
-          throw lastErr;
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+          const r = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: {
+                temperature: safeTone === 'serious' ? 0.3 : 0.65,
+                maxOutputTokens: 2048
+              }
+            })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const msg = data?.error?.message || `Gemini HTTP ${r.status}`;
+            lastErr = new Error(msg);
+            if (isRetryableModelError(r.status, msg)) continue;
+            throw lastErr;
+          }
+          const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+          const text = stripThinkTags(rawText);
+          if (!text) {
+            lastErr = new Error('Empty Gemini response');
+            continue;
+          }
+          return { reply: text, provider: 'gemini', model, lang };
+        } catch (e) {
+          lastErr = e;
+          if (e?.name === 'AbortError') continue;
         }
-        const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-        const text = stripThinkTags(rawText);
-        if (!text) {
-          lastErr = new Error('Empty Gemini response');
-          continue;
-        }
-        return { reply: text, provider: 'gemini', model, lang };
       }
       throw lastErr || new Error('All Gemini models failed');
     }
@@ -242,35 +264,38 @@ async function handler(req, res) {
       if (!groqKey) throw new Error('GROQ_API_KEY missing');
       let lastErr = null;
       for (const model of groqModels) {
-        const r = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${groqKey}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model,
-            temperature: safeTone === 'serious' ? 0.3 : 0.65,
-            max_tokens: 2048,
-            messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
-          })
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          const msg = data?.error?.message || `Groq HTTP ${r.status}`;
-          lastErr = new Error(msg);
-          if (isModelUnavailableError(msg) || r.status === 404 || r.status === 400 || r.status === 429 || r.status === 503) {
+        try {
+          const r = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${groqKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model,
+              temperature: safeTone === 'serious' ? 0.3 : 0.65,
+              max_tokens: 2048,
+              messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
+            })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const msg = data?.error?.message || `Groq HTTP ${r.status}`;
+            lastErr = new Error(msg);
+            if (isRetryableModelError(r.status, msg)) continue;
+            throw lastErr;
+          }
+          const rawText = data?.choices?.[0]?.message?.content || '';
+          const text = stripThinkTags(rawText);
+          if (!text) {
+            lastErr = new Error('Empty Groq response');
             continue;
           }
-          throw lastErr;
+          return { reply: text, provider: 'groq', model, lang };
+        } catch (e) {
+          lastErr = e;
+          if (e?.name === 'AbortError') continue;
         }
-        const rawText = data?.choices?.[0]?.message?.content || '';
-        const text = stripThinkTags(rawText);
-        if (!text) {
-          lastErr = new Error('Empty Groq response');
-          continue;
-        }
-        return { reply: text, provider: 'groq', model, lang };
       }
       throw lastErr || new Error('All Groq models failed');
     }
@@ -280,27 +305,34 @@ async function handler(req, res) {
       return res.status(200).json({ ...payload, elapsedSec, supportedLanguages: SUPPORTED_LANGS });
     }
 
+    const errors = {};
+
     if (provider === 'gemini') {
       return finalize(await callGemini());
     }
     if (provider === 'groq') {
       return finalize(await callGroq());
     }
-    if (provider === 'fast') {
+
+    const order = provider === 'fast' ? ['groq', 'gemini'] : ['gemini', 'groq'];
+    for (const p of order) {
       try {
-        return finalize(await callGroq());
-      } catch (groqErr) {
-        const out = await callGemini();
-        return finalize({ ...out, fallbackFrom: groqErr.message });
+        const out = p === 'groq' ? await callGroq() : await callGemini();
+        if (Object.keys(errors).length) {
+          out.fallbackFrom = errors;
+        }
+        return finalize(out);
+      } catch (e) {
+        errors[p] = e?.message || String(e);
       }
     }
 
-    try {
-      return finalize(await callGemini());
-    } catch (geminiErr) {
-      const out = await callGroq();
-      return finalize({ ...out, fallbackFrom: geminiErr.message });
-    }
+    const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
+    return res.status(502).json({
+      error: 'All AI providers failed',
+      details: errors,
+      elapsedSec
+    });
   } catch (err) {
     const isAbort = err?.name === 'AbortError';
     const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
