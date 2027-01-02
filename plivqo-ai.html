@@ -1078,10 +1078,19 @@
           })
         });
         const data = await r.json().catch(() => ({}));
-        const translated = data.translated ?? data.translation ?? data.text ?? '';
-        if (!r.ok || typeof translated !== 'string' || !translated.trim()) {
-          throw new Error(data.error || 'Translate failed');
-        }
+          const rawReply = String(data.reply ?? '').trim();
+          if (!r.ok || isErrorReplyText(rawReply)) {
+            const detailsText = data.details
+              ? Object.entries(data.details)
+                  .map(([providerName, msg]) => `${providerName}: ${msg}`)
+                  .join(' | ')
+              : '';
+            throw new Error(
+              detailsText
+                ? `${data.error || `HTTP ${r.status}`} (${detailsText})`
+                : (data.error || `HTTP ${r.status}`)
+            );
+          }
         const finalText = translated.trim();
         writeTranslationCache(code, cleanText, finalText);
         return finalText;
