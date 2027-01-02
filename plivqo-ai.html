@@ -2098,8 +2098,20 @@ micBtn?.addEventListener('click', async () => {
         if (!text || isTyping) return;
 
         const wantTextCode = isTextCodeRequest(text);
+        const voiceUrl = pendingVoiceAudioUrl;
+        pendingVoiceAudioUrl = '';
+        pendingPromptText = text;
+
         const userTs = Date.now();
-        messages.push({ id: `msg-${userTs}-u`, role: 'user', content: text, format: 'text', reacted: false, createdAt: userTs });
+        messages.push({
+          id: `msg-${userTs}-u`,
+          role: 'user',
+          content: text,
+          audioUrl: voiceUrl || '',
+          format: 'text',
+          reacted: false,
+          createdAt: userTs
+        });
         persistMessages();
 
         promptInput.value = '';
