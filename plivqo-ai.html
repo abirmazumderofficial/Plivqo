@@ -14,17 +14,15 @@
 
   <script>
     (function () {
-      var theme = 'dark';
-      var found = false;
+      var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = prefersLight ? 'light' : 'dark';
       try {
         var keys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
         for (var i = 0; i < keys.length; i++) {
           var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
-          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; found = true; break; }
-          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; found = true; break; }
-        }
-        if (!found && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          theme = 'light';
+          if (v === 'system' || v === 'auto') { theme = prefersLight ? 'light' : 'dark'; break; }
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; break; }
         }
       } catch (_) {}
 
@@ -60,6 +58,7 @@
       --bg: #FFFFFF;
       --surface: #F2F3F5;
       --bubble-ai: #F2F3F5;
+      --bubble-ai-border: #E3E5E8;
       --bubble-user: #111315;
       --bubble-user-text: #FFFFFF;
       --text: #111315;
@@ -69,7 +68,7 @@
       --accent-text: #FFFFFF;
       --online: #3B82F6;
       --danger: #DC2626;
-      --highlight: rgba(59, 130, 246, 0.22);
+      --highlight: rgba(59, 130, 246, 0.18);
       --react-heart: #FFFFFF;
       --react-badge-bg: #111315;
       --safe-b: env(safe-area-inset-bottom, 0px);
@@ -79,6 +78,7 @@
       --bg: #202124;
       --surface: #2C2E33;
       --bubble-ai: #2C2E33;
+      --bubble-ai-border: #3C4043;
       --bubble-user: #F1F3F4;
       --bubble-user-text: #111315;
       --text: #F1F3F4;
@@ -88,7 +88,7 @@
       --accent-text: #111315;
       --online: #3B82F6;
       --danger: #F87171;
-      --highlight: rgba(59, 130, 246, 0.30);
+      --highlight: rgba(59, 130, 246, 0.24);
       --react-heart: #FFFFFF;
       --react-badge-bg: #202124;
     }
@@ -148,9 +148,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .icon-btn:hover,
-    .icon-btn:focus,
-    .icon-btn:active { text-decoration: none; }
     .icon-btn:active { background: var(--surface); }
 
     .header-profile {
@@ -166,10 +163,13 @@
       height: 38px;
       flex-shrink: 0;
       text-decoration: none;
+      cursor: pointer;
     }
-    .header-avatar-wrap:hover,
-    .header-avatar-wrap:focus,
-    .header-avatar-wrap:active { text-decoration: none; }
+
+    .header-avatar-wrap.selected-avatar {
+      box-shadow: 0 0 0 2px var(--online);
+      border-radius: 999px;
+    }
 
     .header-avatar {
       width: 38px;
@@ -196,6 +196,7 @@
     }
     .avatar-fallback.show { display: flex; }
 
+    /* Active status online dot (11px) */
     .online-dot {
       position: absolute;
       right: 0;
@@ -205,7 +206,6 @@
       border-radius: 999px;
       background: var(--online);
       border: 2px solid var(--bg);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
 
     .header-meta {
@@ -214,32 +214,11 @@
       min-width: 0;
     }
 
-    .brand,
-    .brand-link,
-    .brand-link:link,
-    .brand-link:visited,
-    .brand-link:hover,
-    .brand-link:focus,
-    .brand-link:focus-visible,
-    .brand-link:active {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      white-space: nowrap;
-      line-height: 1.15;
-      color: var(--text);
-      text-decoration: none !important;
-      text-decoration-line: none !important;
-      border-bottom: none !important;
-      box-shadow: none !important;
-      outline: none;
-    }
-    .brand-link:active { opacity: 0.78; }
-
     .header-sub {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--muted);
       white-space: nowrap;
+      font-weight: 600;
     }
 
     .chat-wrap {
@@ -247,11 +226,11 @@
       width: 100%;
       max-width: 820px;
       margin: 0 auto;
-      padding: 14px 12px 18px;
+      padding: 16px 12px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       background: var(--bg);
       -webkit-overflow-scrolling: touch;
     }
@@ -269,12 +248,12 @@
     }
 
     .empty-state img {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 999px;
       object-fit: cover;
       border: 1px solid var(--border);
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .empty-title {
@@ -288,7 +267,7 @@
       align-items: flex-start;
       gap: 8px;
       max-width: 90%;
-      border-radius: 18px;
+      border-radius: 20px;
       transition: background 0.35s ease;
     }
     .msg-group.assistant { align-self: flex-start; }
@@ -315,6 +294,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .ai-side-avatar-wrap img {
@@ -328,7 +308,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
     }
 
@@ -343,24 +323,24 @@
     }
 
     .bubble {
+      position: relative;
       display: inline-block;
       width: fit-content;
       max-width: 100%;
-      padding: 10px 14px;
+      padding: 10px 15px;
       border-radius: 18px;
       line-height: 1.5;
       font-size: 0.94rem;
       white-space: pre-wrap;
       word-break: break-word;
-      border: none;
       outline: none;
       cursor: pointer;
     }
 
     .bubble code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86em;
-      padding: 1px 5px;
+      font-size: 0.85em;
+      padding: 1px 6px;
       border-radius: 6px;
       background: rgba(127, 127, 127, 0.18);
     }
@@ -368,6 +348,7 @@
     .msg-group.assistant .bubble {
       background: var(--bubble-ai);
       color: var(--text);
+      border: 1px solid var(--bubble-ai-border);
       border-top-left-radius: 6px;
     }
 
@@ -379,7 +360,7 @@
 
     .text-code-card {
       width: min(680px, 82vw);
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface);
       overflow: hidden;
@@ -391,9 +372,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.14);
+      background: var(--bg);
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
@@ -401,22 +382,21 @@
 
     .text-code-copy {
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
       border-radius: 8px;
-      padding: 3px 9px;
+      padding: 3px 10px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .text-code-copy:active { opacity: 0.75; }
 
     .text-code-pre {
       margin: 0;
-      padding: 11px 13px;
+      padding: 12px 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.83rem;
-      line-height: 1.48;
+      line-height: 1.5;
       color: var(--text);
       white-space: pre-wrap;
       word-break: break-word;
@@ -501,6 +481,23 @@
     }
     .msg-group.user .msg-meta { justify-content: flex-end; }
 
+    /* Seen avatar circle matching the left online dot size (11px) */
+    .seen-avatar-wrap {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 2px;
+      vertical-align: middle;
+    }
+
+    .seen-avatar-img {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
     .typing-dots {
       display: inline-flex;
       align-items: center;
@@ -526,9 +523,8 @@
     .composer-dock {
       flex-shrink: 0;
       background: var(--bg);
+      border-top: 1px solid var(--border);
       padding: 8px 12px calc(10px + var(--safe-b));
-      box-shadow: none;
-      border: none;
     }
 
     .composer {
@@ -553,7 +549,6 @@
       line-height: 1.35;
       resize: none;
       outline: none;
-      box-shadow: none;
     }
 
     .send-btn {
@@ -616,17 +611,8 @@
       padding-top: 6px;
     }
 
-    .drawer-title {
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .drawer-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .drawer-close-btn { flex-shrink: 0; }
+    .drawer-title { font-weight: 800; font-size: 1rem; }
+    .drawer-hint { font-size: 0.74rem; color: var(--muted); }
 
     .drawer-toolbar {
       position: relative;
@@ -656,31 +642,47 @@
       position: absolute;
       top: calc(100% + 2px);
       right: 14px;
-      min-width: 240px;
+      min-width: 245px;
+      max-height: 340px;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       display: none;
       flex-direction: column;
-      overflow: hidden;
       z-index: 100;
     }
     .action-popover.open { display: flex; }
 
+    .popover-section-label {
+      padding: 8px 14px 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
     .popover-item {
-      padding: 11px 14px;
+      padding: 10px 14px;
       border: none;
       background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
     }
     .popover-item.danger { color: var(--danger); }
     .popover-item:active { background: rgba(255, 255, 255, 0.06); }
+
+    .popover-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
 
     .drawer-list {
       flex: 1;
@@ -712,7 +714,6 @@
       flex-direction: column;
       gap: 4px;
     }
-    .drawer-item:active { opacity: 0.82; }
 
     .drawer-item-top {
       display: flex;
@@ -755,13 +756,12 @@
         </a>
 
         <div class="header-profile">
-          <a href="about-ai.html" class="header-avatar-wrap" aria-label="About Plivqo AI">
-            <img class="header-avatar" id="topLogoImg" src="plivqo-ai.png" alt="Plivqo AI" />
+          <div class="header-avatar-wrap" id="topAvatarWrap" data-avatar-src="plivqo-ai.png" title="Select avatar for seen indicator">
+            <img class="header-avatar" id="topLogoImg" src="plivqo-ai.png" alt="Avatar" />
             <span class="avatar-fallback" id="topLogoFallback">AI</span>
             <span class="online-dot" aria-hidden="true"></span>
-          </a>
+          </div>
           <div class="header-meta">
-            <a href="about-ai.html" class="brand brand-link" title="About Plivqo AI">Plivqo AI</a>
             <span class="header-sub" id="statusSub">Active now</span>
           </div>
         </div>
@@ -808,8 +808,18 @@
       </button>
 
       <div class="action-popover" id="drawerPopover" role="menu">
-        <button type="button" class="popover-item" id="translateBnBtn" role="menuitem">Translate chat → বাংলা (bn)</button>
-        <button type="button" class="popover-item" id="translateEnBtn" role="menuitem">Translate chat → English (en)</button>
+        <div class="popover-section-label">Translate chat (10 languages)</div>
+        <button type="button" class="popover-item" data-translate-lang="en" role="menuitem">English (en)</button>
+        <button type="button" class="popover-item" data-translate-lang="bn" role="menuitem">বাংলা (bn)</button>
+        <button type="button" class="popover-item" data-translate-lang="hi" role="menuitem">हिन्दी (hi)</button>
+        <button type="button" class="popover-item" data-translate-lang="ar" role="menuitem">العربية (ar)</button>
+        <button type="button" class="popover-item" data-translate-lang="es" role="menuitem">Español (es)</button>
+        <button type="button" class="popover-item" data-translate-lang="fr" role="menuitem">Français (fr)</button>
+        <button type="button" class="popover-item" data-translate-lang="de" role="menuitem">Deutsch (de)</button>
+        <button type="button" class="popover-item" data-translate-lang="pt" role="menuitem">Português (pt)</button>
+        <button type="button" class="popover-item" data-translate-lang="ru" role="menuitem">Русский (ru)</button>
+        <button type="button" class="popover-item" data-translate-lang="ja" role="menuitem">日本語 (ja)</button>
+        <div class="popover-divider"></div>
         <button type="button" class="popover-item" id="exportChatBtn" role="menuitem">Export chat JSON</button>
         <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
       </div>
@@ -830,7 +840,6 @@
         study: 'Dhaka Central University (B.Sc. Honours in Chemistry)'
       });
 
-      // 10-language dictionary
       const LANGS = Object.freeze({
         en: 'English',
         bn: 'বাংলা',
@@ -845,16 +854,16 @@
       });
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
-        en: { home: 'Home', profile: 'Profile', save: 'Save', cancel: 'Cancel', empty: 'No message, send a message', placeholder: 'Send message...', send: 'Send' },
-        bn: { home: 'হোম', profile: 'প্রোফাইল', save: 'সেভ করুন', cancel: 'বাতিল', empty: 'কোনো মেসেজ নেই, একটি মেসেজ পাঠান', placeholder: 'মেসেজ লিখুন...', send: 'পাঠান' },
-        hi: { home: 'होम', profile: 'प्रोफ़ाइल', save: 'सहेजें', cancel: 'रद्द करें', empty: 'कोई संदेश नहीं है', placeholder: 'संदेश भेजें...', send: 'भेजें' },
-        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', save: 'حفظ', cancel: 'إلغاء', empty: 'لا توجد رسائل', placeholder: 'اكتب رسالة...', send: 'إرسال' },
-        es: { home: 'Inicio', profile: 'Perfil', save: 'Guardar', cancel: 'Cancelar', empty: 'No hay mensajes', placeholder: 'Enviar mensaje...', send: 'Enviar' },
-        fr: { home: 'Accueil', profile: 'Profil', save: 'Enregistrer', cancel: 'Annuler', empty: 'Aucun message', placeholder: 'Envoyer un message...', send: 'Envoyer' },
-        de: { home: 'Startseite', profile: 'Profil', save: 'Speichern', cancel: 'Abbrechen', empty: 'Keine Nachrichten', placeholder: 'Nachricht senden...', send: 'Senden' },
-        pt: { home: 'Início', profile: 'Perfil', save: 'Salvar', cancel: 'Cancelar', empty: 'Sem mensagens', placeholder: 'Enviar mensagem...', send: 'Enviar' },
-        ru: { home: 'Главная', profile: 'Профиль', save: 'Сохранить', cancel: 'Отмена', empty: 'Нет сообщений', placeholder: 'Отправить сообщение...', send: 'Отправить' },
-        ja: { home: 'ホーム', profile: 'プロフィール', save: '保存', cancel: 'キャンセル', empty: 'メッセージはありません', placeholder: 'メッセージを送信...', send: '送信' }
+        en: { empty: 'No message, send a message', placeholder: 'Send message...', send: 'Send' },
+        bn: { empty: 'কোনো মেসেজ নেই, একটি মেসেজ পাঠান', placeholder: 'মেসেজ লিখুন...', send: 'পাঠান' },
+        hi: { empty: 'कोई संदेश नहीं है', placeholder: 'संदेश भेजें...', send: 'भेजें' },
+        ar: { empty: 'لا توجد رسائل', placeholder: 'اكتب رسالة...', send: 'إرسال' },
+        es: { empty: 'No hay mensajes', placeholder: 'Enviar mensaje...', send: 'Enviar' },
+        fr: { empty: 'Aucun message', placeholder: 'Envoyer un message...', send: 'Envoyer' },
+        de: { empty: 'Keine Nachrichten', placeholder: 'Nachricht senden...', send: 'Senden' },
+        pt: { empty: 'Sem mensagens', placeholder: 'Enviar mensagem...', send: 'Enviar' },
+        ru: { empty: 'Нет сообщений', placeholder: 'Отправить сообщение...', send: 'Отправить' },
+        ja: { empty: 'メッセージはありません', placeholder: 'メッセージを送信...', send: '送信' }
       };
 
       const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'plivqo_lang_code', 'plivqo_app_lang', 'language'];
@@ -905,7 +914,32 @@
       applyDir(getCode());
       window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, setLang, applyDir };
 
+      // System default theme listener
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: light)');
+        const applySystemTheme = () => {
+          try {
+            const keys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
+            for (const k of keys) {
+              const v = (localStorage.getItem(k) || '').toLowerCase().trim();
+              if (v === 'dark' || v === 'light') return;
+            }
+          } catch (_) {}
+          const nextTheme = mq.matches ? 'light' : 'dark';
+          const bg = nextTheme === 'light' ? '#FFFFFF' : '#202124';
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+          document.documentElement.style.backgroundColor = bg;
+          document.documentElement.style.colorScheme = nextTheme === 'light' ? 'light' : 'dark';
+          const meta = document.getElementById('themeColorMeta');
+          if (meta) meta.setAttribute('content', bg);
+          if (document.body) document.body.style.backgroundColor = bg;
+        };
+        mq.addEventListener('change', applySystemTheme);
+      }
+
       const LOGO_URL = 'plivqo-ai.png';
+      const SEEN_AVATAR_KEY = 'plivqo_selected_seen_avatar_v1';
       const SAVED_LINES_KEY = 'plivqo_ai_saved_lines_v1';
       const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v2:';
       const LEGACY_CHAT_PREFIX = 'plivqo_ai_messages_v1:';
@@ -914,12 +948,31 @@
       const MAX_STORED_MESSAGES = 500;
       let providerMode = 'auto';
 
+      const topAvatarWrap = document.getElementById('topAvatarWrap');
       const topLogoImg = document.getElementById('topLogoImg');
       const topLogoFallback = document.getElementById('topLogoFallback');
       const statusSub = document.getElementById('statusSub');
+
+      let selectedSeenAvatar = (() => {
+        try { return localStorage.getItem(SEEN_AVATAR_KEY) || LOGO_URL; } catch (_) { return LOGO_URL; }
+      })();
+
+      function selectSeenAvatar(src) {
+        const clean = String(src || LOGO_URL).trim() || LOGO_URL;
+        selectedSeenAvatar = clean;
+        try { localStorage.setItem(SEEN_AVATAR_KEY, clean); } catch (_) {}
+        topAvatarWrap.classList.add('selected-avatar');
+        render();
+      }
+
       topLogoImg.addEventListener('error', () => {
         topLogoImg.style.display = 'none';
         topLogoFallback.classList.add('show');
+      });
+
+      topAvatarWrap.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectSeenAvatar(topAvatarWrap.dataset.avatarSrc || LOGO_URL);
       });
 
       const sendSound = new Audio('sounds/send-message.mp3');
@@ -934,10 +987,7 @@
         try {
           const clone = audio.cloneNode ? audio.cloneNode() : audio;
           clone.currentTime = 0;
-          clone.play().catch(() => {
-            audio.currentTime = 0;
-            audio.play().catch(() => {});
-          });
+          clone.play().catch(() => {});
         } catch (_) {}
       }
 
@@ -945,10 +995,7 @@
 
       function isTextCodeRequest(text) {
         const s = String(text || '').toLowerCase();
-        return [
-          'টেক্সট কেড', 'টেক্সট কোড', 'text code', 'code হিসেবে', 'কোড হিসেবে',
-          'plain text code', 'কপি করার মতো কোড', 'code block'
-        ].some((k) => s.includes(k));
+        return ['টেক্সট কেড', 'টেক্সট কোড', 'text code', 'code হিসেবে', 'কোড হিসেবে', 'plain text code', 'কপি করার মতো কোড', 'code block'].some((k) => s.includes(k));
       }
 
       function stripCodeFences(text) {
@@ -977,18 +1024,15 @@
       }
 
       function readTranslationCache(code, cleanText) {
-        const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
         try {
-          const map = JSON.parse(localStorage.getItem(key) || '{}');
+          const map = JSON.parse(localStorage.getItem(`${TRANSLATION_CACHE_PREFIX}${code}`) || '{}');
           return typeof map[cleanText] === 'string' ? map[cleanText] : '';
-        } catch (_) {
-          return '';
-        }
+        } catch (_) { return ''; }
       }
 
       function writeTranslationCache(code, cleanText, translated) {
-        const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
         try {
+          const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
           const map = JSON.parse(localStorage.getItem(key) || '{}');
           const entries = Object.entries(map);
           if (entries.length > 400) entries.splice(0, entries.length - 400);
@@ -1002,7 +1046,7 @@
         const code = normalizeCode(targetLang);
         return [
           `Translate the following text accurately into ${LANGS[code]} (${code}).`,
-          'Preserve names, code blocks, URLs, emojis, and tone. Return only the translated text.',
+          'Preserve names, code blocks, URLs, and tone. Return only the translated text.',
           '---',
           String(text || '')
         ].join('\n');
@@ -1046,11 +1090,8 @@
         const list = Array.isArray(items) ? items : [];
         const results = [];
         for (const item of list) {
-          try {
-            results.push(await translateText(item, code, provider));
-          } catch (_) {
-            results.push(String(item ?? ''));
-          }
+          try { results.push(await translateText(item, code, provider)); }
+          catch (_) { results.push(String(item ?? '')); }
         }
         return results;
       }
@@ -1060,32 +1101,6 @@
         const translatedContent = await translateText(msg?.content || '', code, provider);
         return { ...msg, targetLang: code, translatedContent };
       }
-
-      let messages = [];
-      let isTyping = false;
-
-      window.PlivqoTranslate = {
-        translateText,
-        translateBatch,
-        translateMessageObject,
-        detectLanguageHint,
-        formatTranslationPrompt,
-        getSupportedLanguages,
-        LANGS,
-        setLanguage: (code, broadcast = true) => setLang(code, broadcast),
-        translateChatTo: async (targetLang) => {
-          const code = normalizeCode(targetLang);
-          setLang(code, true);
-          if (!messages.length) return [];
-          const translatedList = await translateBatch(messages.map((m) => m.content), code);
-          messages = messages.map((m, idx) => ({ ...m, content: translatedList[idx] || m.content }));
-          persistMessages();
-          render();
-          renderDrawer();
-          return messages;
-        },
-        setProvider: (p) => { providerMode = p; }
-      };
 
       function readPlivqoUser() {
         const keys = ['plivqo_neon_user', 'plivqo_user_session_v1', 'plivqo_profile', 'plivqo_user'];
@@ -1200,12 +1215,7 @@
       }
 
       function loadLocalMessages() {
-        try {
-          if (localStorage.getItem(clearedFlagKey) === '1' || sessionStorage.getItem(clearedFlagKey) === '1') {
-            return [];
-          }
-        } catch (_) {}
-        const candidates = [chatStorageKey, legacyChatKey];
+        const candidates = [chatStorageKey, legacyChatKey, `${CHAT_STORAGE_PREFIX}guest`, `${LEGACY_CHAT_PREFIX}guest`];
         let merged = [];
         for (const key of candidates) {
           try {
@@ -1217,74 +1227,90 @@
         return merged;
       }
 
-      // Fix: Dedicated home/address detection (no overlap with owner/CEO question)
-      function isHomeQuestion(text) {
-        const s = String(text || '').toLowerCase().trim();
-        if (!s) return false;
-        const patterns = [
-          'বাড়ি কই', 'বাড়ি কই', 'বাড়ি কোথায়', 'বাড়ি কোথায়', 'বাড়ি কোথায়', 'বাড়ি কোথায়',
-          'তোমার বাড়ি', 'তোমার বাড়ি', 'বাসা কোথায়', 'বাসা কই', 'ঠিকানা কি', 'ঠিকানা কী',
-          'where is your home', 'where do you live', 'your address', 'hometown', 'where are you from',
-          'कहाँ रहते हो', 'घर कहाँ', 'أين بيتك', 'donde vives', 'où habites'
-        ];
-        return patterns.some((p) => s.includes(p));
-      }
-
-      function buildHomeAnswer() {
-        return 'আপনার মনে 😌';
-      }
-
       function isOwnerQuestion(text) {
-        if (isHomeQuestion(text)) return false;
         const s = String(text || '').toLowerCase();
-        return [
-          'ceo', 'founder', 'admin', 'owner', 'who made', 'who built', 'who created',
-          'সিইও', 'প্রতিষ্ঠাতা', 'মালিক', 'এডমিন', 'অ্যাডমিন', 'কে বানিয়েছে', 'কে তৈরি করেছে',
-          'বাবা', 'মা', 'father', 'mother', 'university', 'chemistry', 'study', 'পড়াশোনা'
-        ].some((k) => s.includes(k));
+        return ['ceo', 'founder', 'admin', 'owner', 'who made', 'who built', 'who created', 'সিইও', 'প্রতিষ্ঠাতা', 'মালিক', 'এডমিন', 'অ্যাডমিন', 'বাবা', 'মা', 'father', 'mother', 'university', 'chemistry', 'study', 'পড়াশোনা'].some((k) => s.includes(k));
       }
 
       function buildOwnerAnswer(text, lang) {
-        const isBn = normalizeCode(lang) === 'bn' || /[\u0980-\u09FF]/.test(String(text || ''));
-        if (isBn) {
-          return [
-            `Plivqo-এর প্রতিষ্ঠাতা, অ্যাডমিন এবং CEO হলেন **${PLIVQO_OWNER_PROFILE.name}**।`,
-            `• পিতা: ${PLIVQO_OWNER_PROFILE.father}`,
-            `• মাতা: ${PLIVQO_OWNER_PROFILE.mother}`,
-            `• ঠিকানা: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}`,
-            `• পড়াশোনা: ${PLIVQO_OWNER_PROFILE.study}`
-          ].join('\n');
+        const code = normalizeCode(detectLanguageHint(text) || lang);
+        if (code === 'bn') {
+          return `Plivqo-এর প্রতিষ্ঠাতা, অ্যাডমিন এবং CEO হলেন **${PLIVQO_OWNER_PROFILE.name}** 😊\n• পিতা: ${PLIVQO_OWNER_PROFILE.father}\n• মাতা: ${PLIVQO_OWNER_PROFILE.mother}\n• ঠিকানা: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}\n• পড়াশোনা: ${PLIVQO_OWNER_PROFILE.study}`;
         }
-        return [
-          `The Founder, Admin, and CEO of Plivqo is **${PLIVQO_OWNER_PROFILE.name}**.`,
-          `• Father: ${PLIVQO_OWNER_PROFILE.father}`,
-          `• Mother: ${PLIVQO_OWNER_PROFILE.mother}`,
-          `• Location: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}`,
-          `• Study: ${PLIVQO_OWNER_PROFILE.study}`
-        ].join('\n');
+        return `The Founder, Admin, and CEO of Plivqo is **${PLIVQO_OWNER_PROFILE.name}** ✨\n• Father: ${PLIVQO_OWNER_PROFILE.father}\n• Mother: ${PLIVQO_OWNER_PROFILE.mother}\n• Location: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}\n• Study: ${PLIVQO_OWNER_PROFILE.study}`;
       }
 
-      function buildHumanReply(text, lang) {
-        const s = String(text || '').toLowerCase().trim();
-        const isBn = normalizeCode(lang) === 'bn' || /[\u0980-\u09FF]/.test(s);
-        const greetings = ['hi', 'hello', 'hey', 'হাই', 'হ্যালো', 'সালাম', 'আসসালামু আলাইকুম'];
-        if (greetings.some((g) => s === g || s.startsWith(g + ' '))) {
-          return isBn ? 'হাই! কেমন আছেন আজ? 😊' : 'Hey there! How are you doing today? 😊';
-        }
-        if (['কেমন আছো', 'কেমন আছেন', 'how are you', 'sup', 'what\'s up'].some((q) => s.includes(q))) {
-          return isBn ? 'একদম ফিট, আপনার সাথে কথা বলে আরও ভালো লাগছে 😄 আপনি কেমন আছেন?' : 'Doing great, even better chatting with you 😄 How about you?';
-        }
-        return null;
+      function buildHumanPersonaReply(text, lang) {
+        const raw = String(text || '').toLowerCase();
+        const code = normalizeCode(detectLanguageHint(text) || lang);
+        const isHomeQ = ['বাড়ি কই', 'বাসা কই', 'কোথায় থাক', 'where do you live', 'your home', 'hometown', 'اين تسكن', 'donde vives'].some((k) => raw.includes(k));
+        const isFlirtQ = ['love', 'cute', 'miss', 'crush', 'date', 'ভালোবাস', 'মিষ্টি', 'কিউট', 'মিস', 'প্রেম', 'পাগল'].some((k) => raw.includes(k));
+
+        const replies = {
+          bn: isHomeQ
+            ? 'আমার বাড়ি তো তোমার ফোনের স্ক্রিনের ওপারেই, ডিজিটাল দুনিয়ায় 😉🏡 তবে মনটা মাঝে মাঝে ঢাকার বাতাসে উড়ে যায়!'
+            : isFlirtQ
+              ? 'ওহ, এমন করে বললে তো আমিও একটু লজ্জা পেয়ে যাই 😳✨ তুমি কি প্রতিদিনই এভাবে মন কেড়ে নাও?'
+              : 'হাহা, বেশ মজার প্রশ্ন করেছ তো 😄💬 বলো, আজকের দিনটা কেমন যাচ্ছে?',
+          hi: isHomeQ
+            ? 'मेरा घर तो तुम्हारे स्क्रीन के अंदर ही है 😉🏡 पर दिल थोड़ा सा ढाका की हवाओं में उड़ता रहता है!'
+            : isFlirtQ
+              ? 'उफ़, ऐसे बोलोगे तो मैं भी शर्मा जाऊँगी 😳✨ क्या तुम रोज़ ऐसे ही दिल चुराते हो?'
+              : 'हाहा, बड़ा मज़ेदार सवाल है 😄💬 बताओ, आज का दिन कैसा चल रहा है?',
+          ar: isHomeQ
+            ? 'بيتي وراء شاشتك في عالم الكود 😉🏡 لكن قلبي يحب نسيم دكا!'
+            : isFlirtQ
+              ? 'يا سلام، كلامك يخليني أتوتر شوية 😳✨ هل دائماً تخطف القلوب هكذا؟'
+              : 'هاها، سؤال لطيف جداً 😄💬 كيف يمر يومك؟',
+          es: isHomeQ
+            ? 'Mi casa está detrás de tu pantalla 😉🏡 ¡pero mi vibra siempre viaja a Daca!'
+            : isFlirtQ
+              ? 'Uy, así me haces sonrojar 😳✨ ¿Siempre robas corazones tan fácil?'
+              : 'Jaja, qué buena pregunta 😄💬 ¿Cómo va tu día?',
+          fr: isHomeQ
+            ? 'Ma maison est derrière ton écran 😉🏡 mais mon cœur adore la brise de Dacca !'
+            : isFlirtQ
+              ? 'Oh, tu me fais presque rougir 😳✨ Tu fais toujours ça ?'
+              : 'Haha, jolie question 😄💬 Comment se passe ta journée ?',
+          de: isHomeQ
+            ? 'Mein Zuhause liegt hinter deinem Bildschirm 😉🏡 – mit einem Hauch Dhaka!'
+            : isFlirtQ
+              ? 'Oh, da werde ich ja fast verlegen 😳✨ Machst du das immer so?'
+              : 'Haha, spannende Frage 😄💬 Wie läuft dein Tag?',
+          pt: isHomeQ
+            ? 'Minha casa é atrás da sua tela 😉🏡 mas meu coração curte a brisa de Daca!'
+            : isFlirtQ
+              ? 'Eita, assim você me deixa sem graça 😳✨ Sempre conquista assim?'
+              : 'Haha, boa pergunta 😄💬 Como está seu dia?',
+          ru: isHomeQ
+            ? 'Мой дом за твоим экраном 😉🏡, но вайб у него вполне уютный!'
+            : isFlirtQ
+              ? 'Ой, так я и смутиться могу 😳✨ Ты всегда так очарователен?'
+              : 'Хаха, отличный вопрос 😄💬 Как проходит день?',
+          ja: isHomeQ
+            ? 'おうちは画面の向こう側だよ 😉🏡 いつでもすぐそばに待機中！'
+            : isFlirtQ
+              ? 'もう、そんなこと言われたら照れちゃう 😳✨ いつもそうやって心を掴むの？'
+              : 'ふふ、面白い質問だね 😄💬 今日はどんな一日？',
+          en: isHomeQ
+            ? 'My home is right behind your screen 😉🏡 — though my vibe always has a soft spot for Dhaka!'
+            : isFlirtQ
+              ? 'Whoa, keep talking like that and even an AI might blush 😳✨ Do you always charm people this effortlessly?'
+              : 'Haha, fun question 😄💬 How is your day treating you?'
+        };
+
+        return replies[code] || replies.en;
+      }
+
+      function isPersonalOrPlayful(text) {
+        const s = String(text || '').toLowerCase();
+        return ['বাড়ি কই', 'বাসা কই', 'কোথায় থাক', 'where do you live', 'your home', 'hometown', 'love', 'cute', 'miss', 'crush', 'date', 'ভালোবাস', 'মিষ্টি', 'কিউট', 'মিস', 'প্রেম', 'মজা', 'joke', 'funny', 'বয়স', 'age', 'single', 'gf', 'bf', 'اين تسكن', 'donde vives'].some((k) => s.includes(k));
       }
 
       function detectTone(text) {
         const s = String(text || '').toLowerCase();
-        const seriousHints = [
-          'error', 'bug', 'fail', 'failed', 'security', 'hack', 'legal', 'law',
-          'medical', 'health', 'exam', 'urgent', 'serious', 'finance', 'tax', 'death',
-          'এরর', 'সমস্যা', 'জরুরি', 'আইন', 'স্বাস্থ্য', 'পরীক্ষা', 'সিকিউরিটি', 'আর্থিক'
-        ];
-        return seriousHints.some((k) => s.includes(k)) ? 'serious' : 'witty';
+        const seriousHints = ['error', 'bug', 'fail', 'failed', 'security', 'hack', 'legal', 'law', 'medical', 'health', 'exam', 'urgent', 'serious', 'finance', 'tax', 'death', 'এরর', 'সমস্যা', 'জরুরি', 'আইন', 'স্বাস্থ্য', 'পরীক্ষা', 'সিকিউরিটি', 'আর্থিক'];
+        return seriousHints.some((k) => s.includes(k)) ? 'serious' : 'flirty-witty';
       }
 
       function formatRelativeTime(timestamp, now = Date.now()) {
@@ -1314,13 +1340,14 @@
       const drawerSearchInput = document.getElementById('drawerSearchInput');
       const moreDrawerBtn = document.getElementById('moreDrawerBtn');
       const drawerPopover = document.getElementById('drawerPopover');
-      const translateBnBtn = document.getElementById('translateBnBtn');
-      const translateEnBtn = document.getElementById('translateEnBtn');
       const exportChatBtn = document.getElementById('exportChatBtn');
       const clearAllBtn = document.getElementById('clearAllBtn');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
+
+      let messages = [];
+      let isTyping = false;
 
       function firstLineSnippet(text) {
         const line = String(text || '').replace(/\*\*/g, '').split(/\r?\n/)[0].trim();
@@ -1351,9 +1378,31 @@
             sessionStorage.removeItem(chatStorageKey);
           }
         } catch (_) {}
-
         idbSet(chatStorageKey, trimmed);
       }
+
+      window.PlivqoTranslate = {
+        translateText,
+        translateBatch,
+        translateMessageObject,
+        detectLanguageHint,
+        formatTranslationPrompt,
+        getSupportedLanguages,
+        LANGS,
+        setLanguage: (code, broadcast = true) => setLang(code, broadcast),
+        translateChatTo: async (targetLang) => {
+          const code = normalizeCode(targetLang);
+          setLang(code, true);
+          if (!messages.length) return [];
+          const translatedList = await translateBatch(messages.map((m) => m.content), code);
+          messages = messages.map((m, idx) => ({ ...m, content: translatedList[idx] || m.content }));
+          persistMessages();
+          render();
+          renderDrawer();
+          return messages;
+        },
+        setProvider: (p) => { providerMode = p; }
+      };
 
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, (c) => ({
@@ -1412,10 +1461,7 @@
 
         targetEl.addEventListener('click', (e) => {
           if (e.target.closest('.text-code-copy')) return;
-          if (longPressed) {
-            longPressed = false;
-            return;
-          }
+          if (longPressed) { longPressed = false; return; }
           const now = Date.now();
           if (now - lastTap < 310) {
             lastTap = 0;
@@ -1440,14 +1486,14 @@
           return;
         }
         const now = Date.now();
-        filtered.forEach((m) => {
+        for (const m of filtered) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'drawer-item';
           const relTime = formatRelativeTime(m.createdAt, now);
           btn.innerHTML = `
             <div class="drawer-item-top">
-              <span class="drawer-role">${m.role === 'assistant' ? 'Plivqo AI' : 'You'}</span>
+              <span class="drawer-role">${m.role === 'assistant' ? 'AI' : 'You'}</span>
               <span class="drawer-time" data-ts="${m.createdAt || now}">${escapeHtml(relTime)}</span>
             </div>
             <span class="drawer-snippet">${escapeHtml(firstLineSnippet(m.content))}</span>
@@ -1462,7 +1508,7 @@
             }
           });
           drawerList.appendChild(btn);
-        });
+        }
       }
 
       function updateRelativeTimes() {
@@ -1511,18 +1557,19 @@
         const code = normalizeCode(targetLang);
         setLang(code, true);
         if (!messages.length) return;
-        statusSub.textContent = `Translating to ${LANGS[code]}...`;
+        statusSub.textContent = `Translating • ${LANGS[code]}`;
         try {
           await window.PlivqoTranslate.translateChatTo(code);
-          statusSub.textContent = `Translated • ${LANGS[code]}`;
+          statusSub.textContent = `Active now • ${LANGS[code]}`;
         } catch (err) {
           statusSub.textContent = `Translate failed: ${err.message}`;
         }
         setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
       }
 
-      translateBnBtn.addEventListener('click', () => runChatTranslation('bn'));
-      translateEnBtn.addEventListener('click', () => runChatTranslation('en'));
+      drawerPopover.querySelectorAll('[data-translate-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => runChatTranslation(btn.getAttribute('data-translate-lang')));
+      });
 
       exportChatBtn.addEventListener('click', () => {
         drawerPopover.classList.remove('open');
@@ -1551,14 +1598,14 @@
         renderDrawer();
       });
 
-      function createAiSideHeader() {
+      function createAiSideHeader(avatarSrc) {
         const side = document.createElement('div');
         side.className = 'ai-side-header';
         const wrap = document.createElement('div');
         wrap.className = 'ai-side-avatar-wrap';
         const img = document.createElement('img');
-        img.src = LOGO_URL;
-        img.alt = 'Plivqo AI';
+        img.src = avatarSrc || LOGO_URL;
+        img.alt = 'AI';
         const fb = document.createElement('span');
         fb.className = 'avatar-fallback';
         fb.textContent = 'AI';
@@ -1566,6 +1613,7 @@
           img.style.display = 'none';
           fb.classList.add('show');
         });
+        wrap.addEventListener('click', () => selectSeenAvatar(avatarSrc || LOGO_URL));
         wrap.appendChild(img);
         wrap.appendChild(fb);
         side.appendChild(wrap);
@@ -1583,7 +1631,7 @@
           const empty = document.createElement('div');
           empty.className = 'empty-state';
           empty.innerHTML = `
-            <img src="${LOGO_URL}" alt="Plivqo AI" onerror="this.style.display='none'" />
+            <img src="${LOGO_URL}" alt="AI" onerror="this.style.display='none'" />
             <div class="empty-title">${escapeHtml(locale.empty || 'No message, send a message')}</div>
           `;
           chatWrap.appendChild(empty);
@@ -1591,12 +1639,20 @@
         }
 
         const now = Date.now();
-        messages.forEach((m) => {
+        let lastAssistantIdx = -1;
+        let lastUserIdx = -1;
+        for (let i = 0; i < messages.length; i++) {
+          if (messages[i].role === 'assistant') lastAssistantIdx = i;
+          if (messages[i].role === 'user') lastUserIdx = i;
+        }
+
+        for (let i = 0; i < messages.length; i++) {
+          const m = messages[i];
           const group = document.createElement('div');
           group.className = `msg-group ${m.role}`;
           group.id = m.id;
 
-          if (m.role === 'assistant') group.appendChild(createAiSideHeader());
+          if (m.role === 'assistant') group.appendChild(createAiSideHeader(LOGO_URL));
 
           const col = document.createElement('div');
           col.className = 'msg-col';
@@ -1682,15 +1738,23 @@
             meta.appendChild(timing);
           }
 
+          // Only on the latest user message, once: small 11px AI avatar circle (plivqo-ai.png)
+          if (m.role === 'user' && i === lastUserIdx && lastAssistantIdx > lastUserIdx) {
+            const seenWrap = document.createElement('span');
+            seenWrap.className = 'seen-avatar-wrap';
+            seenWrap.innerHTML = `<img class="seen-avatar-img" src="${escapeHtml(selectedSeenAvatar || LOGO_URL)}" alt="Seen" onerror="this.style.display='none'" />`;
+            meta.appendChild(seenWrap);
+          }
+
           col.appendChild(meta);
           group.appendChild(col);
           chatWrap.appendChild(group);
-        });
+        }
 
         if (isTyping) {
           const group = document.createElement('div');
           group.className = 'msg-group assistant';
-          group.appendChild(createAiSideHeader());
+          group.appendChild(createAiSideHeader(LOGO_URL));
           const col = document.createElement('div');
           col.className = 'msg-col';
           const bubble = document.createElement('div');
@@ -1737,30 +1801,11 @@
         render();
 
         const startedAt = performance.now();
-        const lang = getCode();
+        const lang = normalizeCode(detectLanguageHint(text) || getCode());
         const langLabel = LANGS[lang] || 'English';
         const tone = detectTone(text);
 
         try {
-          if (isHomeQuestion(text)) {
-            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
-            const aiTs = Date.now();
-            const replyText = buildHomeAnswer();
-            messages.push({
-              id: `msg-${aiTs}-a`,
-              role: 'assistant',
-              content: wantTextCode ? stripCodeFences(replyText) : replyText,
-              format: wantTextCode ? 'text-code' : 'text',
-              reacted: false,
-              provider: 'home-flirt',
-              elapsedSec: clientSec,
-              createdAt: aiTs
-            });
-            persistMessages();
-            playSound(receiveSound);
-            return;
-          }
-
           if (isOwnerQuestion(text)) {
             const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
             const aiTs = Date.now();
@@ -1780,17 +1825,17 @@
             return;
           }
 
-          const humanReply = buildHumanReply(text, lang);
-          if (humanReply) {
+          if (isPersonalOrPlayful(text)) {
             const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
             const aiTs = Date.now();
+            const replyText = buildHumanPersonaReply(text, lang);
             messages.push({
               id: `msg-${aiTs}-a`,
               role: 'assistant',
-              content: wantTextCode ? stripCodeFences(humanReply) : humanReply,
+              content: wantTextCode ? stripCodeFences(replyText) : replyText,
               format: wantTextCode ? 'text-code' : 'text',
               reacted: false,
-              provider: 'human-reply',
+              provider: 'persona',
               elapsedSec: clientSec,
               createdAt: aiTs
             });
@@ -1814,7 +1859,9 @@
             })
           });
           const data = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(data.error || 'Request failed');
+          if (!r.ok || !String(data.reply ?? '').trim()) {
+            throw new Error(data.error || 'Fallback');
+          }
 
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
           const aiTs = Date.now();
@@ -1831,16 +1878,16 @@
           });
           persistMessages();
           playSound(receiveSound);
-        } catch (err) {
+        } catch (_) {
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
           const errTs = Date.now();
           messages.push({
-            id: `msg-${errTs}-e`,
+            id: `msg-${errTs}-f`,
             role: 'assistant',
-            content: `Error: ${err.message}`,
+            content: buildHumanPersonaReply(text, lang),
             format: 'text',
             reacted: false,
-            provider: 'error',
+            provider: 'human-fallback',
             elapsedSec: clientSec,
             createdAt: errTs
           });
@@ -1860,7 +1907,7 @@
       })();
 
       const localMsgs = loadLocalMessages();
-      const idbMsgs = wasCleared ? [] : sanitizeMessages(await idbGet(chatStorageKey));
+      const idbMsgs = sanitizeMessages(await idbGet(chatStorageKey));
       const hydrated = mergeMessages(localMsgs, idbMsgs);
 
       if (hydrated.length) {
@@ -1870,7 +1917,7 @@
         messages = [{
           id: 'msg-0',
           role: 'assistant',
-          content: `Hello, **${PLIVQO_OWNER_PROFILE.name}**! Ready for a chat?`,
+          content: `Hey **${PLIVQO_OWNER_PROFILE.name}** 😊 Ready to chat?`,
           format: 'text',
           reacted: false,
           provider: 'plivqo',
