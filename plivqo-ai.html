@@ -304,10 +304,18 @@
       max-width: 100%;
       padding: 10px 14px;
       border-radius: 18px;
-      line-height: 1.48;
+      line-height: 1.5;
       font-size: 0.94rem;
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(127, 127, 127, 0.18);
     }
 
     .msg-group.assistant .bubble {
@@ -627,22 +635,40 @@
 
   <script>
     (async () => {
+      const PLIVQO_OWNER_PROFILE = Object.freeze({
+        name: 'Abir Mazumder',
+        role: 'Founder, Admin & CEO',
+        father: 'Babul Mazumder',
+        mother: 'Monika Mitra',
+        country: 'Bangladesh',
+        city: 'Dhaka',
+        study: 'Dhaka Central University (B.Sc. Honours in Chemistry)'
+      });
+
       const LANGS = {
-        en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
-        fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
       };
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
-        en: { home: 'Home', profile: 'Profile', save: 'Save', cancel: 'Cancel' },
-        bn: { home: 'হোম', profile: 'প্রোফাইল', save: 'সেভ করুন', cancel: 'বাতিল' },
-        hi: { home: 'होम', profile: 'प्रोफ़ाइल', save: 'सहेजें', cancel: 'रद्द करें' },
-        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', save: 'حفظ', cancel: 'إلغاء' },
-        es: { home: 'Inicio', profile: 'Perfil', save: 'Guardar', cancel: 'Cancelar' },
-        fr: { home: 'Accueil', profile: 'Profil', save: 'Enregistrer', cancel: 'Annuler' },
-        de: { home: 'Startseite', profile: 'Profil', save: 'Speichern', cancel: 'Abbrechen' },
-        pt: { home: 'Início', profile: 'Perfil', save: 'Salvar', cancel: 'Cancelar' },
-        ru: { home: 'Главная', profile: 'Профиль', save: 'Сохранить', cancel: 'Отмена' },
-        ja: { home: 'ホーム', profile: 'プロフィール', save: '保存', cancel: 'キャンセル' }
+        en: { home: 'Home', profile: 'Profile', save: 'Save', cancel: 'Cancel', empty: 'No message, send a message' },
+        bn: { home: 'হোম', profile: 'প্রোফাইল', save: 'সেভ করুন', cancel: 'বাতিল', empty: 'কোনো মেসেজ নেই, একটি মেসেজ পাঠান' },
+        hi: { home: 'होम', profile: 'प्रोफ़ाइल', save: 'सहेजें', cancel: 'रद्द करें', empty: 'कोई संदेश नहीं है' },
+        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', save: 'حفظ', cancel: 'إلغاء', empty: 'لا توجد رسائل' },
+        es: { home: 'Inicio', profile: 'Perfil', save: 'Guardar', cancel: 'Cancelar', empty: 'No hay mensajes' },
+        fr: { home: 'Accueil', profile: 'Profil', save: 'Enregistrer', cancel: 'Annuler', empty: 'Aucun message' },
+        de: { home: 'Startseite', profile: 'Profil', save: 'Speichern', cancel: 'Abbrechen', empty: 'Keine Nachrichten' },
+        pt: { home: 'Início', profile: 'Perfil', save: 'Salvar', cancel: 'Cancelar', empty: 'Sem mensagens' },
+        ru: { home: 'Главная', profile: 'Профиль', save: 'Сохранить', cancel: 'Отмена', empty: 'Нет сообщений' },
+        ja: { home: 'ホーム', profile: 'プロフィール', save: '保存', cancel: 'キャンセル', empty: 'メッセージはありません' }
       };
 
       const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
@@ -684,10 +710,12 @@
 
       const LOGO_URL = 'plivqo-ai.png';
       const SAVED_LINES_KEY = 'plivqo_ai_saved_lines_v1';
-      const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v1:';
+      const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v2:';
+      const LEGACY_CHAT_PREFIX = 'plivqo_ai_messages_v1:';
       const CLEARED_FLAG_PREFIX = 'plivqo_ai_cleared_v1:';
       const BACKUP_META_PREFIX = 'plivqo_ai_media_backup_v1:';
-      const MAX_STORED_MESSAGES = 200;
+      const TRANSLATION_CACHE_PREFIX = 'plivqo_ai_tr_cache_v1:';
+      const MAX_STORED_MESSAGES = 300;
       const MEDIA_ENDPOINT = '/api/media';
       let providerMode = 'auto';
 
@@ -707,37 +735,113 @@
         try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {}
       }
 
-      // 10-language translation function kept in JS (no UI button)
+      // 10-language translation suite (cache + single + batch + message object + prompt builder)
+      function getSupportedLanguages() {
+        return { ...LANGS };
+      }
+
+      function detectLanguageHint(text) {
+        const s = String(text || '');
+        if (/[\u0980-\u09FF]/.test(s)) return 'bn';
+        if (/[\u0900-\u097F]/.test(s)) return 'hi';
+        if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+        if (/[\u0400-\u04FF]/.test(s)) return 'ru';
+        if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(s)) return 'ja';
+        if (/[áéíóúñ¿¡]/i.test(s)) return 'es';
+        if (/[àâçéèêëîïôùûüÿ]/i.test(s)) return 'fr';
+        if (/[äöüß]/i.test(s)) return 'de';
+        if (/[ãõ]/i.test(s)) return 'pt';
+        return 'en';
+      }
+
+      function readTranslationCache(code, cleanText) {
+        const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
+        try {
+          const map = JSON.parse(localStorage.getItem(key) || '{}');
+          return typeof map[cleanText] === 'string' ? map[cleanText] : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function writeTranslationCache(code, cleanText, translated) {
+        const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
+        try {
+          const map = JSON.parse(localStorage.getItem(key) || '{}');
+          const entries = Object.entries(map);
+          if (entries.length > 250) {
+            entries.splice(0, entries.length - 250);
+          }
+          const next = Object.fromEntries(entries);
+          next[cleanText] = translated;
+          localStorage.setItem(key, JSON.stringify(next));
+        } catch (_) {}
+      }
+
+      function formatTranslationPrompt(text, targetLang) {
+        const code = normalizeCode(targetLang);
+        return [
+          `Translate the following text accurately into ${LANGS[code]} (${code}).`,
+          'Preserve names, code blocks, URLs, and tone. Return only the translated text.',
+          '---',
+          String(text || '')
+        ].join('\n');
+      }
+
       async function translateText(text, targetLang, provider = providerMode) {
         const cleanText = String(text || '').trim();
         if (!cleanText) return '';
         const code = normalizeCode(targetLang);
+        const cached = readTranslationCache(code, cleanText);
+        if (cached) return cached;
+
         const r = await fetch('/api/translate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text: cleanText,
+            sourceLang: detectLanguageHint(cleanText),
             targetLang: code,
             targetLangLabel: LANGS[code],
             supportedLanguages: LANGS,
+            prompt: formatTranslationPrompt(cleanText, code),
             provider
           })
         });
         const data = await r.json().catch(() => ({}));
         const translated = data.translated ?? data.translation ?? data.text ?? '';
         if (!r.ok || !translated) throw new Error(data.error || 'Translate failed');
+        writeTranslationCache(code, cleanText, translated);
         return translated;
       }
 
       async function translateBatch(items, targetLang, provider = providerMode) {
         const code = normalizeCode(targetLang);
         const list = Array.isArray(items) ? items : [];
-        return Promise.all(list.map((t) => translateText(t, code, provider)));
+        const results = [];
+        for (const item of list) {
+          results.push(await translateText(item, code, provider));
+        }
+        return results;
+      }
+
+      async function translateMessageObject(msg, targetLang, provider = providerMode) {
+        const code = normalizeCode(targetLang);
+        const translatedContent = await translateText(msg?.content || '', code, provider);
+        return {
+          ...msg,
+          targetLang: code,
+          translatedContent
+        };
       }
 
       window.PlivqoTranslate = {
         translateText,
         translateBatch,
+        translateMessageObject,
+        detectLanguageHint,
+        formatTranslationPrompt,
+        getSupportedLanguages,
         LANGS,
         setProvider: (p) => { providerMode = p; }
       };
@@ -753,25 +857,25 @@
             if (u && (u.name || u.full_name || u.id || u.user_id)) {
               return {
                 id: String(u.id || u.user_id || '').trim(),
-                name: String(u.name || u.full_name || '').trim() || 'Friend'
+                name: String(u.name || u.full_name || '').trim() || PLIVQO_OWNER_PROFILE.name
               };
             }
           } catch (_) {}
         }
-        return { id: '', name: 'Friend' };
+        return { id: 'owner_abir', name: PLIVQO_OWNER_PROFILE.name };
       }
 
       const neonUser = readNeonUser();
-      const userScope = (neonUser.id || neonUser.name || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const userScope = (neonUser.id || neonUser.name || 'owner_abir').replace(/[^a-zA-Z0-9_-]/g, '_');
       const chatStorageKey = `${CHAT_STORAGE_PREFIX}${userScope}`;
+      const legacyChatKey = `${LEGACY_CHAT_PREFIX}${userScope}`;
       const clearedFlagKey = `${CLEARED_FLAG_PREFIX}${userScope}`;
       const backupMetaKey = `${BACKUP_META_PREFIX}${userScope}`;
 
-      // IndexedDB backup so messages survive even if localStorage is partially evicted
       function openIdb() {
         return new Promise((resolve) => {
           if (!('indexedDB' in window)) return resolve(null);
-          const req = indexedDB.open('PlivqoAIStore', 1);
+          const req = indexedDB.open('PlivqoAIStore', 2);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains('chats')) db.createObjectStore('chats');
@@ -822,38 +926,86 @@
 
       function sanitizeMessages(rawList) {
         if (!Array.isArray(rawList)) return [];
-        return rawList
-          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-          .slice(-MAX_STORED_MESSAGES)
-          .map((m, i) => ({
-            id: String(m.id || `msg-${i}`),
+        const seen = new Set();
+        const out = [];
+        for (let i = 0; i < rawList.length; i++) {
+          const m = rawList[i];
+          if (!m || (m.role !== 'user' && m.role !== 'assistant') || typeof m.content !== 'string') continue;
+          const id = String(m.id || `msg-${i}-${Number(m.createdAt) || 0}`);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          out.push({
+            id,
             role: m.role,
             content: m.content,
             provider: m.provider || 'plivqo',
             elapsedSec: typeof m.elapsedSec === 'number' ? m.elapsedSec : 0,
             createdAt: Number(m.createdAt) || Date.now()
-          }));
+          });
+        }
+        return out.slice(-MAX_STORED_MESSAGES);
+      }
+
+      function mergeMessages(baseList, incomingList) {
+        const byId = new Map();
+        for (const m of sanitizeMessages(baseList)) byId.set(m.id, m);
+        for (const m of sanitizeMessages(incomingList)) {
+          if (!byId.has(m.id)) byId.set(m.id, m);
+        }
+        return Array.from(byId.values())
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          .slice(-MAX_STORED_MESSAGES);
       }
 
       function loadLocalMessages() {
-        const candidates = [chatStorageKey, `${CHAT_STORAGE_PREFIX}guest`];
+        const candidates = [chatStorageKey, legacyChatKey, `${CHAT_STORAGE_PREFIX}guest`, `${LEGACY_CHAT_PREFIX}guest`];
+        let merged = [];
         for (const key of candidates) {
           try {
             const raw = localStorage.getItem(key);
             if (!raw) continue;
-            const list = sanitizeMessages(JSON.parse(raw));
-            if (list.length) return list;
+            const parsed = JSON.parse(raw);
+            merged = mergeMessages(merged, parsed);
           } catch (_) {}
         }
-        return null;
+        return merged;
       }
 
-      // Backup chat JSON to /api/media (ImageKit/Cloudinary)
+      function isOwnerQuestion(text) {
+        const s = String(text || '').toLowerCase();
+        return [
+          'ceo', 'founder', 'admin', 'owner', 'who made', 'who built', 'who created',
+          'সিইও', 'প্রতিষ্ঠাতা', 'মালিক', 'এডমিন', 'অ্যাডমিন', 'কে বানিয়েছে', 'কে তৈরি করেছে',
+          'বাবা', 'মা', 'father', 'mother', 'university', 'chemistry', 'study', 'পড়াশোনা'
+        ].some((k) => s.includes(k));
+      }
+
+      function buildOwnerAnswer(text, lang) {
+        const isBn = normalizeCode(lang) === 'bn' || /[\u0980-\u09FF]/.test(String(text || ''));
+        if (isBn) {
+          return [
+            `Plivqo-এর প্রতিষ্ঠাতা, অ্যাডমিন এবং CEO হলেন **${PLIVQO_OWNER_PROFILE.name}**।`,
+            `• পিতা: ${PLIVQO_OWNER_PROFILE.father}`,
+            `• মাতা: ${PLIVQO_OWNER_PROFILE.mother}`,
+            `• ঠিকানা: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}`,
+            `• পড়াশোনা: ${PLIVQO_OWNER_PROFILE.study}`
+          ].join('\n');
+        }
+        return [
+          `The Founder, Admin, and CEO of Plivqo is **${PLIVQO_OWNER_PROFILE.name}**.`,
+          `• Father: ${PLIVQO_OWNER_PROFILE.father}`,
+          `• Mother: ${PLIVQO_OWNER_PROFILE.mother}`,
+          `• Location: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}`,
+          `• Study: ${PLIVQO_OWNER_PROFILE.study}`
+        ].join('\n');
+      }
+
       async function backupMessagesToMedia(list) {
         if (!Array.isArray(list) || !list.length) return null;
         try {
           const payload = JSON.stringify({
             userScope,
+            owner: PLIVQO_OWNER_PROFILE,
             exportedAt: Date.now(),
             messages: list.slice(-MAX_STORED_MESSAGES)
           });
@@ -945,7 +1097,7 @@
       let backupTimer = null;
 
       function firstLineSnippet(text) {
-        const line = String(text || '').split(/\r?\n/)[0].trim();
+        const line = String(text || '').replace(/\*\*/g, '').split(/\r?\n/)[0].trim();
         return line.length > 68 ? line.slice(0, 68) + '…' : (line || 'Message');
       }
 
@@ -954,7 +1106,9 @@
         try {
           if (trimmed.length) {
             localStorage.removeItem(clearedFlagKey);
-            localStorage.setItem(chatStorageKey, JSON.stringify(trimmed));
+            const serialized = JSON.stringify(trimmed);
+            localStorage.setItem(chatStorageKey, serialized);
+            localStorage.setItem(legacyChatKey, serialized);
             const lines = trimmed.map((m) => ({
               id: m.id,
               role: m.role,
@@ -964,6 +1118,7 @@
             localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
           } else {
             localStorage.removeItem(chatStorageKey);
+            localStorage.removeItem(legacyChatKey);
             localStorage.removeItem(SAVED_LINES_KEY);
           }
         } catch (_) {}
@@ -989,10 +1144,19 @@
         }[c]));
       }
 
+      function formatBubbleHtml(text) {
+        const escaped = escapeHtml(text);
+        return escaped
+          .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      }
+
       function renderDrawer() {
         drawerList.innerHTML = '';
         if (!messages.length) {
-          drawerList.innerHTML = '<div class="drawer-empty">No message, send a message</div>';
+          const code = getCode();
+          const msg = I18N[code]?.empty || 'No message, send a message';
+          drawerList.innerHTML = `<div class="drawer-empty">${escapeHtml(msg)}</div>`;
           return;
         }
         const now = Date.now();
@@ -1067,11 +1231,11 @@
         drawerPopover.classList.remove('open');
         const restored = await restoreFromMediaBackup();
         if (restored?.length) {
-          messages = restored;
+          messages = mergeMessages(messages, restored);
           persistMessages(false);
           render();
           renderDrawer();
-          statusSub.textContent = 'Restored from backup';
+          statusSub.textContent = 'Restored & merged';
           setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
         }
       });
@@ -1081,6 +1245,7 @@
         try {
           localStorage.setItem(clearedFlagKey, '1');
           localStorage.removeItem(chatStorageKey);
+          localStorage.removeItem(legacyChatKey);
           localStorage.removeItem(SAVED_LINES_KEY);
           localStorage.removeItem(backupMetaKey);
         } catch (_) {}
@@ -1116,11 +1281,13 @@
         chatWrap.innerHTML = '';
 
         if (!messages.length && !isTyping) {
+          const code = getCode();
+          const msg = I18N[code]?.empty || 'No message, send a message';
           const empty = document.createElement('div');
           empty.className = 'empty-state';
           empty.innerHTML = `
             <img src="${LOGO_URL}" alt="Plivqo AI" onerror="this.style.display='none'" />
-            <div class="empty-title">No message, send a message</div>
+            <div class="empty-title">${escapeHtml(msg)}</div>
           `;
           chatWrap.appendChild(empty);
           return;
@@ -1139,7 +1306,7 @@
 
           const bubble = document.createElement('div');
           bubble.className = 'bubble';
-          bubble.textContent = m.content;
+          bubble.innerHTML = formatBubbleHtml(m.content);
           col.appendChild(bubble);
 
           const meta = document.createElement('div');
@@ -1218,6 +1385,22 @@
         const tone = detectTone(text);
 
         try {
+          if (isOwnerQuestion(text)) {
+            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+            const aiTs = Date.now();
+            messages.push({
+              id: `msg-${aiTs}-a`,
+              role: 'assistant',
+              content: buildOwnerAnswer(text, lang),
+              provider: 'owner-profile',
+              elapsedSec: clientSec,
+              createdAt: aiTs
+            });
+            persistMessages(true);
+            playSound(receiveSound);
+            return;
+          }
+
           const r = await fetch('/api/plivqo-ai', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1228,7 +1411,8 @@
               tone,
               mirrorUserLanguage: true,
               provider: providerMode,
-              user: neonUser
+              user: neonUser,
+              ownerContext: PLIVQO_OWNER_PROFILE
             })
           });
           const data = await r.json().catch(() => ({}));
@@ -1266,24 +1450,23 @@
         }
       });
 
-      // Initial hydration: localStorage -> IndexedDB -> default welcome (unless explicitly cleared)
+      // Initial hydration: merge localStorage + IndexedDB -> default welcome (unless explicitly cleared)
       const wasCleared = (() => {
         try { return localStorage.getItem(clearedFlagKey) === '1'; } catch (_) { return false; }
       })();
 
       const localMsgs = loadLocalMessages();
-      const idbMsgs = localMsgs ? null : sanitizeMessages(await idbGet(chatStorageKey));
+      const idbMsgs = sanitizeMessages(await idbGet(chatStorageKey));
+      const hydrated = mergeMessages(localMsgs, idbMsgs);
 
-      if (localMsgs && localMsgs.length) {
-        messages = localMsgs;
-      } else if (idbMsgs && idbMsgs.length) {
-        messages = idbMsgs;
+      if (hydrated.length) {
+        messages = hydrated;
         persistMessages(false);
       } else if (!wasCleared) {
         messages = [{
           id: 'msg-0',
           role: 'assistant',
-          content: `Hello, ${neonUser.name}! Ready for a chat?`,
+          content: `Hello, **${PLIVQO_OWNER_PROFILE.name}**! Ready for a chat?`,
           provider: 'plivqo',
           elapsedSec: 0,
           createdAt: Date.now()
@@ -1291,9 +1474,11 @@
         persistMessages(false);
       }
 
-      window.addEventListener('pagehide', () => persistMessages(false));
+      const flushOnExit = () => persistMessages(false);
+      window.addEventListener('pagehide', flushOnExit);
+      window.addEventListener('beforeunload', flushOnExit);
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) persistMessages(false);
+        if (document.hidden) flushOnExit();
       });
 
       setInterval(updateRelativeTimes, 30000);
