@@ -797,32 +797,109 @@
   stroke: none;
 }
     .voice-wave-bubble {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 148px;
-}
-.voice-wave-bars {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 20px;
-}
-.voice-wave-bars span {
-  width: 3.5px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
-  animation: voiceWaveAnim 0.9s ease-in-out infinite;
-}
-.voice-wave-bars span:nth-child(2) { animation-delay: 0.12s; height: 14px; }
-.voice-wave-bars span:nth-child(3) { animation-delay: 0.24s; height: 19px; }
-.voice-wave-bars span:nth-child(4) { animation-delay: 0.36s; height: 12px; }
-.voice-wave-bars span:nth-child(5) { animation-delay: 0.48s; height: 8px; }
-@keyframes voiceWaveAnim {
-  0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
-  50% { transform: scaleY(1.15); opacity: 1; }
-}
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 148px;
+    }
+    .voice-wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+    .voice-wave-bars span {
+      width: 3.5px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      animation: voiceWaveAnim 0.9s ease-in-out infinite;
+    }
+    .voice-wave-bars span:nth-child(2) { animation-delay: 0.12s; height: 14px; }
+    .voice-wave-bars span:nth-child(3) { animation-delay: 0.24s; height: 19px; }
+    .voice-wave-bars span:nth-child(4) { animation-delay: 0.36s; height: 12px; }
+    .voice-wave-bars span:nth-child(5) { animation-delay: 0.48s; height: 8px; }
+    @keyframes voiceWaveAnim {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+      50% { transform: scaleY(1.15); opacity: 1; }
+    }
+
+    /* ঢেউয়ের মতো মেসেজ বাবল এনিমেশন */
+    @keyframes waveBubbleEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scaleX(0.94) scaleY(0.86);
+        border-radius: 28px 28px 8px 8px;
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(-4px) scaleX(1.02) scaleY(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleX(1) scaleY(1);
+      }
+    }
+    .msg-group {
+      animation: waveBubbleEnter 0.42s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+    }
+    .msg-group.user {
+      transform-origin: bottom right;
+    }
+    .msg-group.assistant {
+      transform-origin: bottom left;
+    }
+
+    /* থ্রি-লাইনের পাশে ছেলে/মেয়ে কণ্ঠের SVG (বর্ডার ও ব্যাকগ্রাউন্ড ছাড়া) */
+    .topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .voice-gender-btn {
+      width: 34px;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.15s ease;
+    }
+    .voice-gender-btn.active {
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .voice-gender-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: currentColor;
+    }
+
+    /* শুধু গানের ভলিউম আইকন (বর্ডার/বক্স ছাড়া) */
+    .song-volume-btn {
+      margin-top: 4px;
+      padding: 2px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.9;
+    }
+    .song-volume-btn.playing {
+      color: var(--online);
+      animation: voiceWaveAnim 1s ease-in-out infinite;
+    }
+    
   </style>
 </head>
 <body>
