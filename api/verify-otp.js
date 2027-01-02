@@ -11,6 +11,7 @@ const VALID_LANGS = new Set([
 ]);
 
 const MAX_OTP_ATTEMPTS = 5;
+const RESET_TOKEN_TTL_SECONDS = 60; // 1 minute
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 function getEnvConfig() {
@@ -25,11 +26,32 @@ function sha256(value) {
   return crypto.createHash('sha256').update(String(value || '')).digest('hex');
 }
 
-function hashOtp(email, otp, secret) {
+function normalizePurpose(raw) {
+  const p = String(raw || 'signup').trim().toLowerCase();
+  return p === 'forgot_password' ? 'forgot_password' : 'signup';
+}
+
+function hashOtp(email, otp, purpose, secret) {
+  return crypto
+    .createHmac('sha256', secret)
+    .update(`${purpose}:${email}:${otp}`)
+    .digest('hex');
+}
+
+function hashOtpLegacy(email, otp, secret) {
   return crypto
     .createHmac('sha256', secret)
     .update(`${email}:${otp}`)
     .digest('hex');
+}
+
+function signResetToken(email, deviceHash, secret) {
+  const exp = Math.floor(Date.now() / 1000) + RESET_TOKEN_TTL_SECONDS;
+  const payload = Buffer.from(
+    JSON.stringify({ email, deviceHash: deviceHash || '', exp, purpose: 'forgot_password' })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
 }
 
 function sanitizeUsername(raw) {
@@ -67,6 +89,7 @@ async function ensureTables(sql) {
       name TEXT NOT NULL,
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
+      password_hash TEXT,
       lang TEXT NOT NULL DEFAULT 'en',
       email_verified BOOLEAN NOT NULL DEFAULT TRUE,
       fingerprint_credential_id TEXT,
@@ -78,6 +101,7 @@ async function ensureTables(sql) {
 
   await sql`
     ALTER TABLE plivqo_users
+    ADD COLUMN IF NOT EXISTS password_hash TEXT,
     ADD COLUMN IF NOT EXISTS fingerprint_credential_id TEXT,
     ADD COLUMN IF NOT EXISTS device_hash TEXT;
   `;
@@ -99,6 +123,57 @@ function safeEqualHex(a, b) {
   const bufA = Buffer.from(a, 'utf8');
   const bufB = Buffer.from(b, 'utf8');
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+async function fetchOtpRecord(sql, email, purpose) {
+  try {
+    const rows = await sql`
+      SELECT email, purpose, otp_hash, expires_at, attempts, device_hash, fingerprint_hash
+      FROM plivqo_otps
+      WHERE email = ${email} AND purpose = ${purpose}
+      LIMIT 1;
+    `;
+    return { record: rows[0] || null, hasPurposeCol: true };
+  } catch (_) {
+    const rows = await sql`
+      SELECT email, otp_hash, expires_at, attempts, device_hash
+      FROM plivqo_otps
+      WHERE email = ${email}
+      LIMIT 1;
+    `;
+    return { record: rows[0] || null, hasPurposeCol: false };
+  }
+}
+
+async function incrementOtpAttempts(sql, email, purpose, hasPurposeCol) {
+  if (hasPurposeCol) {
+    await sql`
+      UPDATE plivqo_otps
+      SET attempts = attempts + 1
+      WHERE email = ${email} AND purpose = ${purpose};
+    `;
+  } else {
+    await sql`
+      UPDATE plivqo_otps
+      SET attempts = attempts + 1
+      WHERE email = ${email};
+    `;
+  }
+}
+
+async function deleteOtpRecord(sql, email, purpose, hasPurposeCol) {
+  if (hasPurposeCol) {
+    return sql`
+      DELETE FROM plivqo_otps
+      WHERE email = ${email} AND purpose = ${purpose}
+      RETURNING email;
+    `;
+  }
+  return sql`
+    DELETE FROM plivqo_otps
+    WHERE email = ${email}
+    RETURNING email;
+  `;
 }
 
 export default async function handler(req, res) {
@@ -131,6 +206,7 @@ export default async function handler(req, res) {
 
     const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
     const otp = String(body.otp || '').replace(/\D/g, '').slice(0, 6);
+    const purpose = normalizePurpose(body.purpose);
     const name = String(body.name || '').trim().replace(/[<>]/g, '').slice(0, 80);
     const username = sanitizeUsername(body.username);
     const lang = sanitizeLang(body.lang);
@@ -150,58 +226,70 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Valid email and 6-digit OTP are required' });
     }
 
-    if (!fingerprintCredentialId || fingerprintCredentialId.length < 16) {
+    if (purpose === 'signup' && (!fingerprintCredentialId || fingerprintCredentialId.length < 16)) {
       return res.status(403).json({ error: 'Fingerprint verification is required' });
     }
 
     const sql = neon(databaseUrl);
 
-    const rows = await sql`
-      SELECT email, otp_hash, expires_at, attempts, device_hash
-      FROM plivqo_otps
-      WHERE email = ${email}
-      LIMIT 1;
-    `;
-
-    if (!rows.length) {
+    const { record, hasPurposeCol } = await fetchOtpRecord(sql, email, purpose);
+    if (!record) {
       return res.status(400).json({ error: 'OTP not found or expired' });
     }
 
-    const record = rows[0];
-
     if (new Date(record.expires_at).getTime() <= Date.now()) {
-      await sql`DELETE FROM plivqo_otps WHERE email = ${email};`;
+      await deleteOtpRecord(sql, email, purpose, hasPurposeCol);
       return res.status(400).json({ error: 'OTP expired' });
     }
 
     if (Number(record.attempts) >= MAX_OTP_ATTEMPTS) {
-      await sql`DELETE FROM plivqo_otps WHERE email = ${email};`;
+      await deleteOtpRecord(sql, email, purpose, hasPurposeCol);
       return res.status(429).json({ error: 'Too many invalid attempts' });
     }
 
-    const expectedHash = hashOtp(email, otp, otpSecret);
+    const expectedHash = hasPurposeCol
+      ? hashOtp(email, otp, purpose, otpSecret)
+      : hashOtpLegacy(email, otp, otpSecret);
+
     if (!safeEqualHex(String(record.otp_hash || ''), expectedHash)) {
-      await sql`
-        UPDATE plivqo_otps
-        SET attempts = attempts + 1
-        WHERE email = ${email};
-      `;
+      await incrementOtpAttempts(sql, email, purpose, hasPurposeCol);
       return res.status(400).json({ error: 'Invalid OTP' });
     }
 
-    // Consume OTP atomically so it cannot be replayed
-    const consumed = await sql`
-      DELETE FROM plivqo_otps
-      WHERE email = ${email}
-      RETURNING email;
-    `;
+    const effectiveDeviceHash = deviceHash || String(record.device_hash || '').trim() || null;
+
+    if (purpose === 'forgot_password') {
+      await ensureTables(sql);
+
+      const existingUser = await sql`
+        SELECT id FROM plivqo_users WHERE email = ${email} LIMIT 1;
+      `;
+      if (!existingUser.length) {
+        return res.status(404).json({ error: 'No account found with this email' });
+      }
+
+      const consumed = await deleteOtpRecord(sql, email, purpose, hasPurposeCol);
+      if (!consumed.length) {
+        return res.status(400).json({ error: 'OTP already used or expired' });
+      }
+
+      const resetToken = signResetToken(email, effectiveDeviceHash, otpSecret);
+      return res.status(200).json({
+        ok: true,
+        purpose: 'forgot_password',
+        verified: true,
+        resetToken,
+        expiresIn: RESET_TOKEN_TTL_SECONDS
+      });
+    }
+
+    // Signup flow
+    const consumed = await deleteOtpRecord(sql, email, purpose, hasPurposeCol);
     if (!consumed.length) {
       return res.status(400).json({ error: 'OTP already used or expired' });
     }
 
     await ensureTables(sql);
-
-    const effectiveDeviceHash = deviceHash || String(record.device_hash || '').trim() || null;
 
     const existing = await sql`
       SELECT id, name, username, email, lang, fingerprint_credential_id
@@ -277,6 +365,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
+      purpose: 'signup',
       user,
       token: sessionToken
     });
