@@ -1898,6 +1898,13 @@
         if (document.hidden) flushOnExit();
       });
 
+      const headerAboutLink = document.getElementById('headerAboutLink');
+      headerAboutLink?.addEventListener('click', (e) => {
+        e.preventDefault();
+        flushOnExit();
+        window.location.href = 'about-ai.html';
+      });
+
       setInterval(updateRelativeTimes, 30000);
       render();
     })();
