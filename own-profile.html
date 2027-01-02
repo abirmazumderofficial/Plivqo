@@ -935,12 +935,8 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
 .comment-react-btn.active-dislike { border-color: var(--dislike); color: var(--dislike); }
 .comment-react-btn.active-dislike svg { fill: var(--dislike); stroke: var(--dislike); }
   .tab-btn.tab-create-btn {
-  padding-inline-start: 24px;
-  gap: 8px;
-}
-
-.tab-btn.tab-create-btn span {
-  margin-inline-start: 2px; /* টাইটেলকে আরেকটু ডানে সরাতে চাইলে */
+  padding-inline-start: 22px;
+  gap: 6px;
 }
 
 .tab-create-icon {
@@ -949,6 +945,62 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
   flex-shrink: 0;
   display: block;
 }
+
+/* Profile Create Sheet (own-profile.html) */
+.create-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  background: rgba(0, 0, 0, 0.52);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.create-sheet-backdrop.open { display: flex; }
+
+.create-sheet {
+  width: 100%;
+  max-width: 640px;
+  background: var(--bg);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  padding: 10px 0 calc(20px + var(--safe-bottom));
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.35);
+}
+
+.create-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 20px 10px;
+}
+
+.create-sheet-title { font-size: 1.05rem; font-weight: 700; }
+.create-sheet-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+.create-sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+.create-sheet-item:active { background: var(--surface); }
+
+.create-sheet-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.create-sheet-label { font-size: 0.98rem; font-weight: 600; line-height: 1.25; }
+.create-sheet-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
