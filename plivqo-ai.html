@@ -1777,6 +1777,47 @@
           }
 
           col.appendChild(bubbleWrap);
+          if (m.audioUrl) {
+          const audioEl = document.createElement('audio');
+          audioEl.className = 'msg-audio-player';
+          audioEl.controls = true;
+          audioEl.preload = 'metadata';
+          audioEl.src = m.audioUrl;
+          col.appendChild(audioEl);
+        }
+
+        if (m.role === 'assistant' && !isErrorReplyText(m.content)) {
+          const vRow = document.createElement('div');
+          vRow.className = 'voice-action-row';
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'voice-mini-btn';
+          playBtn.innerHTML = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span>Listen</span>
+          `;
+
+          playBtn.addEventListener('click', async () => {
+            const lang = normalizeCode(detectLanguageHint(m.content) || getCode());
+            const wantSong = /গান|lyrics|verse|chorus|song/i.test(m.content);
+            const remoteUrl = m.audioUrl || (await fetchAiAudioReply(m.content, lang, wantSong));
+            if (remoteUrl) {
+              stopActiveVoice();
+              activeAudioEl = new Audio(remoteUrl);
+              activeAudioEl.play().catch(() => playNaturalVoiceFallback(m.content, lang));
+            } else {
+              playNaturalVoiceFallback(m.content, lang);
+            }
+          });
+
+          vRow.appendChild(playBtn);
+          col.appendChild(vRow);
+        }
 
           const meta = document.createElement('div');
           meta.className = 'msg-meta';
