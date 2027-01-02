@@ -1798,25 +1798,65 @@
         const langLabel = LANGS[lang] || 'English';
         const tone = detectTone(text);
 
-        try {
-          if (isOwnerQuestion(text)) {
-            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
-            const aiTs = Date.now();
-            const replyText = buildOwnerAnswer(text, lang);
-            messages.push({
-              id: `msg-${aiTs}-a`,
-              role: 'assistant',
-              content: wantTextCode ? stripCodeFences(replyText) : replyText,
-              format: wantTextCode ? 'text-code' : 'text',
-              reacted: false,
-              provider: 'owner-profile',
-              elapsedSec: clientSec,
-              createdAt: aiTs
-            });
-            persistMessages();
-            playSound(receiveSound);
-            return;
+   try {
+          const recentMessages = messages.slice(-20).map(({ role, content }) => ({ role, content }));
+          const r = await fetch('/api/plivqo-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              messages: recentMessages,
+              lang,
+              langLabel,
+              tone,
+              mirrorUserLanguage: true,
+              allowAnyLanguage: true,
+              systemInstruction: [
+                `You are Plivqo AI. Answer whatever the user asks directly, accurately, and naturally in ${langLabel} (${lang}).`,
+                `If asked about Plivqo's founder, admin, CEO, parents, study, or location, use this exact info: Name: ${PLIVQO_OWNER_PROFILE.name}, Role: ${PLIVQO_OWNER_PROFILE.role}, Father: ${PLIVQO_OWNER_PROFILE.father}, Mother: ${PLIVQO_OWNER_PROFILE.mother}, Location: ${PLIVQO_OWNER_PROFILE.city}, ${PLIVQO_OWNER_PROFILE.country}, Study: ${PLIVQO_OWNER_PROFILE.study}.`,
+                'For all other questions (age, casual chat, general knowledge, coding, etc.), answer the question itself and do not force owner info.'
+              ].join(' '),
+              provider: providerMode,
+              user: plivqoUser,
+              ownerContext: PLIVQO_OWNER_PROFILE
+            })
+          });
+
+          const data = await r.json().catch(() => ({}));
+          const rawReply = String(data.reply ?? '').trim();
+          if (!r.ok || isErrorReplyText(rawReply)) {
+            throw new Error(data.error || `HTTP ${r.status}`);
           }
+
+          const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+          const aiTs = Date.now();
+          messages.push({
+            id: `msg-${aiTs}-a`,
+            role: 'assistant',
+            content: wantTextCode ? stripCodeFences(rawReply) : rawReply,
+            format: wantTextCode ? 'text-code' : 'text',
+            reacted: false,
+            provider: data.provider || providerMode,
+            elapsedSec: typeof data.elapsedSec === 'number' ? data.elapsedSec : clientSec,
+            createdAt: aiTs
+          });
+          persistMessages();
+          playSound(receiveSound);
+        } catch (err) {
+          const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+          const errTs = Date.now();
+          messages.push({
+            id: `msg-${errTs}-f`,
+            role: 'assistant',
+            content: `Error: ${err?.message || 'Request failed'}`,
+            format: 'text',
+            reacted: false,
+            provider: 'error',
+            elapsedSec: clientSec,
+            createdAt: errTs
+          });
+          persistMessages();
+          playSound(receiveSound);
+   }
 
           if (isPersonalOrPlayful(text)) {
             const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
