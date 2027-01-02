@@ -611,19 +611,21 @@
     .drawer-title { font-weight: 800; font-size: 1rem; }
     .drawer-hint { font-size: 0.74rem; color: var(--muted); }
 
+    
     .drawer-toolbar {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 6px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
     }
 
     .drawer-search {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -633,6 +635,29 @@
       font-size: 0.84rem;
       padding: 0 10px;
       outline: none;
+    }
+
+    .drawer-voice-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .drawer-toolbar .voice-gender-btn {
+      width: 30px;
+      height: 34px;
+    }
+
+    .drawer-toolbar .voice-gender-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .drawer-toolbar #moreDrawerBtn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
     }
 
     .action-popover {
