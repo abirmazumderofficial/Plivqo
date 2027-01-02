@@ -2124,10 +2124,13 @@ let melodyTimer = null;
 
 const voiceMaleBtn = document.getElementById('voiceMaleBtn');
 const voiceFemaleBtn = document.getElementById('voiceFemaleBtn');
-
 function syncVoiceGenderUi() {
-  voiceMaleBtn?.classList.toggle('active', selectedVoiceGender === 'male');
-  voiceFemaleBtn?.classList.toggle('active', selectedVoiceGender === 'female');
+  document.querySelectorAll('#voiceMaleBtn').forEach((btn) => {
+    btn.classList.toggle('active', selectedVoiceGender === 'male');
+  });
+  document.querySelectorAll('#voiceFemaleBtn').forEach((btn) => {
+    btn.classList.toggle('active', selectedVoiceGender === 'female');
+  });
 }
 syncVoiceGenderUi();
 
@@ -2137,8 +2140,12 @@ function setVoiceGender(gender) {
   syncVoiceGenderUi();
 }
 
-voiceMaleBtn?.addEventListener('click', () => setVoiceGender('male'));
-voiceFemaleBtn?.addEventListener('click', () => setVoiceGender('female'));
+document.querySelectorAll('#voiceMaleBtn').forEach((btn) => {
+  btn.addEventListener('click', () => setVoiceGender('male'));
+});
+document.querySelectorAll('#voiceFemaleBtn').forEach((btn) => {
+  btn.addEventListener('click', () => setVoiceGender('female'));
+});
 
 function stopMelodyBed() {
   if (melodyTimer) {
