@@ -89,7 +89,7 @@ function sanitizeOwnerContext(ctx) {
 }
 
 function buildModelQueue(envModel, fallbacks) {
-  const primary = (envModel || '').trim();
+  const primary = String(envModel || '').trim();
   return [...new Set([...(primary ? [primary] : []), ...fallbacks])];
 }
 
@@ -153,6 +153,11 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
 
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method === 'GET') {
+    return res.status(200).json({ ok: true, service: 'plivqo-ai', supportedLanguages: SUPPORTED_LANGS });
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -166,7 +171,7 @@ async function handler(req, res) {
       langLabel: rawLangLabel,
       tone = 'witty',
       mirrorUserLanguage = true,
-      provider = 'auto', // 'auto' | 'fast' | 'gemini' | 'groq'
+      provider = 'auto',
       user: rawUser,
       ownerContext: rawOwnerContext,
       systemInstruction: extraInstruction = ''
@@ -202,8 +207,8 @@ async function handler(req, res) {
       extraInstruction
     });
 
-    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
-    const groqKey = (process.env.GROQ_API_KEY || '').trim();
+    const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
+    const groqKey = String(process.env.GROQ_API_KEY || '').trim();
 
     if (!geminiKey && !groqKey) {
       return res.status(500).json({
@@ -306,15 +311,16 @@ async function handler(req, res) {
     }
 
     const errors = {};
+    const safeProvider = ['auto', 'fast', 'gemini', 'groq'].includes(provider) ? provider : 'auto';
 
-    if (provider === 'gemini') {
+    if (safeProvider === 'gemini') {
       return finalize(await callGemini());
     }
-    if (provider === 'groq') {
+    if (safeProvider === 'groq') {
       return finalize(await callGroq());
     }
 
-    const order = provider === 'fast' ? ['groq', 'gemini'] : ['gemini', 'groq'];
+    const order = safeProvider === 'fast' ? ['groq', 'gemini'] : ['gemini', 'groq'];
     for (const p of order) {
       try {
         const out = p === 'groq' ? await callGroq() : await callGemini();
