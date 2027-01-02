@@ -684,7 +684,9 @@
       window.AutroI18n = { LANGS, I18N, KEYS, getCode, setLang, applyDir };
 
       const LOGO_URL = 'plivqo-ai.png';
-      const STORAGE_KEY = 'plivqo_ai_saved_lines_v1';
+      const SAVED_LINES_KEY = 'plivqo_ai_saved_lines_v1';
+      const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v1:';
+      const MAX_STORED_MESSAGES = 200;
       let providerMode = 'auto';
 
       const topLogoImg = document.getElementById('topLogoImg');
@@ -757,6 +759,7 @@
       }
 
       const neonUser = readNeonUser();
+      const chatStorageKey = `${CHAT_STORAGE_PREFIX}${neonUser.id || neonUser.name || 'guest'}`;
 
       function detectTone(text) {
         const s = String(text || '').toLowerCase();
@@ -804,6 +807,28 @@
         return `${dd}.${mm}.${yyyy}`;
       }
 
+      function loadPersistedMessages() {
+        try {
+          const raw = localStorage.getItem(chatStorageKey);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) return null;
+          return parsed
+            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+            .slice(-MAX_STORED_MESSAGES)
+            .map((m, i) => ({
+              id: String(m.id || `msg-${i}`),
+              role: m.role,
+              content: m.content,
+              provider: m.provider || 'plivqo',
+              elapsedSec: typeof m.elapsedSec === 'number' ? m.elapsedSec : 0,
+              createdAt: Number(m.createdAt) || Date.now()
+            }));
+        } catch (_) {
+          return null;
+        }
+      }
+
       const chatWrap = document.getElementById('chatWrap');
       const chatForm = document.getElementById('chatForm');
       const promptInput = document.getElementById('promptInput');
@@ -817,15 +842,15 @@
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
 
-      const nowInit = Date.now();
-      const messages = [
+      const restoredMessages = loadPersistedMessages();
+      const messages = restoredMessages || [
         {
           id: 'msg-0',
           role: 'assistant',
           content: `Hello, ${neonUser.name}! Ready for a chat?`,
           provider: 'plivqo',
           elapsedSec: 0,
-          createdAt: nowInit
+          createdAt: Date.now()
         }
       ];
       let isTyping = false;
@@ -835,15 +860,17 @@
         return line.length > 68 ? line.slice(0, 68) + '…' : (line || 'Message');
       }
 
-      function persistSavedLines() {
+      function persistMessages() {
         try {
-          const lines = messages.map((m) => ({
+          const trimmed = messages.slice(-MAX_STORED_MESSAGES);
+          localStorage.setItem(chatStorageKey, JSON.stringify(trimmed));
+          const lines = trimmed.map((m) => ({
             id: m.id,
             role: m.role,
             createdAt: m.createdAt || Date.now(),
             snippet: firstLineSnippet(m.content)
           }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+          localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
         } catch (_) {}
       }
 
@@ -854,7 +881,6 @@
       }
 
       function renderDrawer() {
-        persistSavedLines();
         drawerList.innerHTML = '';
         if (!messages.length) {
           drawerList.innerHTML = '<div class="drawer-empty">No message, send a message</div>';
@@ -923,6 +949,10 @@
 
       clearAllBtn.addEventListener('click', () => {
         messages.length = 0;
+        try {
+          localStorage.removeItem(chatStorageKey);
+          localStorage.removeItem(SAVED_LINES_KEY);
+        } catch (_) {}
         drawerPopover.classList.remove('open');
         render();
         renderDrawer();
@@ -965,7 +995,7 @@
             <div class="empty-title">No message, send a message</div>
           `;
           chatWrap.appendChild(empty);
-          persistSavedLines();
+          persistMessages();
           return;
         }
 
@@ -1027,7 +1057,7 @@
           chatWrap.appendChild(group);
         }
 
-        persistSavedLines();
+        persistMessages();
         requestAnimationFrame(() => {
           chatWrap.scrollTop = chatWrap.scrollHeight;
         });
@@ -1110,6 +1140,11 @@
           sendBtn.disabled = false;
           render();
         }
+      });
+
+      window.addEventListener('pagehide', persistMessages);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) persistMessages();
       });
 
       setInterval(updateRelativeTimes, 30000);
