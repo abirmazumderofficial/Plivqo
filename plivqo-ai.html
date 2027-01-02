@@ -67,9 +67,9 @@
       --border: #E3E5E8;
       --accent: #111315;
       --accent-text: #FFFFFF;
-      --online: #22C55E;
+      --online: #3B82F6;
       --danger: #DC2626;
-      --highlight: rgba(15, 81, 50, 0.22);
+      --highlight: rgba(59, 130, 246, 0.22);
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
@@ -84,8 +84,9 @@
       --border: #3C4043;
       --accent: #F1F3F4;
       --accent-text: #111315;
+      --online: #3B82F6;
       --danger: #F87171;
-      --highlight: rgba(21, 128, 61, 0.34);
+      --highlight: rgba(59, 130, 246, 0.30);
     }
 
     * {
@@ -200,6 +201,7 @@
       border-radius: 999px;
       background: var(--online);
       border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
 
     .header-meta {
@@ -208,7 +210,6 @@
       min-width: 0;
     }
 
-    /* Title link: strictly no underline on any state */
     .brand,
     .brand-link,
     .brand-link:link,
@@ -247,6 +248,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      background: var(--bg);
       -webkit-overflow-scrolling: touch;
     }
 
@@ -335,6 +337,8 @@
       font-size: 0.94rem;
       white-space: pre-wrap;
       word-break: break-word;
+      border: none;
+      outline: none;
     }
 
     .bubble code {
@@ -367,6 +371,23 @@
     }
     .msg-group.user .msg-meta { justify-content: flex-end; }
 
+    .msg-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 2px;
+    }
+    .msg-action-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .msg-action-btn:hover { color: var(--text); }
+
     .typing-dots {
       display: inline-flex;
       align-items: center;
@@ -389,11 +410,13 @@
       40% { transform: translateY(-4px); opacity: 1; }
     }
 
+    /* Clean composer dock without white seam/border artifact */
     .composer-dock {
       flex-shrink: 0;
       background: var(--bg);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(8px + var(--safe-b));
+      padding: 8px 12px calc(10px + var(--safe-b));
+      box-shadow: none;
+      border: none;
     }
 
     .composer {
@@ -418,6 +441,7 @@
       line-height: 1.35;
       resize: none;
       outline: none;
+      box-shadow: none;
     }
 
     .send-btn {
@@ -492,6 +516,7 @@
 
     .drawer-close-btn { flex-shrink: 0; }
 
+    /* Language selector removed from toolbar; function-driven only */
     .drawer-toolbar {
       position: relative;
       display: flex;
@@ -503,16 +528,16 @@
       background: var(--bg);
     }
 
-    .lang-select {
-      height: 36px;
-      padding: 0 10px;
+    .drawer-search {
+      flex: 1;
+      height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 0.84rem;
-      font-weight: 600;
+      padding: 0 10px;
       outline: none;
     }
 
@@ -520,7 +545,7 @@
       position: absolute;
       top: calc(100% + 2px);
       right: 14px;
-      min-width: 245px;
+      min-width: 260px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -612,7 +637,6 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-left">
-        <!-- Direct navigation to index.html (no history.back) -->
         <a href="index.html" id="backBtn" class="icon-btn" aria-label="Back to Home" title="Home">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
@@ -662,18 +686,7 @@
     </div>
 
     <div class="drawer-toolbar">
-      <select id="translateLangSelect" class="lang-select" aria-label="Translate language">
-        <option value="en">English</option>
-        <option value="bn">বাংলা</option>
-        <option value="hi">हिन्दी</option>
-        <option value="ar">العربية</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="de">Deutsch</option>
-        <option value="pt">Português</option>
-        <option value="ru">Русский</option>
-        <option value="ja">日本語</option>
-      </select>
+      <input type="search" id="drawerSearchInput" class="drawer-search" placeholder="Search saved messages..." aria-label="Search saved messages" />
 
       <button type="button" class="icon-btn" id="moreDrawerBtn" aria-label="More options" title="Options">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -684,7 +697,9 @@
       </button>
 
       <div class="action-popover" id="drawerPopover" role="menu">
-        <button type="button" class="popover-item" id="translateAllBtn" role="menuitem">Translate chat to selected language</button>
+        <button type="button" class="popover-item" id="translateBnBtn" role="menuitem">Translate chat → বাংলা (bn)</button>
+        <button type="button" class="popover-item" id="translateEnBtn" role="menuitem">Translate chat → English (en)</button>
+        <button type="button" class="popover-item" id="exportChatBtn" role="menuitem">Export chat JSON</button>
         <button type="button" class="popover-item" id="syncMediaBtn" role="menuitem">Backup to /api/media</button>
         <button type="button" class="popover-item" id="restoreMediaBtn" role="menuitem">Restore from cloud backup</button>
         <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
@@ -706,6 +721,7 @@
         study: 'Dhaka Central University (B.Sc. Honours in Chemistry)'
       });
 
+      // 10-language dictionary (function-only, no UI selector)
       const LANGS = Object.freeze({
         en: 'English',
         bn: 'বাংলা',
@@ -720,20 +736,20 @@
       });
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
-        en: { home: 'Home', profile: 'Profile', save: 'Save', cancel: 'Cancel', empty: 'No message, send a message' },
-        bn: { home: 'হোম', profile: 'প্রোফাইল', save: 'সেভ করুন', cancel: 'বাতিল', empty: 'কোনো মেসেজ নেই, একটি মেসেজ পাঠান' },
-        hi: { home: 'होम', profile: 'प्रोफ़ाइल', save: 'सहेजें', cancel: 'रद्द करें', empty: 'कोई संदेश नहीं है' },
-        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', save: 'حفظ', cancel: 'إلغاء', empty: 'لا توجد رسائل' },
-        es: { home: 'Inicio', profile: 'Perfil', save: 'Guardar', cancel: 'Cancelar', empty: 'No hay mensajes' },
-        fr: { home: 'Accueil', profile: 'Profil', save: 'Enregistrer', cancel: 'Annuler', empty: 'Aucun message' },
-        de: { home: 'Startseite', profile: 'Profil', save: 'Speichern', cancel: 'Abbrechen', empty: 'Keine Nachrichten' },
-        pt: { home: 'Início', profile: 'Perfil', save: 'Salvar', cancel: 'Cancelar', empty: 'Sem mensagens' },
-        ru: { home: 'Главная', profile: 'Профиль', save: 'Сохранить', cancel: 'Отмена', empty: 'Нет сообщений' },
-        ja: { home: 'ホーム', profile: 'プロフィール', save: '保存', cancel: 'キャンセル', empty: 'メッセージはありません' }
+        en: { home: 'Home', profile: 'Profile', save: 'Save', cancel: 'Cancel', empty: 'No message, send a message', placeholder: 'Send message...', send: 'Send' },
+        bn: { home: 'হোম', profile: 'প্রোফাইল', save: 'সেভ করুন', cancel: 'বাতিল', empty: 'কোনো মেসেজ নেই, একটি মেসেজ পাঠান', placeholder: 'মেসেজ লিখুন...', send: 'পাঠান' },
+        hi: { home: 'होम', profile: 'प्रोफ़ाइल', save: 'सहेजें', cancel: 'रद्द करें', empty: 'कोई संदेश नहीं है', placeholder: 'संदेश भेजें...', send: 'भेजें' },
+        ar: { home: 'الرئيسية', profile: 'الملف الشخصي', save: 'حفظ', cancel: 'إلغاء', empty: 'لا توجد رسائل', placeholder: 'اكتب رسالة...', send: 'إرسال' },
+        es: { home: 'Inicio', profile: 'Perfil', save: 'Guardar', cancel: 'Cancelar', empty: 'No hay mensajes', placeholder: 'Enviar mensaje...', send: 'Enviar' },
+        fr: { home: 'Accueil', profile: 'Profil', save: 'Enregistrer', cancel: 'Annuler', empty: 'Aucun message', placeholder: 'Envoyer un message...', send: 'Envoyer' },
+        de: { home: 'Startseite', profile: 'Profil', save: 'Speichern', cancel: 'Abbrechen', empty: 'Keine Nachrichten', placeholder: 'Nachricht senden...', send: 'Senden' },
+        pt: { home: 'Início', profile: 'Perfil', save: 'Salvar', cancel: 'Cancelar', empty: 'Sem mensagens', placeholder: 'Enviar mensagem...', send: 'Enviar' },
+        ru: { home: 'Главная', profile: 'Профиль', save: 'Сохранить', cancel: 'Отмена', empty: 'Нет сообщений', placeholder: 'Отправить сообщение...', send: 'Отправить' },
+        ja: { home: 'ホーム', profile: 'プロフィール', save: '保存', cancel: 'キャンセル', empty: 'メッセージはありません', placeholder: 'メッセージを送信...', send: '送信' }
       };
 
-      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
-      const CHANNEL_NAME = 'autrobook_lang_sync';
+      const KEYS = ['plivqo_lang', 'plivqo_language', 'lang', 'plivqo_lang_code', 'plivqo_app_lang', 'language'];
+      const CHANNEL_NAME = 'plivqo_lang_sync';
       let channel = null;
       try { if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
 
@@ -778,7 +794,7 @@
         };
       }
       applyDir(getCode());
-      window.AutroI18n = { LANGS, I18N, KEYS, getCode, setLang, applyDir };
+      window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, setLang, applyDir };
 
       const LOGO_URL = 'plivqo-ai.png';
       const SAVED_LINES_KEY = 'plivqo_ai_saved_lines_v1';
@@ -807,7 +823,7 @@
         try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {}
       }
 
-      // 10-language translation suite
+      // 10-language translation suite (function-driven)
       function getSupportedLanguages() {
         return { ...LANGS };
       }
@@ -841,9 +857,7 @@
         try {
           const map = JSON.parse(localStorage.getItem(key) || '{}');
           const entries = Object.entries(map);
-          if (entries.length > 400) {
-            entries.splice(0, entries.length - 400);
-          }
+          if (entries.length > 400) entries.splice(0, entries.length - 400);
           const next = Object.fromEntries(entries);
           next[cleanText] = translated;
           localStorage.setItem(key, JSON.stringify(next));
@@ -910,11 +924,7 @@
       async function translateMessageObject(msg, targetLang, provider = providerMode) {
         const code = normalizeCode(targetLang);
         const translatedContent = await translateText(msg?.content || '', code, provider);
-        return {
-          ...msg,
-          targetLang: code,
-          translatedContent
-        };
+        return { ...msg, targetLang: code, translatedContent };
       }
 
       window.PlivqoTranslate = {
@@ -925,10 +935,22 @@
         formatTranslationPrompt,
         getSupportedLanguages,
         LANGS,
+        setLanguage: (code, broadcast = true) => setLang(code, broadcast),
+        translateChatTo: async (targetLang) => {
+          const code = normalizeCode(targetLang);
+          setLang(code, true);
+          if (!messages.length) return [];
+          const translatedList = await translateBatch(messages.map((m) => m.content), code);
+          messages = messages.map((m, idx) => ({ ...m, content: translatedList[idx] || m.content }));
+          persistMessages(true);
+          render();
+          renderDrawer();
+          return messages;
+        },
         setProvider: (p) => { providerMode = p; }
       };
 
-      function readNeonUser() {
+      function readPlivqoUser() {
         const keys = ['plivqo_neon_user', 'plivqo_user_session_v1', 'plivqo_profile', 'plivqo_user'];
         for (const k of keys) {
           try {
@@ -947,8 +969,8 @@
         return { id: 'owner_abir', name: PLIVQO_OWNER_PROFILE.name };
       }
 
-      const neonUser = readNeonUser();
-      const userScope = (neonUser.id || neonUser.name || 'owner_abir').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const plivqoUser = readPlivqoUser();
+      const userScope = (plivqoUser.id || plivqoUser.name || 'owner_abir').replace(/[^a-zA-Z0-9_-]/g, '_');
       const chatStorageKey = `${CHAT_STORAGE_PREFIX}${userScope}`;
       const legacyChatKey = `${LEGACY_CHAT_PREFIX}${userScope}`;
       const clearedFlagKey = `${CLEARED_FLAG_PREFIX}${userScope}`;
@@ -1068,8 +1090,7 @@
           try {
             const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
             if (!raw) continue;
-            const parsed = JSON.parse(raw);
-            merged = mergeMessages(merged, parsed);
+            merged = mergeMessages(merged, JSON.parse(raw));
           } catch (_) {}
         }
         const winBackup = readWindowNameBackup();
@@ -1142,16 +1163,13 @@
         try { meta = JSON.parse(localStorage.getItem(backupMetaKey) || 'null'); } catch (_) {}
         if (!meta?.url) meta = await idbGet(backupMetaKey);
         if (!meta?.url) return null;
-
         try {
           const res = await fetch(meta.url, { cache: 'no-store' });
           if (!res.ok) return null;
           const data = await res.json();
           const list = sanitizeMessages(data?.messages || data);
           return list.length ? list : null;
-        } catch (_) {
-          return null;
-        }
+        } catch (_) { return null; }
       }
 
       function detectTone(text) {
@@ -1179,10 +1197,7 @@
         const diffMonth = Math.floor(diffDay / 30);
         if (diffMonth < 12) return `${diffMonth}mo`;
         const d = new Date(ts);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
+        return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
       }
 
       const chatWrap = document.getElementById('chatWrap');
@@ -1191,18 +1206,18 @@
       const sendBtn = document.getElementById('sendBtn');
       const menuBtn = document.getElementById('menuBtn');
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const drawerSearchInput = document.getElementById('drawerSearchInput');
       const moreDrawerBtn = document.getElementById('moreDrawerBtn');
       const drawerPopover = document.getElementById('drawerPopover');
-      const translateLangSelect = document.getElementById('translateLangSelect');
-      const translateAllBtn = document.getElementById('translateAllBtn');
+      const translateBnBtn = document.getElementById('translateBnBtn');
+      const translateEnBtn = document.getElementById('translateEnBtn');
+      const exportChatBtn = document.getElementById('exportChatBtn');
       const syncMediaBtn = document.getElementById('syncMediaBtn');
       const restoreMediaBtn = document.getElementById('restoreMediaBtn');
       const clearAllBtn = document.getElementById('clearAllBtn');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
-
-      translateLangSelect.value = getCode();
 
       let messages = [];
       let isTyping = false;
@@ -1270,14 +1285,19 @@
 
       function renderDrawer() {
         drawerList.innerHTML = '';
-        if (!messages.length) {
+        const query = String(drawerSearchInput.value || '').trim().toLowerCase();
+        const filtered = query
+          ? messages.filter((m) => String(m.content || '').toLowerCase().includes(query))
+          : messages;
+
+        if (!filtered.length) {
           const code = getCode();
-          const msg = I18N[code]?.empty || 'No message, send a message';
+          const msg = query ? 'No matching message found' : (I18N[code]?.empty || 'No message, send a message');
           drawerList.innerHTML = `<div class="drawer-empty">${escapeHtml(msg)}</div>`;
           return;
         }
         const now = Date.now();
-        messages.forEach((m) => {
+        filtered.forEach((m) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'drawer-item';
@@ -1312,7 +1332,6 @@
 
       function openDrawer() {
         drawerPopover.classList.remove('open');
-        translateLangSelect.value = getCode();
         renderDrawer();
         drawerBackdrop.classList.add('open');
         historyDrawer.classList.add('open');
@@ -1326,16 +1345,12 @@
       menuBtn.addEventListener('click', openDrawer);
       closeDrawerBtn.addEventListener('click', closeDrawer);
       drawerBackdrop.addEventListener('click', closeDrawer);
+      drawerSearchInput.addEventListener('input', renderDrawer);
 
-      onLangUpdated = (c) => {
-        translateLangSelect.value = c;
+      onLangUpdated = () => {
         render();
         renderDrawer();
       };
-
-      translateLangSelect.addEventListener('change', () => {
-        setLang(translateLangSelect.value, true);
-      });
 
       moreDrawerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1348,27 +1363,33 @@
         }
       });
 
-      translateAllBtn.addEventListener('click', async () => {
+      async function runChatTranslation(targetLang) {
         drawerPopover.classList.remove('open');
-        const targetLang = normalizeCode(translateLangSelect.value);
-        setLang(targetLang, true);
+        const code = normalizeCode(targetLang);
+        setLang(code, true);
         if (!messages.length) return;
-        statusSub.textContent = `Translating to ${LANGS[targetLang]}...`;
+        statusSub.textContent = `Translating to ${LANGS[code]}...`;
         try {
-          const contents = messages.map((m) => m.content);
-          const translatedList = await translateBatch(contents, targetLang);
-          messages = messages.map((m, idx) => ({
-            ...m,
-            content: translatedList[idx] || m.content
-          }));
-          persistMessages(true);
-          render();
-          renderDrawer();
-          statusSub.textContent = `Translated • ${LANGS[targetLang]}`;
+          await window.PlivqoTranslate.translateChatTo(code);
+          statusSub.textContent = `Translated • ${LANGS[code]}`;
         } catch (err) {
           statusSub.textContent = `Translate failed: ${err.message}`;
         }
         setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
+      }
+
+      translateBnBtn.addEventListener('click', () => runChatTranslation('bn'));
+      translateEnBtn.addEventListener('click', () => runChatTranslation('en'));
+
+      exportChatBtn.addEventListener('click', () => {
+        drawerPopover.classList.remove('open');
+        const blob = new Blob([JSON.stringify({ app: 'Plivqo AI', exportedAt: Date.now(), messages }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `plivqo-ai-chat-${userScope}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       syncMediaBtn.addEventListener('click', async () => {
@@ -1436,16 +1457,18 @@
       }
 
       function render() {
+        const locale = I18N[getCode()] || I18N.en;
+        promptInput.placeholder = locale.placeholder || 'Send message...';
+        sendBtn.textContent = locale.send || 'Send';
+
         chatWrap.innerHTML = '';
 
         if (!messages.length && !isTyping) {
-          const code = getCode();
-          const msg = I18N[code]?.empty || 'No message, send a message';
           const empty = document.createElement('div');
           empty.className = 'empty-state';
           empty.innerHTML = `
             <img src="${LOGO_URL}" alt="Plivqo AI" onerror="this.style.display='none'" />
-            <div class="empty-title">${escapeHtml(msg)}</div>
+            <div class="empty-title">${escapeHtml(locale.empty || 'No message, send a message')}</div>
           `;
           chatWrap.appendChild(empty);
           return;
@@ -1484,6 +1507,41 @@
             meta.appendChild(timing);
           }
 
+          const actions = document.createElement('span');
+          actions.className = 'msg-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'msg-action-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(m.content); } catch (_) {}
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+          });
+          actions.appendChild(copyBtn);
+
+          const trBtn = document.createElement('button');
+          trBtn.type = 'button';
+          trBtn.className = 'msg-action-btn';
+          trBtn.textContent = 'bn';
+          trBtn.title = 'Translate message to Bangla';
+          trBtn.addEventListener('click', async () => {
+            const prev = trBtn.textContent;
+            trBtn.textContent = '...';
+            try {
+              const target = detectLanguageHint(m.content) === 'bn' ? 'en' : 'bn';
+              m.content = await translateText(m.content, target);
+              persistMessages(true);
+              render();
+              renderDrawer();
+            } catch (_) {
+              trBtn.textContent = prev;
+            }
+          });
+          actions.appendChild(trBtn);
+
+          meta.appendChild(actions);
           col.appendChild(meta);
           group.appendChild(col);
           chatWrap.appendChild(group);
@@ -1569,7 +1627,7 @@
               tone,
               mirrorUserLanguage: true,
               provider: providerMode,
-              user: neonUser,
+              user: plivqoUser,
               ownerContext: PLIVQO_OWNER_PROFILE
             })
           });
@@ -1608,7 +1666,6 @@
         }
       });
 
-      // Initial hydration
       const wasCleared = (() => {
         try {
           return localStorage.getItem(clearedFlagKey) === '1' || sessionStorage.getItem(clearedFlagKey) === '1';
