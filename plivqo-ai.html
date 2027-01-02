@@ -2072,12 +2072,20 @@ function playNaturalVoiceFallback(text, lang = 'bn') {
   window.speechSynthesis.speak(utter);
 }
 
+
+
 async function fetchAiAudioReply(text, lang, wantSong = false) {
   try {
-    const r = await fetch('/api/plivqo-tts', {
+    const r = await fetch('/api/plivqo-ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, lang, mode: wantSong ? 'song' : 'voice' })
+      body: JSON.stringify({
+        action: 'tts',
+        text,
+        lang,
+        mode: wantSong ? 'song' : 'voice',
+        voiceGender: selectedVoiceGender
+      })
     });
     if (!r.ok) return '';
     const data = await r.json().catch(() => ({}));
@@ -2089,10 +2097,13 @@ async function fetchAiAudioReply(text, lang, wantSong = false) {
 
 async function transcribeRecordedAudio(blob, lang) {
   try {
-    const fd = new FormData();
-    fd.append('audio', blob, 'voice.webm');
-    fd.append('lang', lang);
-    const r = await fetch('/api/plivqo-stt', { method: 'POST', body: fd });
+    const audioDataUrl = await readBlobAsDataUrl(blob);
+    if (!audioDataUrl) return '';
+    const r = await fetch('/api/plivqo-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'stt', audioDataUrl, lang })
+    });
     if (r.ok) {
       const data = await r.json().catch(() => ({}));
       if (data.text) return String(data.text).trim();
