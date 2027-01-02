@@ -196,7 +196,6 @@
     }
     .avatar-fallback.show { display: flex; }
 
-    /* Active status online dot (11px) */
     .online-dot {
       position: absolute;
       right: 0;
@@ -212,10 +211,20 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      line-height: 1.15;
+    }
+
+    .header-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-sub {
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       color: var(--muted);
       white-space: nowrap;
       font-weight: 600;
@@ -380,17 +389,6 @@
       color: var(--muted);
     }
 
-    .text-code-copy {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 3px 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .text-code-pre {
       margin: 0;
       padding: 12px 14px;
@@ -481,7 +479,6 @@
     }
     .msg-group.user .msg-meta { justify-content: flex-end; }
 
-    /* Seen avatar circle matching the left online dot size (11px) */
     .seen-avatar-wrap {
       display: inline-flex;
       align-items: center;
@@ -762,6 +759,7 @@
             <span class="online-dot" aria-hidden="true"></span>
           </div>
           <div class="header-meta">
+            <span class="header-title" id="headerTitle">Plivqo AI</span>
             <span class="header-sub" id="statusSub">Active now</span>
           </div>
         </div>
@@ -914,7 +912,6 @@
       applyDir(getCode());
       window.PlivqoI18n = { LANGS, I18N, KEYS, getCode, setLang, applyDir };
 
-      // System default theme listener
       if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: light)');
         const applySystemTheme = () => {
@@ -1002,6 +999,11 @@
         const raw = String(text || '').trim();
         const match = raw.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n```$/);
         return match ? match[1].trim() : raw;
+      }
+
+      function isErrorReplyText(text) {
+        const s = String(text || '').trim().toLowerCase();
+        return !s || s === 'error: request failed' || s.startsWith('error:');
       }
 
       // 10-language translation suite
@@ -1381,10 +1383,23 @@
         idbSet(chatStorageKey, trimmed);
       }
 
+      async function translateMessageById(msgId, targetLang) {
+        const idx = messages.findIndex((m) => m.id === msgId);
+        if (idx === -1) return null;
+        const code = normalizeCode(targetLang);
+        const translated = await translateText(messages[idx].content, code);
+        messages[idx] = { ...messages[idx], content: translated };
+        persistMessages();
+        render();
+        renderDrawer();
+        return messages[idx];
+      }
+
       window.PlivqoTranslate = {
         translateText,
         translateBatch,
         translateMessageObject,
+        translateMessageById,
         detectLanguageHint,
         formatTranslationPrompt,
         getSupportedLanguages,
@@ -1440,7 +1455,6 @@
 
         targetEl.addEventListener('pointerdown', (e) => {
           if (e.button !== undefined && e.button !== 0) return;
-          if (e.target.closest('.text-code-copy')) return;
           longPressed = false;
           clearTimeout(pressTimer);
           pressTimer = setTimeout(() => {
@@ -1455,12 +1469,10 @@
         targetEl.addEventListener('pointerleave', clearPress);
 
         targetEl.addEventListener('contextmenu', (e) => {
-          if (e.target.closest('.text-code-copy')) return;
           e.preventDefault();
         });
 
-        targetEl.addEventListener('click', (e) => {
-          if (e.target.closest('.text-code-copy')) return;
+        targetEl.addEventListener('click', () => {
           if (longPressed) { longPressed = false; return; }
           const now = Date.now();
           if (now - lastTap < 310) {
@@ -1670,28 +1682,12 @@
 
             const head = document.createElement('div');
             head.className = 'text-code-head';
-
-            const label = document.createElement('span');
-            label.textContent = 'Text code';
-
-            const copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.className = 'text-code-copy';
-            copyBtn.textContent = 'Copy';
-            copyBtn.addEventListener('click', async (ev) => {
-              ev.stopPropagation();
-              const plain = stripCodeFences(m.content);
-              try { await navigator.clipboard.writeText(plain); } catch (_) {}
-              copyBtn.textContent = 'Copied';
-              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1300);
-            });
+            head.innerHTML = '<span>Text code</span>';
 
             const pre = document.createElement('pre');
             pre.className = 'text-code-pre';
             pre.textContent = stripCodeFences(m.content);
 
-            head.appendChild(label);
-            head.appendChild(copyBtn);
             card.appendChild(head);
             card.appendChild(pre);
             bubbleWrap.appendChild(card);
@@ -1738,7 +1734,6 @@
             meta.appendChild(timing);
           }
 
-          // Only on the latest user message, once: small 11px AI avatar circle (plivqo-ai.png)
           if (m.role === 'user' && i === lastUserIdx && lastAssistantIdx > lastUserIdx) {
             const seenWrap = document.createElement('span');
             seenWrap.className = 'seen-avatar-wrap';
@@ -1853,19 +1848,21 @@
               langLabel,
               tone,
               mirrorUserLanguage: true,
+              allowAnyLanguage: true,
+              systemInstruction: `Reply in the exact same language as the user's latest message (${langLabel} / ${lang}). Never return "Error: Request failed".`,
               provider: providerMode,
               user: plivqoUser,
               ownerContext: PLIVQO_OWNER_PROFILE
             })
           });
           const data = await r.json().catch(() => ({}));
-          if (!r.ok || !String(data.reply ?? '').trim()) {
+          const rawReply = String(data.reply ?? '').trim();
+          if (!r.ok || isErrorReplyText(rawReply)) {
             throw new Error(data.error || 'Fallback');
           }
 
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
           const aiTs = Date.now();
-          const rawReply = String(data.reply ?? '');
           messages.push({
             id: `msg-${aiTs}-a`,
             role: 'assistant',
@@ -1906,8 +1903,8 @@
         } catch (_) { return false; }
       })();
 
-      const localMsgs = loadLocalMessages();
-      const idbMsgs = sanitizeMessages(await idbGet(chatStorageKey));
+      const localMsgs = loadLocalMessages().filter((m) => !(m.role === 'assistant' && isErrorReplyText(m.content)));
+      const idbMsgs = sanitizeMessages(await idbGet(chatStorageKey)).filter((m) => !(m.role === 'assistant' && isErrorReplyText(m.content)));
       const hydrated = mergeMessages(localMsgs, idbMsgs);
 
       if (hydrated.length) {
