@@ -39,6 +39,13 @@ const GROQ_FALLBACK_MODELS = [
   'qwen/qwen3-32b'
 ];
 
+const OPENROUTER_FALLBACK_MODELS = [
+  'openrouter/free',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen3-coder:free',
+  'deepseek/deepseek-r1:free'
+];
+
 function normalizeLangCode(raw) {
   const clean = String(raw || 'en').toLowerCase().trim();
   const base = clean.split('-')[0];
@@ -109,7 +116,8 @@ function isRetryableModelError(status, message = '') {
     s.includes('no longer supported') ||
     s.includes('do not have access') ||
     s.includes('quota') ||
-    s.includes('rate limit')
+    s.includes('rate limit') ||
+    s.includes('no endpoints found')
   );
 }
 
@@ -209,16 +217,18 @@ async function handler(req, res) {
 
     const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
     const groqKey = String(process.env.GROQ_API_KEY || '').trim();
+    const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
 
-    if (!geminiKey && !groqKey) {
+    if (!geminiKey && !groqKey && !openrouterKey) {
       return res.status(500).json({
-        error: 'Both GEMINI_API_KEY and GROQ_API_KEY are missing in environment variables',
+        error: 'GEMINI_API_KEY, GROQ_API_KEY, and OPENROUTER_API_KEY are all missing in environment variables',
         elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
       });
     }
 
     const geminiModels = buildModelQueue(process.env.GEMINI_MODEL, GEMINI_FALLBACK_MODELS);
     const groqModels = buildModelQueue(process.env.GROQ_MODEL, GROQ_FALLBACK_MODELS);
+    const openrouterModels = buildModelQueue(process.env.OPENROUTER_MODEL, OPENROUTER_FALLBACK_MODELS);
 
     async function callGemini() {
       if (!geminiKey) throw new Error('GEMINI_API_KEY missing');
@@ -305,13 +315,56 @@ async function handler(req, res) {
       throw lastErr || new Error('All Groq models failed');
     }
 
+    async function callOpenRouter() {
+      if (!openrouterKey) throw new Error('OPENROUTER_API_KEY missing');
+      const referer = req.headers?.origin || (req.headers?.host ? `https://${req.headers.host}` : 'https://plivqo.vercel.app');
+      let lastErr = null;
+      for (const model of openrouterModels) {
+        try {
+          const r = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${openrouterKey}`,
+              'Content-Type': 'application/json',
+              'HTTP-Referer': referer,
+              'X-Title': 'Plivqo AI'
+            },
+            body: JSON.stringify({
+              model,
+              temperature: safeTone === 'serious' ? 0.3 : 0.65,
+              max_tokens: 2048,
+              messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
+            })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const msg = data?.error?.message || `OpenRouter HTTP ${r.status}`;
+            lastErr = new Error(msg);
+            if (isRetryableModelError(r.status, msg)) continue;
+            throw lastErr;
+          }
+          const rawText = data?.choices?.[0]?.message?.content || '';
+          const text = stripThinkTags(rawText);
+          if (!text) {
+            lastErr = new Error('Empty OpenRouter response');
+            continue;
+          }
+          return { reply: text, provider: 'openrouter', model, lang };
+        } catch (e) {
+          lastErr = e;
+          if (e?.name === 'AbortError') continue;
+        }
+      }
+      throw lastErr || new Error('All OpenRouter models failed');
+    }
+
     function finalize(payload) {
       const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
       return res.status(200).json({ ...payload, elapsedSec, supportedLanguages: SUPPORTED_LANGS });
     }
 
     const errors = {};
-    const safeProvider = ['auto', 'fast', 'gemini', 'groq'].includes(provider) ? provider : 'auto';
+    const safeProvider = ['auto', 'fast', 'gemini', 'groq', 'openrouter'].includes(provider) ? provider : 'auto';
 
     if (safeProvider === 'gemini') {
       return finalize(await callGemini());
@@ -319,11 +372,19 @@ async function handler(req, res) {
     if (safeProvider === 'groq') {
       return finalize(await callGroq());
     }
+    if (safeProvider === 'openrouter') {
+      return finalize(await callOpenRouter());
+    }
 
-    const order = safeProvider === 'fast' ? ['groq', 'gemini'] : ['gemini', 'groq'];
+    const order = safeProvider === 'fast'
+      ? ['groq', 'openrouter', 'gemini']
+      : ['gemini', 'groq', 'openrouter'];
+
     for (const p of order) {
       try {
-        const out = p === 'groq' ? await callGroq() : await callGemini();
+        const out = p === 'groq'
+          ? await callGroq()
+          : (p === 'openrouter' ? await callOpenRouter() : await callGemini());
         if (Object.keys(errors).length) {
           out.fallbackFrom = errors;
         }
