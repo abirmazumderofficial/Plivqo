@@ -1,10 +1,10 @@
 // api/plivqo-ai.js
 
-const TIMEOUT_MS = 7500;
-const SELF_HOSTED_TIMEOUT_MS = 3500;
-const MEDIA_TIMEOUT_MS = 25000;
+const TIMEOUT_MS = 8500;
+const SELF_HOSTED_TIMEOUT_MS = 4000;
+const MEDIA_TIMEOUT_MS = 28000;
 
-const SUPPORTED_LANGS = {
+const SUPPORTED_LANGS = Object.freeze({
   en: 'English',
   bn: 'বাংলা',
   hi: 'हिन्दी',
@@ -15,7 +15,7 @@ const SUPPORTED_LANGS = {
   pt: 'Português',
   ru: 'Русский',
   ja: '日本語'
-};
+});
 
 const RTL_LANGS = new Set(['ar']);
 
@@ -36,8 +36,8 @@ const GEMINI_FALLBACK_MODELS = [
 ];
 
 const GROQ_FALLBACK_MODELS = [
-  'llama-3.1-8b-instant',
   'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
   'qwen/qwen3-32b'
 ];
 
@@ -59,6 +59,16 @@ function normalizeLangCode(raw) {
   if (SUPPORTED_LANGS[clean]) return clean;
   if (SUPPORTED_LANGS[base]) return base;
   return 'en';
+}
+
+function detectTextLang(text = '') {
+  const s = String(text || '');
+  if (/[\u0980-\u09FF]/.test(s)) return 'bn';
+  if (/[\u0900-\u097F]/.test(s)) return 'hi';
+  if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+  if (/[\u0400-\u04FF]/.test(s)) return 'ru';
+  if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(s)) return 'ja';
+  return '';
 }
 
 function normalizeChatEndpoint(rawUrl = '') {
@@ -154,8 +164,11 @@ function detectMediaIntent(prompt = '', requestedMode = '', hasImageInput = fals
   if (hasImageInput) return 'vision';
 
   const p = String(prompt || '').toLowerCase();
-  const audioHints = ['song', 'music', 'beat', 'audio', 'গান', 'মিউজিক', 'অডিও', 'সুর'];
-  if (mode === 'song' || audioHints.some((k) => p.includes('গান বানাও') || p.includes('generate song') || p.includes('audio'))) {
+  const audioHints = [
+    'song', 'music', 'beat', 'audio', 'sing', 'melody',
+    'গান', 'গান গেয়ে', 'গান শোনা', 'গান বানাও', 'মিউজিক', 'অডিও', 'সুর'
+  ];
+  if (mode === 'song' || audioHints.some((k) => p.includes(k))) {
     return 'audio';
   }
 
@@ -190,14 +203,14 @@ function isModelMetaQuestion(prompt = '') {
   ].some((k) => p.includes(k));
 }
 
-function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
+function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction, isSongIntent }) {
   const isRtl = RTL_LANGS.has(lang);
   const toneInstruction = tone === 'serious'
     ? 'Keep the tone clear, accurate, calm, and concise.'
-    : 'Keep the tone smart, natural, helpful, and concise without filler.';
+    : 'Keep the tone smart, natural, warm, and concise without filler.';
 
   const mirrorInstruction = mirrorUserLanguage
-    ? `Reply in the exact language of the user's latest message (${Object.keys(SUPPORTED_LANGS).join(', ')}); fallback to ${langLabel} (${lang}).`
+    ? `Reply in the exact language of the user's latest message (${Object.keys(SUPPORTED_LANGS).join(', ')}); fallback to ${langLabel} (${lang}). Use clean, natural spelling.`
     : `Reply naturally in ${langLabel} (${lang}).`;
 
   const dirInstruction = isRtl
@@ -208,14 +221,19 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
     `Owner ref (only if asked): ${ownerContext.name} (${ownerContext.role}), Father: ${ownerContext.father}, ` +
     `Mother: ${ownerContext.mother}, Location: ${ownerContext.city}, ${ownerContext.country}, Study: ${ownerContext.study}.`;
 
+  const songNote = isSongIntent
+    ? 'When the user asks for a song, write clean rhythmic lyrics with Verse, Chorus, Bridge, tempo/BPM, and chord progression. Do not use garbled words.'
+    : '';
+
   const parts = [
-    'You are Plivqo AI inside the Plivqo app. Be direct, accurate, and fast. If asked about songs/music, write rhythmic lyrics with mood/chords in clean Markdown.',
+    'You are Plivqo AI inside the Plivqo app. Be direct, accurate, and fast.',
     `User: ${user.name}.`,
     toneInstruction,
     mirrorInstruction,
     dirInstruction,
+    songNote,
     ownerNote
-  ];
+  ].filter(Boolean);
 
   if (typeof extraInstruction === 'string' && extraInstruction.trim()) {
     parts.push(extraInstruction.trim().slice(0, 800));
@@ -298,10 +316,6 @@ async function handler(req, res) {
       systemInstruction: extraInstruction = ''
     } = body;
 
-    const lang = normalizeLangCode(rawLang);
-    const langLabel = typeof rawLangLabel === 'string' && rawLangLabel.trim()
-      ? rawLangLabel.trim()
-      : SUPPORTED_LANGS[lang];
     const safeTone = tone === 'serious' ? 'serious' : 'witty';
     const user = sanitizeUser(rawUser);
     const ownerContext = sanitizeOwnerContext(rawOwnerContext);
@@ -311,7 +325,7 @@ async function handler(req, res) {
           .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
           .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 4000) }))
           .filter((m) => m.content.length > 0)
-          .slice(-6)
+          .slice(-8)
       : [];
 
     if (!cleanMessages.length) {
@@ -319,10 +333,18 @@ async function handler(req, res) {
     }
 
     const latestUserPrompt = [...cleanMessages].reverse().find((m) => m.role === 'user')?.content || '';
+    const detectedLang = detectTextLang(latestUserPrompt);
+    const lang = normalizeLangCode(detectedLang || rawLang);
+    const langLabel = typeof rawLangLabel === 'string' && rawLangLabel.trim() && !detectedLang
+      ? rawLangLabel.trim()
+      : SUPPORTED_LANGS[lang];
+
     const parsedImage = parseDataUrl(imageData);
     const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode, Boolean(parsedImage));
+    const isSongIntent = mediaIntent === 'audio' || String(requestedMode).toLowerCase() === 'song';
 
     const finalize = (payload) => {
+      if (res.headersSent) return;
       const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
       const enriched = {
         ...payload,
@@ -330,7 +352,7 @@ async function handler(req, res) {
         supportedLanguages: SUPPORTED_LANGS,
         modelInfo: payload.provider ? `${payload.provider} (${payload.model || 'auto'})` : undefined
       };
-      if (stream && !res.headersSent) {
+      if (stream) {
         res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
         res.setHeader('Connection', 'keep-alive');
         const reply = String(enriched.reply || '');
@@ -457,16 +479,17 @@ async function handler(req, res) {
       const r = await fetchWithTimeout(audioApiUrl, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ prompt, lang })
+        body: JSON.stringify({ prompt, lang, mode: isSongIntent ? 'song' : 'voice' })
       }, MEDIA_TIMEOUT_MS);
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data?.error || `Audio HTTP ${r.status}`);
-      const mediaUrl = data?.audioUrl || data?.url || '';
+      const mediaUrl = String(data?.audioUrl || data?.url || '').trim();
       if (!mediaUrl) throw new Error('Empty audio URL');
       return {
         type: 'audio',
+        audioUrl: mediaUrl,
         mediaUrl,
-        reply: `[Listen Generated Audio](${mediaUrl})`,
+        reply: `🎵 [Listen Generated Song](${mediaUrl})`,
         provider: 'audio_api',
         model: data?.model || 'custom-audio',
         lang
@@ -507,12 +530,12 @@ async function handler(req, res) {
       }
     }
 
+    let generatedAudio = null;
     if (mediaIntent === 'audio' && audioApiUrl) {
       try {
-        const out = await callAudioApi(latestUserPrompt);
-        return finalize(out);
+        generatedAudio = await callAudioApi(latestUserPrompt);
       } catch (_) {
-        // Fall through to lyrics/text generation if audio service is unavailable
+        generatedAudio = null;
       }
     }
 
@@ -523,12 +546,14 @@ async function handler(req, res) {
       mirrorUserLanguage: Boolean(mirrorUserLanguage),
       user,
       ownerContext,
+      isSongIntent,
       extraInstruction: isModelMetaQuestion(latestUserPrompt)
-        ? `${extraInstruction} Answer concisely using your actual routed provider/model stack rather than a canned bio.`
+        ? `${extraInstruction} Answer concisely using your actual routed provider/model stack.`
         : extraInstruction
     });
 
     if (!selfHostedUrl && !geminiKey && !groqKey && !openrouterKey) {
+      if (generatedAudio) return finalize(generatedAudio);
       return res.status(500).json({
         error: 'SELF_HOSTED_AI_URL, GEMINI_API_KEY, GROQ_API_KEY, and OPENROUTER_API_KEY are all missing in environment variables',
         elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
@@ -720,18 +745,32 @@ async function handler(req, res) {
       ? provider
       : 'auto';
 
-    if (safeProvider === 'self_hosted') return finalize(await callSelfHosted());
-    if (safeProvider === 'gemini') return finalize(await callGemini());
-    if (safeProvider === 'groq') return finalize(await callGroq());
-    if (safeProvider === 'openrouter') return finalize(await callOpenRouter());
+    if (safeProvider === 'self_hosted') {
+      const out = await callSelfHosted();
+      if (generatedAudio) { out.audioUrl = generatedAudio.audioUrl; out.type = 'audio'; }
+      return finalize(out);
+    }
+    if (safeProvider === 'gemini') {
+      const out = await callGemini();
+      if (generatedAudio) { out.audioUrl = generatedAudio.audioUrl; out.type = 'audio'; }
+      return finalize(out);
+    }
+    if (safeProvider === 'groq') {
+      const out = await callGroq();
+      if (generatedAudio) { out.audioUrl = generatedAudio.audioUrl; out.type = 'audio'; }
+      return finalize(out);
+    }
+    if (safeProvider === 'openrouter') {
+      const out = await callOpenRouter();
+      if (generatedAudio) { out.audioUrl = generatedAudio.audioUrl; out.type = 'audio'; }
+      return finalize(out);
+    }
 
     const order = selfHostedUrl
       ? (safeProvider === 'fast'
           ? ['self_hosted', 'groq', 'openrouter', 'gemini']
           : ['groq', 'self_hosted', 'gemini', 'openrouter'])
-      : (safeProvider === 'fast'
-          ? ['groq', 'gemini', 'openrouter']
-          : ['groq', 'gemini', 'openrouter']);
+      : ['groq', 'gemini', 'openrouter'];
 
     const callers = {
       self_hosted: callSelfHosted,
@@ -744,11 +783,17 @@ async function handler(req, res) {
       try {
         const out = await callers[p]();
         if (Object.keys(errors).length) out.fallbackFrom = errors;
+        if (generatedAudio) {
+          out.audioUrl = generatedAudio.audioUrl;
+          out.type = 'audio';
+        }
         return finalize(out);
       } catch (e) {
         errors[p] = e?.message || String(e);
       }
     }
+
+    if (generatedAudio) return finalize(generatedAudio);
 
     return res.status(502).json({
       error: 'All AI providers failed',
@@ -757,6 +802,7 @@ async function handler(req, res) {
     });
   } catch (err) {
     const isAbort = err?.name === 'AbortError';
+    if (res.headersSent) return res.end();
     return res.status(isAbort ? 504 : 500).json({
       error: isAbort ? 'AI request timed out' : (err?.message || 'AI request failed'),
       elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
