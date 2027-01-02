@@ -1303,9 +1303,8 @@
         return replies[code] || replies.en;
       }
 
-      function isPersonalOrPlayful(text) {
-        const s = String(text || '').toLowerCase();
-        return ['বাড়ি কই', 'বাসা কই', 'কোথায় থাক', 'where do you live', 'your home', 'hometown', 'love', 'cute', 'miss', 'crush', 'date', 'ভালোবাস', 'মিষ্টি', 'কিউট', 'মিস', 'প্রেম', 'মজা', 'joke', 'funny', 'বয়স', 'age', 'single', 'gf', 'bf', 'اين تسكن', 'donde vives'].some((k) => s.includes(k));
+      function isPersonalOrPlayful() {
+  return false;
       }
 
       function detectTone(text) {
