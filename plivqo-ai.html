@@ -396,7 +396,6 @@
     }
     .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Lowered Saved Messages sheet */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -453,11 +452,8 @@
       color: var(--muted);
     }
 
-    .drawer-close-btn {
-      flex-shrink: 0;
-    }
+    .drawer-close-btn { flex-shrink: 0; }
 
-    /* Three-dot bar placed directly below the drawer border, above messages */
     .drawer-toolbar {
       position: relative;
       display: flex;
@@ -472,7 +468,7 @@
       position: absolute;
       top: calc(100% + 2px);
       right: 14px;
-      min-width: 196px;
+      min-width: 210px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -488,12 +484,13 @@
       padding: 11px 14px;
       border: none;
       background: transparent;
-      color: var(--danger);
+      color: var(--text);
       font-size: 0.86rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
     }
+    .popover-item.danger { color: var(--danger); }
     .popover-item:active { background: rgba(255, 255, 255, 0.06); }
 
     .drawer-list {
@@ -576,7 +573,7 @@
           </div>
           <div class="header-meta">
             <span class="brand">Plivqo AI</span>
-            <span class="header-sub">Active now</span>
+            <span class="header-sub" id="statusSub">Active now</span>
           </div>
         </div>
       </div>
@@ -619,7 +616,9 @@
         </svg>
       </button>
       <div class="action-popover" id="drawerPopover" role="menu">
-        <button type="button" class="popover-item" id="clearAllBtn" role="menuitem">Remove all messages</button>
+        <button type="button" class="popover-item" id="syncMediaBtn" role="menuitem">Backup to /api/media</button>
+        <button type="button" class="popover-item" id="restoreMediaBtn" role="menuitem">Restore from cloud backup</button>
+        <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
       </div>
     </div>
 
@@ -627,7 +626,7 @@
   </aside>
 
   <script>
-    (() => {
+    (async () => {
       const LANGS = {
         en: 'English', bn: 'বাংলা', hi: 'हिन्दी', ar: 'العربية', es: 'Español',
         fr: 'Français', de: 'Deutsch', pt: 'Português', ru: 'Русский', ja: '日本語'
@@ -686,11 +685,15 @@
       const LOGO_URL = 'plivqo-ai.png';
       const SAVED_LINES_KEY = 'plivqo_ai_saved_lines_v1';
       const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v1:';
+      const CLEARED_FLAG_PREFIX = 'plivqo_ai_cleared_v1:';
+      const BACKUP_META_PREFIX = 'plivqo_ai_media_backup_v1:';
       const MAX_STORED_MESSAGES = 200;
+      const MEDIA_ENDPOINT = '/api/media';
       let providerMode = 'auto';
 
       const topLogoImg = document.getElementById('topLogoImg');
       const topLogoFallback = document.getElementById('topLogoFallback');
+      const statusSub = document.getElementById('statusSub');
       topLogoImg.addEventListener('error', () => {
         topLogoImg.style.display = 'none';
         topLogoFallback.classList.add('show');
@@ -759,7 +762,137 @@
       }
 
       const neonUser = readNeonUser();
-      const chatStorageKey = `${CHAT_STORAGE_PREFIX}${neonUser.id || neonUser.name || 'guest'}`;
+      const userScope = (neonUser.id || neonUser.name || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const chatStorageKey = `${CHAT_STORAGE_PREFIX}${userScope}`;
+      const clearedFlagKey = `${CLEARED_FLAG_PREFIX}${userScope}`;
+      const backupMetaKey = `${BACKUP_META_PREFIX}${userScope}`;
+
+      // IndexedDB backup so messages survive even if localStorage is partially evicted
+      function openIdb() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          const req = indexedDB.open('PlivqoAIStore', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('chats')) db.createObjectStore('chats');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      async function idbGet(key) {
+        const db = await openIdb();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('chats', 'readonly');
+            const req = tx.objectStore('chats').get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+
+      async function idbSet(key, value) {
+        const db = await openIdb();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('chats', 'readwrite');
+            tx.objectStore('chats').put(value, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (_) { resolve(); }
+        });
+      }
+
+      async function idbDelete(key) {
+        const db = await openIdb();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('chats', 'readwrite');
+            tx.objectStore('chats').delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (_) { resolve(); }
+        });
+      }
+
+      function sanitizeMessages(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList
+          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+          .slice(-MAX_STORED_MESSAGES)
+          .map((m, i) => ({
+            id: String(m.id || `msg-${i}`),
+            role: m.role,
+            content: m.content,
+            provider: m.provider || 'plivqo',
+            elapsedSec: typeof m.elapsedSec === 'number' ? m.elapsedSec : 0,
+            createdAt: Number(m.createdAt) || Date.now()
+          }));
+      }
+
+      function loadLocalMessages() {
+        const candidates = [chatStorageKey, `${CHAT_STORAGE_PREFIX}guest`];
+        for (const key of candidates) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const list = sanitizeMessages(JSON.parse(raw));
+            if (list.length) return list;
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      // Backup chat JSON to /api/media (ImageKit/Cloudinary)
+      async function backupMessagesToMedia(list) {
+        if (!Array.isArray(list) || !list.length) return null;
+        try {
+          const payload = JSON.stringify({
+            userScope,
+            exportedAt: Date.now(),
+            messages: list.slice(-MAX_STORED_MESSAGES)
+          });
+          const blob = new Blob([payload], { type: 'application/json' });
+          const file = new File([blob], `plivqo_chat_${userScope}.json`, { type: 'application/json' });
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('type', 'file');
+          fd.append('purpose', 'chat_backup');
+          fd.append('provider', 'auto');
+
+          const res = await fetch(MEDIA_ENDPOINT, { method: 'POST', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data?.url) {
+            const meta = { url: data.url, provider: data.provider || 'media', updatedAt: Date.now() };
+            localStorage.setItem(backupMetaKey, JSON.stringify(meta));
+            await idbSet(backupMetaKey, meta);
+            return meta;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function restoreFromMediaBackup() {
+        let meta = null;
+        try { meta = JSON.parse(localStorage.getItem(backupMetaKey) || 'null'); } catch (_) {}
+        if (!meta?.url) meta = await idbGet(backupMetaKey);
+        if (!meta?.url) return null;
+
+        try {
+          const res = await fetch(meta.url, { cache: 'no-store' });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const list = sanitizeMessages(data?.messages || data);
+          return list.length ? list : null;
+        } catch (_) {
+          return null;
+        }
+      }
 
       function detectTone(text) {
         const s = String(text || '').toLowerCase();
@@ -771,62 +904,25 @@
         return seriousHints.some((k) => s.includes(k)) ? 'serious' : 'witty';
       }
 
-      // Relative time formatter:
-      // < 1 min: Just now
-      // 1m..59m: Xm
-      // 1h..23h: Xh
-      // 1d..6d: Xd
-      // 1w..3w: Xw
-      // 1mo..11mo: Xmo
-      // >= 1y: DD.MM.YYYY
       function formatRelativeTime(timestamp, now = Date.now()) {
         const ts = Number(timestamp || now);
         const diffSec = Math.max(0, Math.floor((now - ts) / 1000));
-
         if (diffSec < 60) return 'Just now';
-
         const diffMin = Math.floor(diffSec / 60);
         if (diffMin < 60) return `${diffMin}m`;
-
         const diffHour = Math.floor(diffMin / 60);
         if (diffHour < 24) return `${diffHour}h`;
-
         const diffDay = Math.floor(diffHour / 24);
         if (diffDay < 7) return `${diffDay}d`;
-
         const diffWeek = Math.floor(diffDay / 7);
         if (diffWeek < 4) return `${diffWeek}w`;
-
         const diffMonth = Math.floor(diffDay / 30);
         if (diffMonth < 12) return `${diffMonth}mo`;
-
         const d = new Date(ts);
         const dd = String(d.getDate()).padStart(2, '0');
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const yyyy = d.getFullYear();
         return `${dd}.${mm}.${yyyy}`;
-      }
-
-      function loadPersistedMessages() {
-        try {
-          const raw = localStorage.getItem(chatStorageKey);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed) || !parsed.length) return null;
-          return parsed
-            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-            .slice(-MAX_STORED_MESSAGES)
-            .map((m, i) => ({
-              id: String(m.id || `msg-${i}`),
-              role: m.role,
-              content: m.content,
-              provider: m.provider || 'plivqo',
-              elapsedSec: typeof m.elapsedSec === 'number' ? m.elapsedSec : 0,
-              createdAt: Number(m.createdAt) || Date.now()
-            }));
-        } catch (_) {
-          return null;
-        }
       }
 
       const chatWrap = document.getElementById('chatWrap');
@@ -837,41 +933,54 @@
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
       const moreDrawerBtn = document.getElementById('moreDrawerBtn');
       const drawerPopover = document.getElementById('drawerPopover');
+      const syncMediaBtn = document.getElementById('syncMediaBtn');
+      const restoreMediaBtn = document.getElementById('restoreMediaBtn');
       const clearAllBtn = document.getElementById('clearAllBtn');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
 
-      const restoredMessages = loadPersistedMessages();
-      const messages = restoredMessages || [
-        {
-          id: 'msg-0',
-          role: 'assistant',
-          content: `Hello, ${neonUser.name}! Ready for a chat?`,
-          provider: 'plivqo',
-          elapsedSec: 0,
-          createdAt: Date.now()
-        }
-      ];
+      let messages = [];
       let isTyping = false;
+      let backupTimer = null;
 
       function firstLineSnippet(text) {
         const line = String(text || '').split(/\r?\n/)[0].trim();
         return line.length > 68 ? line.slice(0, 68) + '…' : (line || 'Message');
       }
 
-      function persistMessages() {
+      function persistMessages(triggerCloudBackup = false) {
+        const trimmed = sanitizeMessages(messages);
         try {
-          const trimmed = messages.slice(-MAX_STORED_MESSAGES);
-          localStorage.setItem(chatStorageKey, JSON.stringify(trimmed));
-          const lines = trimmed.map((m) => ({
-            id: m.id,
-            role: m.role,
-            createdAt: m.createdAt || Date.now(),
-            snippet: firstLineSnippet(m.content)
-          }));
-          localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
+          if (trimmed.length) {
+            localStorage.removeItem(clearedFlagKey);
+            localStorage.setItem(chatStorageKey, JSON.stringify(trimmed));
+            const lines = trimmed.map((m) => ({
+              id: m.id,
+              role: m.role,
+              createdAt: m.createdAt || Date.now(),
+              snippet: firstLineSnippet(m.content)
+            }));
+            localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
+          } else {
+            localStorage.removeItem(chatStorageKey);
+            localStorage.removeItem(SAVED_LINES_KEY);
+          }
         } catch (_) {}
+
+        idbSet(chatStorageKey, trimmed);
+
+        if (triggerCloudBackup && trimmed.length) {
+          clearTimeout(backupTimer);
+          backupTimer = setTimeout(() => {
+            backupMessagesToMedia(trimmed).then((meta) => {
+              if (meta?.url && statusSub) {
+                statusSub.textContent = 'Active now • Backed up';
+                setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
+              }
+            });
+          }, 900);
+        }
       }
 
       function escapeHtml(s) {
@@ -947,12 +1056,36 @@
         }
       });
 
-      clearAllBtn.addEventListener('click', () => {
-        messages.length = 0;
+      syncMediaBtn.addEventListener('click', async () => {
+        drawerPopover.classList.remove('open');
+        const meta = await backupMessagesToMedia(messages);
+        statusSub.textContent = meta?.url ? 'Backed up to media' : 'Backup unavailable';
+        setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
+      });
+
+      restoreMediaBtn.addEventListener('click', async () => {
+        drawerPopover.classList.remove('open');
+        const restored = await restoreFromMediaBackup();
+        if (restored?.length) {
+          messages = restored;
+          persistMessages(false);
+          render();
+          renderDrawer();
+          statusSub.textContent = 'Restored from backup';
+          setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
+        }
+      });
+
+      clearAllBtn.addEventListener('click', async () => {
+        messages = [];
         try {
+          localStorage.setItem(clearedFlagKey, '1');
           localStorage.removeItem(chatStorageKey);
           localStorage.removeItem(SAVED_LINES_KEY);
+          localStorage.removeItem(backupMetaKey);
         } catch (_) {}
+        await idbDelete(chatStorageKey);
+        await idbDelete(backupMetaKey);
         drawerPopover.classList.remove('open');
         render();
         renderDrawer();
@@ -961,23 +1094,18 @@
       function createAiSideHeader() {
         const side = document.createElement('div');
         side.className = 'ai-side-header';
-
         const wrap = document.createElement('div');
         wrap.className = 'ai-side-avatar-wrap';
-
         const img = document.createElement('img');
         img.src = LOGO_URL;
         img.alt = 'Plivqo AI';
-
         const fb = document.createElement('span');
         fb.className = 'avatar-fallback';
         fb.textContent = 'AI';
-
         img.addEventListener('error', () => {
           img.style.display = 'none';
           fb.classList.add('show');
         });
-
         wrap.appendChild(img);
         wrap.appendChild(fb);
         side.appendChild(wrap);
@@ -995,7 +1123,6 @@
             <div class="empty-title">No message, send a message</div>
           `;
           chatWrap.appendChild(empty);
-          persistMessages();
           return;
         }
 
@@ -1005,9 +1132,7 @@
           group.className = `msg-group ${m.role}`;
           group.id = m.id;
 
-          if (m.role === 'assistant') {
-            group.appendChild(createAiSideHeader());
-          }
+          if (m.role === 'assistant') group.appendChild(createAiSideHeader());
 
           const col = document.createElement('div');
           col.className = 'msg-col';
@@ -1029,7 +1154,6 @@
             const sep = document.createElement('span');
             sep.textContent = '•';
             meta.appendChild(sep);
-
             const timing = document.createElement('span');
             timing.textContent = `${Number(m.elapsedSec || 0).toFixed(1)}s`;
             meta.appendChild(timing);
@@ -1044,20 +1168,16 @@
           const group = document.createElement('div');
           group.className = 'msg-group assistant';
           group.appendChild(createAiSideHeader());
-
           const col = document.createElement('div');
           col.className = 'msg-col';
-
           const bubble = document.createElement('div');
           bubble.className = 'bubble';
           bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
           col.appendChild(bubble);
-
           group.appendChild(col);
           chatWrap.appendChild(group);
         }
 
-        persistMessages();
         requestAnimationFrame(() => {
           chatWrap.scrollTop = chatWrap.scrollHeight;
         });
@@ -1082,6 +1202,8 @@
 
         const userTs = Date.now();
         messages.push({ id: `msg-${userTs}-u`, role: 'user', content: text, createdAt: userTs });
+        persistMessages(false);
+
         promptInput.value = '';
         promptInput.style.height = 'auto';
         playSound(sendSound);
@@ -1122,6 +1244,7 @@
             elapsedSec: typeof data.elapsedSec === 'number' ? data.elapsedSec : clientSec,
             createdAt: aiTs
           });
+          persistMessages(true);
           playSound(receiveSound);
         } catch (err) {
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
@@ -1134,6 +1257,7 @@
             elapsedSec: clientSec,
             createdAt: errTs
           });
+          persistMessages(false);
           playSound(receiveSound);
         } finally {
           isTyping = false;
@@ -1142,9 +1266,34 @@
         }
       });
 
-      window.addEventListener('pagehide', persistMessages);
+      // Initial hydration: localStorage -> IndexedDB -> default welcome (unless explicitly cleared)
+      const wasCleared = (() => {
+        try { return localStorage.getItem(clearedFlagKey) === '1'; } catch (_) { return false; }
+      })();
+
+      const localMsgs = loadLocalMessages();
+      const idbMsgs = localMsgs ? null : sanitizeMessages(await idbGet(chatStorageKey));
+
+      if (localMsgs && localMsgs.length) {
+        messages = localMsgs;
+      } else if (idbMsgs && idbMsgs.length) {
+        messages = idbMsgs;
+        persistMessages(false);
+      } else if (!wasCleared) {
+        messages = [{
+          id: 'msg-0',
+          role: 'assistant',
+          content: `Hello, ${neonUser.name}! Ready for a chat?`,
+          provider: 'plivqo',
+          elapsedSec: 0,
+          createdAt: Date.now()
+        }];
+        persistMessages(false);
+      }
+
+      window.addEventListener('pagehide', () => persistMessages(false));
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) persistMessages();
+        if (document.hidden) persistMessages(false);
       });
 
       setInterval(updateRelativeTimes, 30000);
