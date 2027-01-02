@@ -715,7 +715,15 @@
       font-size: 0.7rem;
       font-weight: 600;
       height: 100%;
+      min-width: 0;
+      padding: 0 4px;
       white-space: nowrap;
+    }
+
+    .nav-item span:not(.avatar-slot) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .nav-item.active { color: var(--text); }
@@ -802,7 +810,7 @@
         </div>
 
         <div class="comment-header-actions">
-          <button type="button" class="icon-btn" id="commentFilterBtn" aria-label="Sort comments" title="Sort comments">
+          <button type="button" class="icon-btn" id="commentFilterBtn" aria-label="Sort comments" data-i18n-aria="sortComments" title="Sort comments">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="6" x2="20" y2="6"></line>
               <line x1="7" y1="12" x2="17" y2="12"></line>
@@ -810,7 +818,7 @@
             </svg>
           </button>
 
-          <button type="button" class="icon-btn" id="closeCommentSheetBtn" aria-label="Close comments" title="Close">
+          <button type="button" class="icon-btn" id="closeCommentSheetBtn" aria-label="Close comments" data-i18n-aria="close" title="Close">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -819,12 +827,12 @@
 
           <div class="comment-sort-menu" id="commentSortMenu">
             <button type="button" class="comment-sort-option active" data-sort="all">
-              <strong>All comments</strong>
-              <span>Oldest to newest</span>
+              <strong data-i18n="sortAll">All comments</strong>
+              <span data-i18n="sortAllDesc">Oldest to newest</span>
             </button>
             <button type="button" class="comment-sort-option" data-sort="new">
-              <strong>Newest first</strong>
-              <span>Latest comments at the top</span>
+              <strong data-i18n="sortNew">Newest first</strong>
+              <span data-i18n="sortNewDesc">Latest comments at the top</span>
             </button>
           </div>
         </div>
@@ -833,7 +841,7 @@
       <div class="comment-sheet-body" id="commentSheetBody"></div>
 
       <form class="comment-sheet-footer" id="commentForm">
-        <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment..." maxlength="1000" autocomplete="off" />
+        <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment..." data-i18n-placeholder="addComment" maxlength="1000" autocomplete="off" />
         <button type="submit" class="comment-send-btn" data-i18n="postBtn">Post</button>
       </form>
     </div>
@@ -863,7 +871,7 @@
         <polygon points="6,4 20,12 6,20"></polygon>
         <line x1="20" y1="5" x2="20" y2="19"></line>
       </svg>
-      <span data-i18n="miniVideos">Mini videos</span>
+      <span data-i18n="miniVideo">Mini video</span>
     </a>
 
     <a href="plivqo-ai.html" class="nav-item" id="navAi">
@@ -885,84 +893,144 @@
       const RTL_LANGS = new Set(['ar']);
       const I18N = {
         en: {
-          feedTitle: 'Feed', home: 'Home', profile: 'Profile', miniVideos: 'Mini videos', create: 'Create',
+          feedTitle: 'Feed', home: 'Home', profile: 'Profile', miniVideo: 'Mini video', create: 'Create',
           search: 'Search', notifications: 'Notifications', user: 'User',
           editPost: 'Edit post', deletePost: 'Delete post', share: 'Share', save: 'Save', cancel: 'Cancel',
           saved: 'Saved', copied: 'Link copied', justNow: 'Just now',
           noPosts: 'No posts yet', noPostsDesc: 'Tap + to share audio, music videos, or photos.',
-          commentsTitle: 'Comments', postBtn: 'Post'
+          commentsTitle: 'Comments', postBtn: 'Post', addComment: 'Add a comment...',
+          noCommentsTitle: 'No comments yet', noCommentsDesc: 'Say something to start the conversation',
+          sortComments: 'Sort comments', close: 'Close',
+          sortAll: 'All comments', sortAllDesc: 'Oldest to newest',
+          sortNew: 'Newest first', sortNewDesc: 'Latest comments at the top',
+          author: 'Author', pinned: 'Pinned', pin: 'Pin', unpin: 'Unpin',
+          commentPinned: 'Comment pinned', commentUnpinned: 'Comment unpinned'
         },
         bn: {
-          feedTitle: 'ফিড', home: 'হোম', profile: 'প্রোফাইল', miniVideos: 'মিনি ভিডিও', create: 'তৈরি',
+          feedTitle: 'ফিড', home: 'হোম', profile: 'প্রোফাইল', miniVideo: 'মিনি ভিডিও', create: 'তৈরি',
           search: 'খুঁজুন', notifications: 'নোটিফিকেশন', user: 'ব্যবহারকারী',
           editPost: 'পোস্ট এডিট', deletePost: 'পোস্ট ডিলিট', share: 'শেয়ার', save: 'সেভ করুন', cancel: 'বাতিল',
           saved: 'সেভ হয়েছে', copied: 'লিঙ্ক কপি হয়েছে', justNow: 'এইমাত্র',
           noPosts: 'এখনো কোনো পোস্ট নেই', noPostsDesc: '+ চাপুন অডিও, মিউজিক ভিডিও বা ছবি শেয়ার করতে।',
-          commentsTitle: 'মন্তব্য', postBtn: 'পোস্ট'
+          commentsTitle: 'মন্তব্য', postBtn: 'পোস্ট', addComment: 'একটি মন্তব্য লিখুন...',
+          noCommentsTitle: 'এখনো কোনো মন্তব্য নেই', noCommentsDesc: 'কথোপকথন শুরু করতে কিছু লিখুন',
+          sortComments: 'মন্তব্য সাজান', close: 'বন্ধ করুন',
+          sortAll: 'সব মন্তব্য', sortAllDesc: 'পুরনো থেকে নতুন',
+          sortNew: 'নতুনগুলো আগে', sortNewDesc: 'সর্বশেষ মন্তব্য উপরে',
+          author: 'লেখক', pinned: 'পিন করা', pin: 'পিন', unpin: 'আনপিন',
+          commentPinned: 'মন্তব্য পিন করা হয়েছে', commentUnpinned: 'মন্তব্য আনপিন করা হয়েছে'
         },
         hi: {
-          feedTitle: 'फ़ीड', home: 'होम', profile: 'प्रोफ़ाइल', miniVideos: 'मिनी वीडियो', create: 'बनाएं',
+          feedTitle: 'फ़ीड', home: 'होम', profile: 'प्रोफ़ाइल', miniVideo: 'मिनी वीडियो', create: 'बनाएं',
           search: 'खोजें', notifications: 'सूचनाएं', user: 'उपयोगकर्ता',
           editPost: 'संपादित करें', deletePost: 'हटाएं', share: 'शेयर', save: 'सहेजें', cancel: 'रद्द करें',
           saved: 'सहेजा गया', copied: 'लिंक कॉपी हुआ', justNow: 'अभी',
           noPosts: 'अभी कोई पोस्ट नहीं है', noPostsDesc: '+ दबाकर ऑडियो, वीडियो या फ़ोटो साझा करें।',
-          commentsTitle: 'टिप्पणियाँ', postBtn: 'पोस्ट'
+          commentsTitle: 'टिप्पणियाँ', postBtn: 'पोस्ट', addComment: 'टिप्पणी जोड़ें...',
+          noCommentsTitle: 'अभी कोई टिप्पणी नहीं', noCommentsDesc: 'बातचीत शुरू करने के लिए कुछ लिखें',
+          sortComments: 'टिप्पणियाँ क्रमबद्ध करें', close: 'बंद करें',
+          sortAll: 'सभी टिप्पणियाँ', sortAllDesc: 'पुरानी से नई',
+          sortNew: 'नवीनतम पहले', sortNewDesc: 'नई टिप्पणियाँ सबसे ऊपर',
+          author: 'लेखक', pinned: 'पिन किया गया', pin: 'पिन', unpin: 'अनपिन',
+          commentPinned: 'टिप्पणी पिन की गई', commentUnpinned: 'टिप्पणी अनपिन की गई'
         },
         ar: {
-          feedTitle: 'الخلاصة', home: 'الرئيسية', profile: 'الملف', miniVideos: 'فيديوهات قصيرة', create: 'إنشاء',
+          feedTitle: 'الخلاصة', home: 'الرئيسية', profile: 'الملف', miniVideo: 'فيديو قصير', create: 'إنشاء',
           search: 'بحث', notifications: 'الإشعارات', user: 'مستخدم',
           editPost: 'تعديل', deletePost: 'حذف', share: 'مشاركة', save: 'حفظ', cancel: 'إلغاء',
           saved: 'تم الحفظ', copied: 'تم نسخ الرابط', justNow: 'الآن',
           noPosts: 'لا توجد منشورات بعد', noPostsDesc: 'اضغط + لمشاركة الصوت أو الفيديو أو الصور.',
-          commentsTitle: 'التعليقات', postBtn: 'نشر'
+          commentsTitle: 'التعليقات', postBtn: 'نشر', addComment: 'أضف تعليقًا...',
+          noCommentsTitle: 'لا توجد تعليقات بعد', noCommentsDesc: 'اكتب شيئًا لبدء المحادثة',
+          sortComments: 'ترتيب التعليقات', close: 'إغلاق',
+          sortAll: 'كل التعليقات', sortAllDesc: 'من الأقدم إلى الأحدث',
+          sortNew: 'الأحدث أولاً', sortNewDesc: 'أحدث التعليقات في الأعلى',
+          author: 'الناشر', pinned: 'مثبت', pin: 'تثبيت', unpin: 'إلغاء التثبيت',
+          commentPinned: 'تم تثبيت التعليق', commentUnpinned: 'تم إلغاء تثبيت التعليق'
         },
         es: {
-          feedTitle: 'Feed', home: 'Inicio', profile: 'Perfil', miniVideos: 'Minivideos', create: 'Crear',
+          feedTitle: 'Feed', home: 'Inicio', profile: 'Perfil', miniVideo: 'Minivideo', create: 'Crear',
           search: 'Buscar', notifications: 'Notificaciones', user: 'Usuario',
           editPost: 'Editar', deletePost: 'Eliminar', share: 'Compartir', save: 'Guardar', cancel: 'Cancelar',
           saved: 'Guardado', copied: 'Enlace copiado', justNow: 'Ahora',
           noPosts: 'Aún no hay publicaciones', noPostsDesc: 'Toca + para compartir audio, video o fotos.',
-          commentsTitle: 'Comentarios', postBtn: 'Publicar'
+          commentsTitle: 'Comentarios', postBtn: 'Publicar', addComment: 'Añade un comentario...',
+          noCommentsTitle: 'Aún no hay comentarios', noCommentsDesc: 'Escribe algo para iniciar la conversación',
+          sortComments: 'Ordenar comentarios', close: 'Cerrar',
+          sortAll: 'Todos los comentarios', sortAllDesc: 'De más antiguos a más recientes',
+          sortNew: 'Más recientes primero', sortNewDesc: 'Últimos comentarios arriba',
+          author: 'Autor', pinned: 'Fijado', pin: 'Fijar', unpin: 'Desfijar',
+          commentPinned: 'Comentario fijado', commentUnpinned: 'Comentario desfijado'
         },
         fr: {
-          feedTitle: 'Fil', home: 'Accueil', profile: 'Profil', miniVideos: 'Mini-vidéos', create: 'Créer',
+          feedTitle: 'Fil', home: 'Accueil', profile: 'Profil', miniVideo: 'Mini-vidéo', create: 'Créer',
           search: 'Rechercher', notifications: 'Notifications', user: 'Utilisateur',
           editPost: 'Modifier', deletePost: 'Supprimer', share: 'Partager', save: 'Enregistrer', cancel: 'Annuler',
           saved: 'Enregistré', copied: 'Lien copié', justNow: 'À l’instant',
           noPosts: 'Aucune publication', noPostsDesc: 'Appuyez sur + pour publier.',
-          commentsTitle: 'Commentaires', postBtn: 'Publier'
+          commentsTitle: 'Commentaires', postBtn: 'Publier', addComment: 'Ajouter un commentaire...',
+          noCommentsTitle: 'Aucun commentaire', noCommentsDesc: 'Écrivez quelque chose pour commencer',
+          sortComments: 'Trier les commentaires', close: 'Fermer',
+          sortAll: 'Tous les commentaires', sortAllDesc: 'Du plus ancien au plus récent',
+          sortNew: 'Plus récents d’abord', sortNewDesc: 'Derniers commentaires en haut',
+          author: 'Auteur', pinned: 'Épinglé', pin: 'Épingler', unpin: 'Désépingler',
+          commentPinned: 'Commentaire épinglé', commentUnpinned: 'Commentaire désépinglé'
         },
         de: {
-          feedTitle: 'Feed', home: 'Start', profile: 'Profil', miniVideos: 'Minivideos', create: 'Erstellen',
+          feedTitle: 'Feed', home: 'Start', profile: 'Profil', miniVideo: 'Minivideo', create: 'Erstellen',
           search: 'Suchen', notifications: 'Benachrichtigungen', user: 'Nutzer',
           editPost: 'Bearbeiten', deletePost: 'Löschen', share: 'Teilen', save: 'Speichern', cancel: 'Abbrechen',
           saved: 'Gespeichert', copied: 'Link kopiert', justNow: 'Gerade eben',
           noPosts: 'Noch keine Beiträge', noPostsDesc: 'Tippe auf + zum Teilen.',
-          commentsTitle: 'Kommentare', postBtn: 'Posten'
+          commentsTitle: 'Kommentare', postBtn: 'Posten', addComment: 'Kommentar hinzufügen...',
+          noCommentsTitle: 'Noch keine Kommentare', noCommentsDesc: 'Starte die Unterhaltung',
+          sortComments: 'Kommentare sortieren', close: 'Schließen',
+          sortAll: 'Alle Kommentare', sortAllDesc: 'Älteste zuerst',
+          sortNew: 'Neueste zuerst', sortNewDesc: 'Neueste Kommentare oben',
+          author: 'Autor', pinned: 'Angepinnt', pin: 'Anpinnen', unpin: 'Lösen',
+          commentPinned: 'Kommentar angepinnt', commentUnpinned: 'Kommentar gelöst'
         },
         pt: {
-          feedTitle: 'Feed', home: 'Início', profile: 'Perfil', miniVideos: 'Minivídeos', create: 'Criar',
+          feedTitle: 'Feed', home: 'Início', profile: 'Perfil', miniVideo: 'Minivídeo', create: 'Criar',
           search: 'Buscar', notifications: 'Notificações', user: 'Usuário',
           editPost: 'Editar', deletePost: 'Excluir', share: 'Compartilhar', save: 'Salvar', cancel: 'Cancelar',
           saved: 'Salvo', copied: 'Link copiado', justNow: 'Agora',
           noPosts: 'Nenhuma postagem', noPostsDesc: 'Toque em + para compartilhar.',
-          commentsTitle: 'Comentários', postBtn: 'Publicar'
+          commentsTitle: 'Comentários', postBtn: 'Publicar', addComment: 'Adicione um comentário...',
+          noCommentsTitle: 'Nenhum comentário ainda', noCommentsDesc: 'Diga algo para iniciar a conversa',
+          sortComments: 'Ordenar comentários', close: 'Fechar',
+          sortAll: 'Todos os comentários', sortAllDesc: 'Mais antigos primeiro',
+          sortNew: 'Mais recentes primeiro', sortNewDesc: 'Últimos comentários no topo',
+          author: 'Autor', pinned: 'Fixado', pin: 'Fixar', unpin: 'Desafixar',
+          commentPinned: 'Comentário fixado', commentUnpinned: 'Comentário desafixado'
         },
         ru: {
-          feedTitle: 'Лента', home: 'Главная', profile: 'Профиль', miniVideos: 'Мини-видео', create: 'Создать',
+          feedTitle: 'Лента', home: 'Главная', profile: 'Профиль', miniVideo: 'Мини-видео', create: 'Создать',
           search: 'Поиск', notifications: 'Уведомления', user: 'Пользователь',
           editPost: 'Изменить', deletePost: 'Удалить', share: 'Поделиться', save: 'Сохранить', cancel: 'Отмена',
           saved: 'Сохранено', copied: 'Ссылка скопирована', justNow: 'Только что',
           noPosts: 'Пока нет записей', noPostsDesc: 'Нажмите +, чтобы опубликовать.',
-          commentsTitle: 'Комментарии', postBtn: 'Опубликовать'
+          commentsTitle: 'Комментарии', postBtn: 'Опубликовать', addComment: 'Добавьте комментарий...',
+          noCommentsTitle: 'Комментариев пока нет', noCommentsDesc: 'Напишите что-нибудь, чтобы начать',
+          sortComments: 'Сортировка комментариев', close: 'Закрыть',
+          sortAll: 'Все комментарии', sortAllDesc: 'Сначала старые',
+          sortNew: 'Сначала новые', sortNewDesc: 'Новые комментарии сверху',
+          author: 'Автор', pinned: 'Закреплено', pin: 'Закрепить', unpin: 'Открепить',
+          commentPinned: 'Комментарий закреплён', commentUnpinned: 'Комментарий откреплён'
         },
         ja: {
-          feedTitle: 'フィード', home: 'ホーム', profile: 'プロフィール', miniVideos: 'ミニ動画', create: '作成',
+          feedTitle: 'フィード', home: 'ホーム', profile: 'プロフィール', miniVideo: 'ミニ動画', create: '作成',
           search: '検索', notifications: '通知', user: 'ユーザー',
           editPost: '編集', deletePost: '削除', share: '共有', save: '保存', cancel: 'キャンセル',
           saved: '保存しました', copied: 'リンクをコピーしました', justNow: 'たった今',
           noPosts: '投稿はまだありません', noPostsDesc: '+ から共有できます。',
-          commentsTitle: 'コメント', postBtn: '投稿'
+          commentsTitle: 'コメント', postBtn: '投稿', addComment: 'コメントを追加...',
+          noCommentsTitle: 'まだコメントはありません', noCommentsDesc: '会話を始めましょう',
+          sortComments: 'コメントを並べ替え', close: '閉じる',
+          sortAll: 'すべてのコメント', sortAllDesc: '古い順',
+          sortNew: '新しい順', sortNewDesc: '最新のコメントが上',
+          author: '投稿者', pinned: '固定済み', pin: '固定', unpin: '固定解除',
+          commentPinned: 'コメントを固定しました', commentUnpinned: '固定を解除しました'
         }
       };
       const KEYS = ['plivqo_lang', 'autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
@@ -1006,7 +1074,7 @@
 
       const applyDOM = () => {
         applyDir(getCode());
-        document.title = t('feedTitle', 'Feed');
+        document.title = t('feedTitle', { default: 'Feed' });
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (k) el.textContent = t(k);
@@ -1014,6 +1082,10 @@
         document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
           const k = el.getAttribute('data-i18n-aria');
           if (k) el.setAttribute('aria-label', t(k));
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (k) el.setAttribute('placeholder', t(k));
         });
         if (typeof window.onPlivqoLangApplied === 'function') window.onPlivqoLangApplied();
       };
@@ -1092,8 +1164,10 @@
     const COMMENTS_STORAGE_KEY = 'plivqo_post_comments_v1';
     const FALLBACK_NAME = 'Plivqo user';
 
+    const commentSendAudio = new Audio('sounds/comment-send.mp3');
     const doAudio = new Audio('sounds/reaction-do.mp3');
     const undoAudio = new Audio('sounds/reaction-undo.mp3');
+    commentSendAudio.preload = 'auto';
     doAudio.preload = 'auto';
     undoAudio.preload = 'auto';
 
@@ -1223,6 +1297,24 @@
       return `${Math.floor(d / 7)} w`;
     }
 
+    /* Audio Helpers */
+    function playAudio(audioEl) {
+      try {
+        if (!audioEl) return;
+        audioEl.currentTime = 0;
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+
+    function playReactionSound(isUndo) {
+      playAudio(isUndo ? undoAudio : doAudio);
+    }
+
+    function playCommentSendSound() {
+      playAudio(commentSendAudio);
+    }
+
     /* Comments Storage & Helpers */
     function readCommentsMap() {
       try {
@@ -1256,14 +1348,6 @@
       }
     }
 
-    function playReactionSound(isUndo) {
-      try {
-        const aud = isUndo ? undoAudio : doAudio;
-        aud.currentTime = 0;
-        aud.play().catch(() => {});
-      } catch (_) {}
-    }
-
     function isOwnCommentItem(c) {
       const myId = String(currentUser?.id || '').trim();
       const cId = String(c?.userId || '').trim();
@@ -1292,8 +1376,8 @@
       if (!sorted.length) {
         commentSheetBody.innerHTML = `
           <div class="comment-empty">
-            <h3>No comments yet</h3>
-            <p>Say something to start the conversation</p>
+            <h3>${escapeHTML(tr('noCommentsTitle', 'No comments yet'))}</h3>
+            <p>${escapeHTML(tr('noCommentsDesc', 'Say something to start the conversation'))}</p>
           </div>
         `;
         return;
@@ -1316,8 +1400,8 @@
             <div class="comment-content">
               <div class="comment-meta">
                 <span class="comment-author">${author}</span>
-                ${isOwn ? '<span class="comment-badge">Author</span>' : ''}
-                ${c.pinned ? '<span class="comment-badge pinned">Pinned</span>' : ''}
+                ${isOwn ? `<span class="comment-badge">${escapeHTML(tr('author', 'Author'))}</span>` : ''}
+                ${c.pinned ? `<span class="comment-badge pinned">${escapeHTML(tr('pinned', 'Pinned'))}</span>` : ''}
                 <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
               </div>
               <div class="comment-text">${escapeHTML(c.text)}</div>
@@ -1332,7 +1416,7 @@
                 </button>
                 ${isOwn ? `
                   <button type="button" class="comment-pin-btn" data-comment-id="${escapeHTML(c.id)}">
-                    ${c.pinned ? 'Unpin' : 'Pin'}
+                    ${escapeHTML(c.pinned ? tr('unpin', 'Unpin') : tr('pin', 'Pin'))}
                   </button>
                 ` : ''}
               </div>
@@ -1428,7 +1512,7 @@
         map[activeCommentPostId] = list;
         saveCommentsMap(map);
         renderCommentsList();
-        showToast(nextPin ? 'Comment pinned' : 'Comment unpinned');
+        showToast(nextPin ? tr('commentPinned', 'Comment pinned') : tr('commentUnpinned', 'Comment unpinned'));
       }
     });
 
@@ -1455,6 +1539,7 @@
       map[activeCommentPostId] = list;
       saveCommentsMap(map);
 
+      playCommentSendSound();
       commentInput.value = '';
       renderCommentsList();
       refreshCommentCountsUI();
@@ -1738,7 +1823,7 @@
       postMenuSheet.classList.remove('open');
       const shareUrl = new URL(`post.html?postId=${encodeURIComponent(activeMenuPostId || '')}`, location.origin).toString();
       if (navigator.share) {
-        try { await navigator.share({ title: 'Feed', url: shareUrl }); return; } catch (_) {}
+        try { await navigator.share({ title: tr('feedTitle', 'Feed'), url: shareUrl }); return; } catch (_) {}
       }
       try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
       showToast(tr('copied', 'Link copied'));
@@ -1771,6 +1856,7 @@
     window.onPlivqoLangApplied = () => {
       renderFeed();
       refreshCommentCountsUI();
+      if (commentSheet && commentSheet.classList.contains('open')) renderCommentsList();
     };
 
     window.addEventListener('storage', (e) => {
