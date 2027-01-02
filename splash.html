@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Plivqo</title>
 
-  <!-- Flash Block: Theme (#FFFFFF / #202124) before paint -->
+  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
   <style id="plivqo-flash-blocker">
     html { visibility: hidden; opacity: 0; }
   </style>
@@ -28,6 +28,21 @@
         }
       } catch (_) {}
 
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+      try {
+        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
       var bg = theme === 'light' ? '#FFFFFF' : '#202124';
       document.documentElement.setAttribute('data-theme', theme);
       if (theme === 'dark') {
@@ -35,6 +50,8 @@
       } else {
         document.documentElement.classList.remove('dark');
       }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
       document.documentElement.style.backgroundColor = bg;
 
       var meta = document.getElementById('themeColorMeta');
@@ -59,6 +76,8 @@
     :root {
       --bg: #FFFFFF;
       --text: #111315;
+      --muted: #5F6368;
+      --border: #DADCE0;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -66,6 +85,8 @@
     html[data-theme="dark"] {
       --bg: #202124;
       --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
     }
 
     * {
@@ -73,6 +94,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     html, body {
@@ -87,8 +109,11 @@
     .splash {
       width: 100%;
       height: 100%;
-      display: grid;
-      place-items: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
       padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
     }
 
@@ -98,8 +123,8 @@
       display: grid;
       place-items: center;
       opacity: 0;
-      transform: scale(0.94);
-      animation: logoIn 0.35s ease-out forwards;
+      transform: scale(0.92);
+      animation: splashLogoAnim 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .brand-logo {
@@ -119,29 +144,296 @@
     .logo-frame.fallback .brand-logo { display: none; }
     .logo-frame.fallback .logo-fallback { display: block; }
 
-    @keyframes logoIn {
-      to {
+    .splash-status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      opacity: 0;
+      animation: splashTextAnim 2s ease-in-out forwards;
+    }
+
+    .splash-track {
+      width: 120px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .splash-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--text);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: splashProgress 2s linear forwards;
+    }
+
+    html[dir="rtl"] .splash-bar {
+      transform-origin: right center;
+    }
+
+    @keyframes splashLogoAnim {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      22% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+      80% {
         opacity: 1;
         transform: scale(1);
       }
+      100% {
+        opacity: 0.85;
+        transform: scale(0.98);
+      }
+    }
+
+    @keyframes splashTextAnim {
+      0% { opacity: 0; transform: translateY(4px); }
+      25% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-2px); }
+    }
+
+    @keyframes splashProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
   </style>
 </head>
 <body>
-  <main class="splash" aria-label="Plivqo loading">
+  <main class="splash" data-i18n-aria-label="splashAriaLabel">
     <div class="logo-frame" id="logoFrame">
-      <img src="logo.png" alt="Plivqo" class="brand-logo" id="brandLogo" />
+      <img src="logo.png" alt="Plivqo" class="brand-logo" id="brandLogo" data-i18n-alt="brandName" />
       <svg class="logo-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5"></rect>
         <path d="M8 15V9h5a2.5 2.5 0 0 1 0 5H8"></path>
       </svg>
     </div>
+    <p class="splash-status" id="splashStatus" data-i18n="loading">Loading Plivqo...</p>
+    <div class="splash-track" aria-hidden="true">
+      <div class="splash-bar"></div>
+    </div>
   </main>
 
+  <!-- AutroI18n (10 Languages + RTL + BroadcastChannel) -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
+      };
+
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Plivqo loading',
+          loading: 'Loading Plivqo...',
+          redirecting: 'Opening welcome...'
+        },
+        bn: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Plivqo লোড হচ্ছে',
+          loading: 'Plivqo লোড হচ্ছে...',
+          redirecting: 'ওয়েলকাম পেজে যাচ্ছে...'
+        },
+        hi: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Plivqo लोड हो रहा है',
+          loading: 'Plivqo लोड हो रहा है...',
+          redirecting: 'स्वागत पृष्ठ खुल रहा है...'
+        },
+        ar: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'جاري تحميل Plivqo',
+          loading: 'جاري تحميل Plivqo...',
+          redirecting: 'جارٍ فتح صفحة الترحيب...'
+        },
+        es: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Cargando Plivqo',
+          loading: 'Cargando Plivqo...',
+          redirecting: 'Abriendo bienvenida...'
+        },
+        fr: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Chargement de Plivqo',
+          loading: 'Chargement de Plivqo...',
+          redirecting: 'Ouverture de bienvenue...'
+        },
+        de: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Plivqo wird geladen',
+          loading: 'Plivqo wird geladen...',
+          redirecting: 'Willkommen wird geöffnet...'
+        },
+        pt: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Carregando Plivqo',
+          loading: 'Carregando Plivqo...',
+          redirecting: 'Abrindo boas-vindas...'
+        },
+        ru: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Загрузка Plivqo',
+          loading: 'Загрузка Plivqo...',
+          redirecting: 'Открытие приветствия...'
+        },
+        ja: {
+          brandName: 'Plivqo',
+          splashAriaLabel: 'Plivqoを読み込み中',
+          loading: 'Plivqoを読み込み中...',
+          redirecting: 'ウェルカム画面を開いています...'
+        }
+      };
+
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+      const CHANNEL_NAME = 'autrobook_lang_sync';
+      let pageDict = {};
+      let channel = null;
+
+      try {
+        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
+      } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        if (Object.prototype.hasOwnProperty.call(LANGS, clean)) return clean;
+        if (Object.prototype.hasOwnProperty.call(LANGS, base)) return base;
+        return 'en';
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const val = localStorage.getItem(KEYS[i]);
+            if (val && String(val).trim()) return normalizeCode(val);
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}) => {
+        const code = getCode();
+        const dict =
+          pageDict[code] && pageDict[code][key] != null
+            ? pageDict[code]
+            : I18N[code] && I18N[code][key] != null
+              ? I18N[code]
+              : pageDict.en && pageDict.en[key] != null
+                ? pageDict.en
+                : I18N.en;
+        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDir = (code = getCode()) => {
+        const finalCode = normalizeCode(code);
+        document.documentElement.lang = finalCode;
+        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
+      };
+
+      const applyDOM = () => {
+        applyDir(getCode());
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-alt');
+          if (key) el.setAttribute('alt', t(key));
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria-label');
+          if (key) el.setAttribute('aria-label', t(key));
+        });
+      };
+
+      const emitChange = (code) => {
+        const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try {
+          KEYS.forEach((k) => localStorage.setItem(k, finalCode));
+        } catch (_) {}
+        applyDOM();
+        try {
+          if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
+        } catch (_) {}
+        emitChange(finalCode);
+        return finalCode;
+      };
+
+      const registerPageDict = (customDict) => {
+        if (!customDict || typeof customDict !== 'object') return;
+        Object.keys(customDict).forEach((code) => {
+          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
+        });
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key)) {
+          applyDOM();
+          emitChange(getCode());
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try {
+              KEYS.forEach((k) => localStorage.setItem(k, incoming));
+            } catch (_) {}
+            applyDOM();
+            emitChange(incoming);
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      applyDir(getCode());
+
+      const api = {
+        LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM,
+        registerPageDict, registerPage: registerPageDict
+      };
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <!-- Splash Animation + 2s Redirect to welcome.html -->
   <script>
     (function () {
+      var I18n = window.AutroI18n;
       var logoFrame = document.getElementById('logoFrame');
       var brandLogo = document.getElementById('brandLogo');
+      var splashStatus = document.getElementById('splashStatus');
 
       function showFallback() {
         if (logoFrame) logoFrame.classList.add('fallback');
@@ -152,10 +444,15 @@
         if (brandLogo.complete && brandLogo.naturalWidth === 0) showFallback();
       }
 
+      if (I18n) I18n.applyDOM();
+
       var redirected = false;
       function goWelcome() {
         if (redirected) return;
         redirected = true;
+        if (splashStatus && I18n) {
+          splashStatus.textContent = I18n.t('redirecting');
+        }
         try {
           window.location.replace('welcome.html');
         } catch (_) {
@@ -163,11 +460,21 @@
         }
       }
 
-      var timer = setTimeout(goWelcome, 2000);
+      var statusTimer = setTimeout(function () {
+        if (!redirected && splashStatus && I18n) {
+          splashStatus.textContent = I18n.t('redirecting');
+        }
+      }, 1500);
 
-      window.addEventListener('pagehide', function () {
-        clearTimeout(timer);
-      }, { once: true });
+      var redirectTimer = setTimeout(goWelcome, 2000);
+
+      function cleanupTimers() {
+        clearTimeout(statusTimer);
+        clearTimeout(redirectTimer);
+      }
+
+      window.addEventListener('pagehide', cleanupTimers, { once: true });
+      window.addEventListener('beforeunload', cleanupTimers, { once: true });
     })();
   </script>
 </body>
