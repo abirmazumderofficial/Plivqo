@@ -1798,7 +1798,8 @@
         const langLabel = LANGS[lang] || 'English';
         const tone = detectTone(text);
 
-   try {
+
+        try {
           const recentMessages = messages.slice(-20).map(({ role, content }) => ({ role, content }));
           const r = await fetch('/api/plivqo-ai', {
             method: 'POST',
@@ -1856,84 +1857,12 @@
           });
           persistMessages();
           playSound(receiveSound);
-   }
-
-          if (isPersonalOrPlayful(text)) {
-            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
-            const aiTs = Date.now();
-            const replyText = buildHumanPersonaReply(text, lang);
-            messages.push({
-              id: `msg-${aiTs}-a`,
-              role: 'assistant',
-              content: wantTextCode ? stripCodeFences(replyText) : replyText,
-              format: wantTextCode ? 'text-code' : 'text',
-              reacted: false,
-              provider: 'persona',
-              elapsedSec: clientSec,
-              createdAt: aiTs
-            });
-            persistMessages();
-            playSound(receiveSound);
-            return;
-          }
-
-          const r = await fetch('/api/plivqo-ai', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              messages: messages.map(({ role, content }) => ({ role, content })),
-              lang,
-              langLabel,
-              tone,
-              mirrorUserLanguage: true,
-              allowAnyLanguage: true,
-              systemInstruction: `Reply in the exact same language as the user's latest message (${langLabel} / ${lang}). Never return "Error: Request failed".`,
-              provider: providerMode,
-              user: plivqoUser,
-              ownerContext: PLIVQO_OWNER_PROFILE
-            })
-          });
-          const data = await r.json().catch(() => ({}));
-          const rawReply = String(data.reply ?? '').trim();
-          if (!r.ok || isErrorReplyText(rawReply)) {
-            throw new Error(data.error || 'Fallback');
-          }
-
-          const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
-          const aiTs = Date.now();
-          messages.push({
-            id: `msg-${aiTs}-a`,
-            role: 'assistant',
-            content: wantTextCode ? stripCodeFences(rawReply) : rawReply,
-            format: wantTextCode ? 'text-code' : 'text',
-            reacted: false,
-            provider: data.provider || providerMode,
-            elapsedSec: typeof data.elapsedSec === 'number' ? data.elapsedSec : clientSec,
-            createdAt: aiTs
-          });
-          persistMessages();
-          playSound(receiveSound);
-        } catch (_) {
-          const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
-          const errTs = Date.now();
-          messages.push({
-            id: `msg-${errTs}-f`,
-            role: 'assistant',
-            content: buildHumanPersonaReply(text, lang),
-            format: 'text',
-            reacted: false,
-            provider: 'human-fallback',
-            elapsedSec: clientSec,
-            createdAt: errTs
-          });
-          persistMessages();
-          playSound(receiveSound);
         } finally {
           isTyping = false;
           sendBtn.disabled = false;
           render();
         }
-      });
+         });
 
       const wasCleared = (() => {
         try {
