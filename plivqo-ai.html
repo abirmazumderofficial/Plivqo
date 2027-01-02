@@ -1890,7 +1890,19 @@
           col.className = 'msg-col';
           const bubble = document.createElement('div');
           bubble.className = 'bubble';
-          bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+          if (isSongRequest(pendingPromptText)) {
+            const singLabel = getCode() === 'bn' ? 'গাইছি...' : 'Singing...';
+            bubble.innerHTML = `
+              <div class="voice-wave-bubble">
+                <div class="voice-wave-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span style="font-size:0.82rem;font-weight:600;">${singLabel}</span>
+              </div>
+            `;
+          } else {
+            bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+          }
           col.appendChild(bubble);
           group.appendChild(col);
           chatWrap.appendChild(group);
