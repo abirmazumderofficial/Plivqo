@@ -2188,6 +2188,7 @@ micBtn?.addEventListener('click', async () => {
           playSound(receiveSound);
         } finally {
           isTyping = false;
+          pendingPromptText = '';
           sendBtn.disabled = false;
           render();
         }
