@@ -1440,6 +1440,12 @@
       let messages = [];
       let isTyping = false;
 
+      let pendingPromptText = '';
+
+      function isSongRequest(text) {
+        const s = String(text || '').toLowerCase();
+        return ['গান গেয়ে', 'গান শোনা', 'একটা গান', 'sing a song', 'song', 'গান'].some((k) => s.includes(k));
+      }
       function firstLineSnippet(text) {
         const line = String(text || '').replace(/\*\*/g, '').split(/\r?\n/)[0].trim();
         return line.length > 68 ? line.slice(0, 68) + '…' : (line || 'Message');
