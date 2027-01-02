@@ -834,6 +834,14 @@
 
     <div class="composer-dock">
       <form class="composer" id="chatForm">
+        <button type="button" class="mic-btn" id="micBtn" aria-label="Record voice message" title="Voice message">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+        </button>
         <textarea id="promptInput" rows="1" placeholder="Send message..."></textarea>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
