@@ -1,6 +1,7 @@
 // api/plivqo-ai.js
 
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 12000;
+const SELF_HOSTED_TIMEOUT_MS = 18000;
 const MEDIA_TIMEOUT_MS = 28000;
 
 const SUPPORTED_LANGS = {
@@ -50,6 +51,7 @@ const OPENROUTER_FALLBACK_MODELS = [
 const POLLINATIONS_IMAGE_MODELS = ['flux', 'turbo'];
 const DEFAULT_FAL_IMAGE_MODEL = 'fal-ai/flux/schnell';
 const DEFAULT_FAL_VIDEO_MODEL = 'fal-ai/wan/v2.1/t2v';
+const DEFAULT_SELF_HOSTED_MODEL = 'qwen2.5:7b';
 
 function normalizeLangCode(raw) {
   const clean = String(raw || 'en').toLowerCase().trim();
@@ -57,6 +59,15 @@ function normalizeLangCode(raw) {
   if (SUPPORTED_LANGS[clean]) return clean;
   if (SUPPORTED_LANGS[base]) return base;
   return 'en';
+}
+
+function normalizeChatEndpoint(rawUrl = '') {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (trimmed.endsWith('/chat/completions')) return trimmed;
+  if (trimmed.endsWith('/v1')) return `${trimmed}/chat/completions`;
+  if (trimmed.endsWith('/api/chat')) return trimmed;
+  return `${trimmed}/v1/chat/completions`;
 }
 
 function fetchWithTimeout(url, options = {}, timeoutMs = TIMEOUT_MS) {
@@ -110,6 +121,7 @@ function isRetryableModelError(status, message = '') {
   return (
     status === 400 ||
     status === 404 ||
+    status === 408 ||
     status === 429 ||
     status === 500 ||
     status === 502 ||
@@ -186,14 +198,39 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
 
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
+  const selfHostedUrl = normalizeChatEndpoint(process.env.SELF_HOSTED_AI_URL || '');
+  const selfHostedKey = String(process.env.SELF_HOSTED_AI_KEY || '').trim();
+  const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  const groqKey = String(process.env.GROQ_API_KEY || '').trim();
+  const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
+  const pollinationsKey = String(process.env.POLLINATIONS_API_KEY || '').trim();
+  const falKey = String(process.env.FAL_KEY || '').trim();
 
   if (req.method === 'GET') {
     return res.status(200).json({
       ok: true,
+      alwaysOn: true,
       service: 'plivqo-ai',
+      timestamp: new Date().toISOString(),
       supportedLanguages: SUPPORTED_LANGS,
+      configured: {
+        self_hosted: Boolean(selfHostedUrl),
+        gemini: Boolean(geminiKey),
+        groq: Boolean(groqKey),
+        openrouter: Boolean(openrouterKey),
+        pollinations: Boolean(pollinationsKey),
+        fal: Boolean(falKey)
+      },
       providers: {
-        text: ['gemini', 'groq', 'openrouter'],
+        text: ['self_hosted', 'gemini', 'groq', 'openrouter'],
         image: ['pollinations', 'fal'],
         video: ['fal']
       }
@@ -243,12 +280,6 @@ async function handler(req, res) {
 
     const latestUserPrompt = [...cleanMessages].reverse().find((m) => m.role === 'user')?.content || '';
     const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode);
-
-    const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
-    const groqKey = String(process.env.GROQ_API_KEY || '').trim();
-    const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
-    const pollinationsKey = String(process.env.POLLINATIONS_API_KEY || '').trim();
-    const falKey = String(process.env.FAL_KEY || '').trim();
 
     const finalize = (payload) => {
       const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
@@ -404,9 +435,9 @@ async function handler(req, res) {
       extraInstruction
     });
 
-    if (!geminiKey && !groqKey && !openrouterKey) {
+    if (!selfHostedUrl && !geminiKey && !groqKey && !openrouterKey) {
       return res.status(500).json({
-        error: 'GEMINI_API_KEY, GROQ_API_KEY, and OPENROUTER_API_KEY are all missing in environment variables',
+        error: 'SELF_HOSTED_AI_URL, GEMINI_API_KEY, GROQ_API_KEY, and OPENROUTER_API_KEY are all missing in environment variables',
         elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
       });
     }
@@ -414,6 +445,43 @@ async function handler(req, res) {
     const geminiModels = buildModelQueue(process.env.GEMINI_MODEL, GEMINI_FALLBACK_MODELS);
     const groqModels = buildModelQueue(process.env.GROQ_MODEL, GROQ_FALLBACK_MODELS);
     const openrouterModels = buildModelQueue(process.env.OPENROUTER_MODEL, OPENROUTER_FALLBACK_MODELS);
+
+    async function callSelfHosted() {
+      if (!selfHostedUrl) throw new Error('SELF_HOSTED_AI_URL missing');
+      const model = String(process.env.SELF_HOSTED_AI_MODEL || DEFAULT_SELF_HOSTED_MODEL).trim();
+      const headers = { 'Content-Type': 'application/json' };
+      if (selfHostedKey) headers.Authorization = `Bearer ${selfHostedKey}`;
+
+      const isOllamaNative = selfHostedUrl.endsWith('/api/chat');
+      const payload = isOllamaNative
+        ? {
+            model,
+            stream: false,
+            messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages],
+            options: { temperature: safeTone === 'serious' ? 0.3 : 0.65 }
+          }
+        : {
+            model,
+            temperature: safeTone === 'serious' ? 0.3 : 0.65,
+            max_tokens: 2048,
+            messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
+          };
+
+      const r = await fetchWithTimeout(selfHostedUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      }, SELF_HOSTED_TIMEOUT_MS);
+
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        throw new Error(data?.error?.message || data?.error || `Self-hosted HTTP ${r.status}`);
+      }
+      const rawText = data?.choices?.[0]?.message?.content || data?.message?.content || data?.response || '';
+      const text = stripThinkTags(rawText);
+      if (!text) throw new Error('Empty self-hosted response');
+      return { type: 'text', reply: text, provider: 'self_hosted', model, lang };
+    }
 
     async function callGemini() {
       if (!geminiKey) throw new Error('GEMINI_API_KEY missing');
@@ -437,7 +505,7 @@ async function handler(req, res) {
                 maxOutputTokens: 2048
               }
             })
-          });
+          }, TIMEOUT_MS);
           const data = await r.json().catch(() => ({}));
           if (!r.ok) {
             const msg = data?.error?.message || `Gemini HTTP ${r.status}`;
@@ -477,7 +545,7 @@ async function handler(req, res) {
               max_tokens: 2048,
               messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
             })
-          });
+          }, TIMEOUT_MS);
           const data = await r.json().catch(() => ({}));
           if (!r.ok) {
             const msg = data?.error?.message || `Groq HTTP ${r.status}`;
@@ -520,7 +588,7 @@ async function handler(req, res) {
               max_tokens: 2048,
               messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
             })
-          });
+          }, TIMEOUT_MS);
           const data = await r.json().catch(() => ({}));
           if (!r.ok) {
             const msg = data?.error?.message || `OpenRouter HTTP ${r.status}`;
@@ -544,21 +612,29 @@ async function handler(req, res) {
     }
 
     const errors = {};
-    const safeProvider = ['auto', 'fast', 'gemini', 'groq', 'openrouter'].includes(provider) ? provider : 'auto';
+    const safeProvider = ['auto', 'fast', 'self_hosted', 'gemini', 'groq', 'openrouter'].includes(provider)
+      ? provider
+      : 'auto';
 
+    if (safeProvider === 'self_hosted') return finalize(await callSelfHosted());
     if (safeProvider === 'gemini') return finalize(await callGemini());
     if (safeProvider === 'groq') return finalize(await callGroq());
     if (safeProvider === 'openrouter') return finalize(await callOpenRouter());
 
     const order = safeProvider === 'fast'
-      ? ['groq', 'openrouter', 'gemini']
-      : ['gemini', 'groq', 'openrouter'];
+      ? ['self_hosted', 'groq', 'openrouter', 'gemini']
+      : ['self_hosted', 'gemini', 'groq', 'openrouter'];
+
+    const callers = {
+      self_hosted: callSelfHosted,
+      gemini: callGemini,
+      groq: callGroq,
+      openrouter: callOpenRouter
+    };
 
     for (const p of order) {
       try {
-        const out = p === 'groq'
-          ? await callGroq()
-          : (p === 'openrouter' ? await callOpenRouter() : await callGemini());
+        const out = await callers[p]();
         if (Object.keys(errors).length) out.fallbackFrom = errors;
         return finalize(out);
       } catch (e) {
