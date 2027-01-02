@@ -2072,17 +2072,154 @@ function stopActiveVoice() {
   } catch (_) {}
 }
 
-function playNaturalVoiceFallback(text, lang = 'bn') {
-  if (!('speechSynthesis' in window)) return;
+
+const VOICE_GENDER_KEY = 'plivqo_ai_voice_gender_v1';
+let selectedVoiceGender = (() => {
+  try {
+    const v = localStorage.getItem(VOICE_GENDER_KEY);
+    return v === 'female' ? 'female' : 'male';
+  } catch (_) {
+    return 'male';
+  }
+})();
+
+let melodyCtx = null;
+let melodyTimer = null;
+
+const voiceMaleBtn = document.getElementById('voiceMaleBtn');
+const voiceFemaleBtn = document.getElementById('voiceFemaleBtn');
+
+function syncVoiceGenderUi() {
+  voiceMaleBtn?.classList.toggle('active', selectedVoiceGender === 'male');
+  voiceFemaleBtn?.classList.toggle('active', selectedVoiceGender === 'female');
+}
+syncVoiceGenderUi();
+
+function setVoiceGender(gender) {
+  selectedVoiceGender = gender === 'female' ? 'female' : 'male';
+  try { localStorage.setItem(VOICE_GENDER_KEY, selectedVoiceGender); } catch (_) {}
+  syncVoiceGenderUi();
+}
+
+voiceMaleBtn?.addEventListener('click', () => setVoiceGender('male'));
+voiceFemaleBtn?.addEventListener('click', () => setVoiceGender('female'));
+
+function stopMelodyBed() {
+  if (melodyTimer) {
+    clearInterval(melodyTimer);
+    melodyTimer = null;
+  }
+  if (melodyCtx) {
+    try { melodyCtx.close(); } catch (_) {}
+    melodyCtx = null;
+  }
+}
+
+function startMelodyBed(gender = selectedVoiceGender) {
+  stopMelodyBed();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  melodyCtx = new AudioCtx();
+  const master = melodyCtx.createGain();
+  master.gain.value = 0.08;
+  master.connect(melodyCtx.destination);
+
+  const chords = [
+    [261.63, 329.63, 392.0, 493.88],
+    [220.0, 261.63, 329.63, 392.0],
+    [174.61, 220.0, 261.63, 349.23],
+    [196.0, 246.94, 293.66, 392.0]
+  ];
+  const pitchShift = gender === 'female' ? 1.12 : 0.92;
+  let step = 0;
+
+  const playChord = () => {
+    if (!melodyCtx) return;
+    const now = melodyCtx.currentTime;
+    const chord = chords[step % chords.length];
+    chord.forEach((freq, idx) => {
+      const osc = melodyCtx.createOscillator();
+      const gain = melodyCtx.createGain();
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq * pitchShift, now + idx * 0.09);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.22 / chord.length, now + idx * 0.09 + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + 2.15);
+    });
+    step += 1;
+  };
+
+  playChord();
+  melodyTimer = setInterval(playChord, 2100);
+}
+
+function pickGenderVoice(lang) {
+  const voices = window.speechSynthesis?.getVoices?.() || [];
+  if (!voices.length) return null;
+  const langPrefix = lang === 'bn' ? 'bn' : lang.split('-')[0];
+  const matching = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(langPrefix));
+  const pool = matching.length ? matching : voices;
+  const hints = selectedVoiceGender === 'female'
+    ? ['female', 'woman', 'zira', 'samantha', 'priya', 'heera', 'google हिन्दी', 'google বাংলা']
+    : ['male', 'man', 'david', 'rishi', 'prabhat', 'alex'];
+  return pool.find((v) => hints.some((h) => String(v.name || '').toLowerCase().includes(h))) || pool[0];
+}
+
+function stopActiveVoice() {
+  stopMelodyBed();
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch (_) {}
+    activeAudioEl = null;
+  }
+  try {
+    window.speechSynthesis?.cancel();
+  } catch (_) {}
+}
+
+function playSongWithMelody(text, lang = 'bn', onDone = null) {
   stopActiveVoice();
-  const clean = String(text || '').replace(/[#*`_~]/g, '').slice(0, 500);
-  if (!clean) return;
+  const clean = String(text || '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\b(verse|chorus|bridge|tempo|bpm|chord|sargam)\s*\d*[:\-]?/gi, '')
+    .replace(/[#*`_~]/g, '')
+    .trim()
+    .slice(0, 600);
+  if (!clean || !('speechSynthesis' in window)) {
+    if (typeof onDone === 'function') onDone();
+    return;
+  }
+
+  startMelodyBed(selectedVoiceGender);
   const utter = new SpeechSynthesisUtterance(clean);
+  const voice = pickGenderVoice(lang);
+  if (voice) utter.voice = voice;
   utter.lang = lang === 'bn' ? 'bn-BD' : lang;
-  utter.rate = 0.98;
+  utter.pitch = selectedVoiceGender === 'female' ? 1.18 : 0.84;
+  utter.rate = 0.88;
+  utter.onend = () => {
+    stopMelodyBed();
+    if (typeof onDone === 'function') onDone();
+  };
+  utter.onerror = () => {
+    stopMelodyBed();
+    if (typeof onDone === 'function') onDone();
+  };
   window.speechSynthesis.speak(utter);
 }
 
+function playNaturalVoiceFallback(text, lang = 'bn') {
+  playSongWithMelody(text, lang);
+}
 
 
 async function fetchAiAudioReply(text, lang, wantSong = false) {
