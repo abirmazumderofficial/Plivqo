@@ -1126,13 +1126,11 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
     </section>
 
     <!-- Horizontal Scrollable Tabs -->
-    <div class="tabs-wrap">
-      <nav class="tabs" id="profileTabs" aria-label="Profile sections">
-        <a href="home.html" class="tab-btn active" data-tab="home" aria-current="page" data-i18n="home">Home</a>
-        <a href="mini-videos.html" class="tab-btn" data-tab="mini-video" data-i18n="miniVideo">Mini Video</a>
-        <a href="live-videos.html" class="tab-btn" data-tab="live" data-i18n="live">Live</a>
-        <a href="post.html" class="tab-btn" data-tab="post" data-i18n="post">Post</a>
-      </nav>
+    <div class="tabs" id="profileTabs" role="tablist" aria-label="Profile sections">
+        <a href="post.html" class="tab-btn active" role="tab" aria-selected="true" data-tab="post" aria-current="page" data-i18n="post">Post</a>
+        <a href="mini-videos.html" class="tab-btn" role="tab" aria-selected="false" data-tab="mini-video" data-i18n="miniVideo">Mini Video</a>
+        <a href="highlights.html" class="tab-btn" role="tab" aria-selected="false" data-tab="highlight" data-i18n="highlight">Highlight</a>
+        <a href="profile-info.html" class="tab-btn" role="tab" aria-selected="false" data-tab="about" data-i18n="about">About</a>
     </div>
 
     <!-- Full-Card Posts Feed (shown on Post tab, synced with post.html) -->
