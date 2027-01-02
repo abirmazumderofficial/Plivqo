@@ -2531,7 +2531,7 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
           e.preventDefault();
           return;
         }
-        const tabName = normalizeTabName(link.dataset.tab || 'home');
+        const tabName = normalizeTabName(link.dataset.tab || 'post');
         const href = link.getAttribute('href');
         setActiveTabUI(tabName);
 
