@@ -1196,6 +1196,75 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
       </div>
     </div>
   </div>
+  <!-- Profile Create Sheet -->
+  <div class="create-sheet-backdrop" id="createSheetBackdrop" role="dialog" aria-modal="true" aria-label="Create">
+    <div class="create-sheet" id="createSheet">
+      <div class="sheet-handle"></div>
+      <div class="create-sheet-head">
+        <div>
+          <div class="create-sheet-title" data-i18n="create">Create</div>
+          <div class="create-sheet-sub" data-i18n="createSheetSub">Choose what you want to open</div>
+        </div>
+        <button type="button" class="icon-btn" id="closeCreateSheetBtn" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <a href="create-mini-video.html" class="create-sheet-item">
+        <span class="create-sheet-left">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+            <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+          </svg>
+          <span>
+            <span class="create-sheet-label" data-i18n="miniVideo">Mini Video</span>
+            <span class="create-sheet-desc" data-i18n="miniVideoDesc">Record or upload a short video</span>
+          </span>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
+
+      <a href="create-live-video.html" class="create-sheet-item">
+        <span class="create-sheet-left">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
+            <path d="M8.5 8.5a5 5 0 0 0 0 7"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M5.7 5.7a9 9 0 0 0 0 12.6"></path>
+            <path d="M18.3 5.7a9 9 0 0 1 0 12.6"></path>
+          </svg>
+          <span>
+            <span class="create-sheet-label" data-i18n="live">Live</span>
+            <span class="create-sheet-desc" data-i18n="liveDesc">Start a live video stream</span>
+          </span>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
+
+      <a href="create-post.html" class="create-sheet-item">
+        <span class="create-sheet-left">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>
+            <span class="create-sheet-label" data-i18n="post">Post</span>
+            <span class="create-sheet-desc" data-i18n="postDesc">Share photos or text updates</span>
+          </span>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
+    </div>
+  </div>
   <!-- Comment Bottom Sheet -->
   <div class="comment-sheet-backdrop" id="commentSheet" role="dialog" aria-modal="true" aria-label="Comments">
     <div class="comment-sheet">
