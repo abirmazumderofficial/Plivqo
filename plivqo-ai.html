@@ -1285,6 +1285,7 @@
             id,
             role: m.role,
             content: m.content,
+            audioUrl: typeof m.audioUrl === 'string' ? m.audioUrl : '',
             format: m.format === 'text-code' ? 'text-code' : 'text',
             reacted: Boolean(m.reacted),
             provider: m.provider || 'plivqo',
