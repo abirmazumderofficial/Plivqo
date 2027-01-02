@@ -152,15 +152,21 @@ function stripThinkTags(text = '') {
   return String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
-function parseDataUrl(dataUrl = '') {
-  const match = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+function parseDataUrl(dataUrl = '', expectedPrefix = 'image/') {
+  const raw = String(dataUrl || '').trim();
+  const match = raw.match(/^data:([a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
   if (!match) return null;
+  if (expectedPrefix && !match[1].toLowerCase().startsWith(expectedPrefix.toLowerCase())) {
+    return null;
+  }
   return { mimeType: match[1], base64: match[2] };
 }
 
 function detectMediaIntent(prompt = '', requestedMode = '', hasImageInput = false) {
   const mode = String(requestedMode || '').toLowerCase().trim();
-  if (mode === 'video' || mode === 'image' || mode === 'audio' || mode === 'vision') return mode;
+  if (mode === 'video' || mode === 'image' || mode === 'audio' || mode === 'vision' || mode === 'stt' || mode === 'tts') {
+    return mode;
+  }
   if (hasImageInput) return 'vision';
 
   const p = String(prompt || '').toLowerCase();
@@ -259,6 +265,8 @@ async function handler(req, res) {
   const selfHostedKey = String(process.env.SELF_HOSTED_AI_KEY || '').trim();
   const audioApiUrl = String(process.env.AUDIO_API_URL || '').trim();
   const audioApiKey = String(process.env.AUDIO_API_KEY || '').trim();
+  const ttsApiUrl = String(process.env.TTS_API_URL || audioApiUrl || '').trim();
+  const ttsApiKey = String(process.env.TTS_API_KEY || audioApiKey || '').trim();
   const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
   const groqKey = String(process.env.GROQ_API_KEY || '').trim();
   const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
@@ -272,11 +280,12 @@ async function handler(req, res) {
       service: 'plivqo-ai',
       timestamp: new Date().toISOString(),
       supportedLanguages: SUPPORTED_LANGS,
-      features: ['text', 'vision', 'image', 'video', 'audio_hook', 'sse_stream', 'prompt_enhancer'],
+      features: ['text', 'vision', 'image', 'video', 'stt', 'tts', 'song', 'sse_stream', 'prompt_enhancer'],
       configured: {
         self_hosted: Boolean(selfHostedUrl),
         self_hosted_key: Boolean(selfHostedKey),
         audio_api: Boolean(audioApiUrl),
+        tts_api: Boolean(ttsApiUrl),
         gemini: Boolean(geminiKey),
         groq: Boolean(groqKey),
         openrouter: Boolean(openrouterKey),
@@ -288,7 +297,8 @@ async function handler(req, res) {
         vision: ['gemini'],
         image: ['pollinations', 'fal'],
         video: ['fal'],
-        audio: ['audio_api']
+        stt: ['groq_whisper', 'gemini_audio'],
+        tts: ['tts_api', 'audio_api']
       }
     });
   }
@@ -301,7 +311,12 @@ async function handler(req, res) {
   try {
     const body = parseBody(req);
     const {
+      action = '',
       messages = [],
+      text = '',
+      audioDataUrl = '',
+      audioBase64 = '',
+      audioMimeType = 'audio/webm',
       lang: rawLang = 'en',
       langLabel: rawLangLabel,
       tone = 'witty',
@@ -316,9 +331,124 @@ async function handler(req, res) {
       systemInstruction: extraInstruction = ''
     } = body;
 
+    const normalizedAction = String(action || requestedMode || '').toLowerCase().trim();
     const safeTone = tone === 'serious' ? 'serious' : 'witty';
     const user = sanitizeUser(rawUser);
     const ownerContext = sanitizeOwnerContext(rawOwnerContext);
+
+    async function callAudioApi(prompt, lang, mode = 'voice') {
+      const targetUrl = mode === 'voice' ? ttsApiUrl : audioApiUrl;
+      const targetKey = mode === 'voice' ? ttsApiKey : audioApiKey;
+      if (!targetUrl) throw new Error('Audio/TTS API URL missing');
+      const headers = { 'Content-Type': 'application/json' };
+      if (targetKey) headers.Authorization = `Bearer ${targetKey}`;
+      const r = await fetchWithTimeout(targetUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ prompt, text: prompt, lang, mode })
+      }, MEDIA_TIMEOUT_MS);
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data?.error || `Audio HTTP ${r.status}`);
+      const mediaUrl = String(data?.audioUrl || data?.url || '').trim();
+      if (!mediaUrl) throw new Error('Empty audio URL');
+      return {
+        type: 'audio',
+        audioUrl: mediaUrl,
+        mediaUrl,
+        reply: mode === 'song' ? `🎵 [Listen Generated Song](${mediaUrl})` : `[Listen Voice Reply](${mediaUrl})`,
+        provider: 'audio_api',
+        model: data?.model || 'custom-audio',
+        lang
+      };
+    }
+
+    async function transcribeAudio(lang) {
+      const parsedAudio = parseDataUrl(audioDataUrl, 'audio/') || (
+        audioBase64
+          ? { mimeType: String(audioMimeType || 'audio/webm'), base64: String(audioBase64).trim() }
+          : null
+      );
+      if (!parsedAudio?.base64) {
+        throw new Error('Audio data is required for STT');
+      }
+
+      const audioBuffer = Buffer.from(parsedAudio.base64, 'base64');
+
+      // 1. Groq Whisper (যদি GROQ_API_KEY থাকে)
+      if (groqKey) {
+        try {
+          const form = new FormData();
+          const ext = parsedAudio.mimeType.includes('mp4') ? 'm4a' : 'webm';
+          const blob = new Blob([audioBuffer], { type: parsedAudio.mimeType || 'audio/webm' });
+          form.append('file', blob, `voice.${ext}`);
+          form.append('model', 'whisper-large-v3-turbo');
+          if (lang && SUPPORTED_LANGS[lang]) form.append('language', lang);
+
+          const r = await fetchWithTimeout('https://api.groq.com/openai/v1/audio/transcriptions', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${groqKey}` },
+            body: form
+          }, MEDIA_TIMEOUT_MS);
+          const data = await r.json().catch(() => ({}));
+          if (r.ok && String(data?.text || '').trim()) {
+            return { text: String(data.text).trim(), provider: 'groq_whisper', lang };
+          }
+        } catch (_) {}
+      }
+
+      // 2. Gemini Multimodal Audio fallback
+      if (geminiKey) {
+        for (const model of GEMINI_FALLBACK_MODELS) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+            const r = await fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { text: `Transcribe this voice note accurately in ${SUPPORTED_LANGS[lang] || lang}. Return only the transcript.` },
+                    { inlineData: { mimeType: parsedAudio.mimeType || 'audio/webm', data: parsedAudio.base64 } }
+                  ]
+                }]
+              })
+            }, MEDIA_TIMEOUT_MS);
+            const data = await r.json().catch(() => ({}));
+            const transcript = stripThinkTags(data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '');
+            if (r.ok && transcript) {
+              return { text: transcript, provider: 'gemini_audio', model, lang };
+            }
+          } catch (_) {}
+        }
+      }
+
+      throw new Error('STT failed');
+    }
+
+    // Unified STT action
+    if (normalizedAction === 'stt') {
+      const lang = normalizeLangCode(rawLang);
+      const out = await transcribeAudio(lang);
+      return res.status(200).json({
+        ok: true,
+        ...out,
+        elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
+      });
+    }
+
+    // Unified TTS action
+    if (normalizedAction === 'tts') {
+      const lang = normalizeLangCode(detectTextLang(text) || rawLang);
+      const cleanText = String(text || '').trim().slice(0, 1500);
+      if (!cleanText) return res.status(400).json({ error: 'Text is required for TTS' });
+      const out = await callAudioApi(cleanText, lang, requestedMode === 'song' ? 'song' : 'voice');
+      return res.status(200).json({
+        ok: true,
+        ...out,
+        elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
+      });
+    }
 
     const cleanMessages = Array.isArray(messages)
       ? messages
@@ -339,7 +469,7 @@ async function handler(req, res) {
       ? rawLangLabel.trim()
       : SUPPORTED_LANGS[lang];
 
-    const parsedImage = parseDataUrl(imageData);
+    const parsedImage = parseDataUrl(imageData, 'image/');
     const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode, Boolean(parsedImage));
     const isSongIntent = mediaIntent === 'audio' || String(requestedMode).toLowerCase() === 'song';
 
@@ -472,30 +602,6 @@ async function handler(req, res) {
       };
     }
 
-    async function callAudioApi(prompt) {
-      if (!audioApiUrl) throw new Error('AUDIO_API_URL missing');
-      const headers = { 'Content-Type': 'application/json' };
-      if (audioApiKey) headers.Authorization = `Bearer ${audioApiKey}`;
-      const r = await fetchWithTimeout(audioApiUrl, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ prompt, lang, mode: isSongIntent ? 'song' : 'voice' })
-      }, MEDIA_TIMEOUT_MS);
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data?.error || `Audio HTTP ${r.status}`);
-      const mediaUrl = String(data?.audioUrl || data?.url || '').trim();
-      if (!mediaUrl) throw new Error('Empty audio URL');
-      return {
-        type: 'audio',
-        audioUrl: mediaUrl,
-        mediaUrl,
-        reply: `🎵 [Listen Generated Song](${mediaUrl})`,
-        provider: 'audio_api',
-        model: data?.model || 'custom-audio',
-        lang
-      };
-    }
-
     if (mediaIntent === 'image') {
       const mediaErrors = {};
       const imgOrder = provider === 'fal' ? ['fal', 'pollinations'] : ['pollinations', 'fal'];
@@ -533,7 +639,7 @@ async function handler(req, res) {
     let generatedAudio = null;
     if (mediaIntent === 'audio' && audioApiUrl) {
       try {
-        generatedAudio = await callAudioApi(latestUserPrompt);
+        generatedAudio = await callAudioApi(latestUserPrompt, lang, isSongIntent ? 'song' : 'voice');
       } catch (_) {
         generatedAudio = null;
       }
