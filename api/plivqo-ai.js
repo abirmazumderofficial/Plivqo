@@ -1,8 +1,8 @@
 // api/plivqo-ai.js
 
-const TIMEOUT_MS = 12000;
-const SELF_HOSTED_TIMEOUT_MS = 18000;
-const MEDIA_TIMEOUT_MS = 28000;
+const TIMEOUT_MS = 7500;
+const SELF_HOSTED_TIMEOUT_MS = 3500;
+const MEDIA_TIMEOUT_MS = 25000;
 
 const SUPPORTED_LANGS = {
   en: 'English',
@@ -36,8 +36,8 @@ const GEMINI_FALLBACK_MODELS = [
 ];
 
 const GROQ_FALLBACK_MODELS = [
-  'llama-3.3-70b-versatile',
   'llama-3.1-8b-instant',
+  'llama-3.3-70b-versatile',
   'qwen/qwen3-32b'
 ];
 
@@ -165,25 +165,24 @@ function detectMediaIntent(prompt = '', requestedMode = '') {
 function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
   const isRtl = RTL_LANGS.has(lang);
   const toneInstruction = tone === 'serious'
-    ? 'Keep the tone clear, accurate, calm, and well-structured.'
-    : 'Keep the tone smart, natural, helpful, and conversational without forced templates.';
+    ? 'Keep the tone clear, accurate, calm, and concise.'
+    : 'Keep the tone smart, natural, helpful, and concise without filler.';
 
   const mirrorInstruction = mirrorUserLanguage
-    ? `Always reply in the exact language of the user's latest message (supporting ${Object.keys(SUPPORTED_LANGS).join(', ')}); fallback to ${langLabel} (${lang}) only if ambiguous.`
+    ? `Reply in the exact language of the user's latest message (${Object.keys(SUPPORTED_LANGS).join(', ')}); fallback to ${langLabel} (${lang}).`
     : `Reply naturally in ${langLabel} (${lang}).`;
 
   const dirInstruction = isRtl
-    ? 'Format RTL text cleanly without broken punctuation.'
+    ? 'Format RTL text cleanly.'
     : 'Use clean Markdown and code blocks when helpful.';
 
   const ownerNote =
-    `Plivqo owner/admin reference (use ONLY if asked about founder, CEO, admin, owner, parents, study, or location): ` +
-    `${ownerContext.name} (${ownerContext.role}), Father: ${ownerContext.father}, Mother: ${ownerContext.mother}, ` +
-    `Location: ${ownerContext.city}, ${ownerContext.country}, Study: ${ownerContext.study}.`;
+    `Owner ref (only if asked): ${ownerContext.name} (${ownerContext.role}), Father: ${ownerContext.father}, ` +
+    `Mother: ${ownerContext.mother}, Location: ${ownerContext.city}, ${ownerContext.country}, Study: ${ownerContext.study}.`;
 
   const parts = [
-    'You are Plivqo AI, a smart, accurate, and versatile assistant inside the Plivqo app. Answer any question directly—general knowledge, coding, math, writing, casual chat, or personal questions.',
-    `Active user display name: ${user.name}.`,
+    'You are Plivqo AI inside the Plivqo app. Be direct, accurate, and fast.',
+    `User: ${user.name}.`,
     toneInstruction,
     mirrorInstruction,
     dirInstruction,
@@ -191,7 +190,7 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
   ];
 
   if (typeof extraInstruction === 'string' && extraInstruction.trim()) {
-    parts.push(extraInstruction.trim().slice(0, 1200));
+    parts.push(extraInstruction.trim().slice(0, 800));
   }
   return parts.join(' ');
 }
@@ -223,6 +222,7 @@ async function handler(req, res) {
       supportedLanguages: SUPPORTED_LANGS,
       configured: {
         self_hosted: Boolean(selfHostedUrl),
+        self_hosted_key: Boolean(selfHostedKey),
         gemini: Boolean(geminiKey),
         groq: Boolean(groqKey),
         openrouter: Boolean(openrouterKey),
@@ -230,7 +230,7 @@ async function handler(req, res) {
         fal: Boolean(falKey)
       },
       providers: {
-        text: ['self_hosted', 'gemini', 'groq', 'openrouter'],
+        text: ['groq', 'gemini', 'self_hosted', 'openrouter'],
         image: ['pollinations', 'fal'],
         video: ['fal']
       }
@@ -269,9 +269,9 @@ async function handler(req, res) {
     const cleanMessages = Array.isArray(messages)
       ? messages
           .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-          .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 6000) }))
+          .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 4000) }))
           .filter((m) => m.content.length > 0)
-          .slice(-16)
+          .slice(-6)
       : [];
 
     if (!cleanMessages.length) {
@@ -463,7 +463,7 @@ async function handler(req, res) {
         : {
             model,
             temperature: safeTone === 'serious' ? 0.3 : 0.65,
-            max_tokens: 2048,
+            max_tokens: 1024,
             messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
           };
 
@@ -502,7 +502,7 @@ async function handler(req, res) {
               contents,
               generationConfig: {
                 temperature: safeTone === 'serious' ? 0.3 : 0.65,
-                maxOutputTokens: 2048
+                maxOutputTokens: 1024
               }
             })
           }, TIMEOUT_MS);
@@ -542,7 +542,7 @@ async function handler(req, res) {
             body: JSON.stringify({
               model,
               temperature: safeTone === 'serious' ? 0.3 : 0.65,
-              max_tokens: 2048,
+              max_tokens: 1024,
               messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
             })
           }, TIMEOUT_MS);
@@ -585,7 +585,7 @@ async function handler(req, res) {
             body: JSON.stringify({
               model,
               temperature: safeTone === 'serious' ? 0.3 : 0.65,
-              max_tokens: 2048,
+              max_tokens: 1024,
               messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
             })
           }, TIMEOUT_MS);
@@ -621,9 +621,13 @@ async function handler(req, res) {
     if (safeProvider === 'groq') return finalize(await callGroq());
     if (safeProvider === 'openrouter') return finalize(await callOpenRouter());
 
-    const order = safeProvider === 'fast'
-      ? ['self_hosted', 'groq', 'openrouter', 'gemini']
-      : ['self_hosted', 'gemini', 'groq', 'openrouter'];
+    const order = selfHostedUrl
+      ? (safeProvider === 'fast'
+          ? ['self_hosted', 'groq', 'openrouter', 'gemini']
+          : ['groq', 'self_hosted', 'gemini', 'openrouter'])
+      : (safeProvider === 'fast'
+          ? ['groq', 'gemini', 'openrouter']
+          : ['groq', 'gemini', 'openrouter']);
 
     const callers = {
       self_hosted: callSelfHosted,
