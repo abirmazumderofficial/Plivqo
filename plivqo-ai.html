@@ -377,7 +377,6 @@
       border-bottom-right-radius: 6px;
     }
 
-    /* Text code card for AI replies when user requests code */
     .text-code-card {
       width: min(680px, 82vw);
       border-radius: 14px;
@@ -426,7 +425,6 @@
       -webkit-user-select: text;
     }
 
-    /* Heart reaction badge (white / system default) */
     .heart-badge {
       position: absolute;
       bottom: -9px;
@@ -658,7 +656,7 @@
       position: absolute;
       top: calc(100% + 2px);
       right: 14px;
-      min-width: 260px;
+      min-width: 240px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -813,8 +811,6 @@
         <button type="button" class="popover-item" id="translateBnBtn" role="menuitem">Translate chat → বাংলা (bn)</button>
         <button type="button" class="popover-item" id="translateEnBtn" role="menuitem">Translate chat → English (en)</button>
         <button type="button" class="popover-item" id="exportChatBtn" role="menuitem">Export chat JSON</button>
-        <button type="button" class="popover-item" id="syncMediaBtn" role="menuitem">Backup to /api/media</button>
-        <button type="button" class="popover-item" id="restoreMediaBtn" role="menuitem">Restore from cloud backup</button>
         <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
       </div>
     </div>
@@ -834,7 +830,7 @@
         study: 'Dhaka Central University (B.Sc. Honours in Chemistry)'
       });
 
-      // 10-language dictionary (function-only, no UI selector)
+      // 10-language dictionary
       const LANGS = Object.freeze({
         en: 'English',
         bn: 'বাংলা',
@@ -914,10 +910,8 @@
       const CHAT_STORAGE_PREFIX = 'plivqo_ai_messages_v2:';
       const LEGACY_CHAT_PREFIX = 'plivqo_ai_messages_v1:';
       const CLEARED_FLAG_PREFIX = 'plivqo_ai_cleared_v1:';
-      const BACKUP_META_PREFIX = 'plivqo_ai_media_backup_v1:';
       const TRANSLATION_CACHE_PREFIX = 'plivqo_ai_tr_cache_v1:';
       const MAX_STORED_MESSAGES = 500;
-      const MEDIA_ENDPOINT = '/api/media';
       let providerMode = 'auto';
 
       const topLogoImg = document.getElementById('topLogoImg');
@@ -963,7 +957,7 @@
         return match ? match[1].trim() : raw;
       }
 
-      // 10-language translation suite (function-driven)
+      // 10-language translation suite
       function getSupportedLanguages() {
         return { ...LANGS };
       }
@@ -1008,7 +1002,7 @@
         const code = normalizeCode(targetLang);
         return [
           `Translate the following text accurately into ${LANGS[code]} (${code}).`,
-          'Preserve names, code blocks, URLs, and tone. Return only the translated text.',
+          'Preserve names, code blocks, URLs, emojis, and tone. Return only the translated text.',
           '---',
           String(text || '')
         ].join('\n');
@@ -1067,6 +1061,9 @@
         return { ...msg, targetLang: code, translatedContent };
       }
 
+      let messages = [];
+      let isTyping = false;
+
       window.PlivqoTranslate = {
         translateText,
         translateBatch,
@@ -1082,7 +1079,7 @@
           if (!messages.length) return [];
           const translatedList = await translateBatch(messages.map((m) => m.content), code);
           messages = messages.map((m, idx) => ({ ...m, content: translatedList[idx] || m.content }));
-          persistMessages(true);
+          persistMessages();
           render();
           renderDrawer();
           return messages;
@@ -1114,7 +1111,6 @@
       const chatStorageKey = `${CHAT_STORAGE_PREFIX}${userScope}`;
       const legacyChatKey = `${LEGACY_CHAT_PREFIX}${userScope}`;
       const clearedFlagKey = `${CLEARED_FLAG_PREFIX}${userScope}`;
-      const backupMetaKey = `${BACKUP_META_PREFIX}${userScope}`;
 
       function openIdb() {
         return new Promise((resolve) => {
@@ -1168,28 +1164,6 @@
         });
       }
 
-      function readWindowNameBackup() {
-        try {
-          if (!window.name || !window.name.startsWith('PLIVQO_AI_BACKUP:')) return null;
-          const json = decodeURIComponent(window.name.slice('PLIVQO_AI_BACKUP:'.length));
-          const parsed = JSON.parse(json);
-          if (parsed && parsed.scope === userScope) return parsed;
-        } catch (_) {}
-        return null;
-      }
-
-      function writeWindowNameBackup(list, cleared) {
-        try {
-          const payload = JSON.stringify({
-            scope: userScope,
-            cleared: Boolean(cleared),
-            messages: cleared ? [] : sanitizeMessages(list).slice(-MAX_STORED_MESSAGES)
-          });
-          const encoded = 'PLIVQO_AI_BACKUP:' + encodeURIComponent(payload);
-          if (encoded.length < 1800000) window.name = encoded;
-        } catch (_) {}
-      }
-
       function sanitizeMessages(rawList) {
         if (!Array.isArray(rawList)) return [];
         const seen = new Set();
@@ -1226,7 +1200,12 @@
       }
 
       function loadLocalMessages() {
-        const candidates = [chatStorageKey, legacyChatKey, `${CHAT_STORAGE_PREFIX}guest`, `${LEGACY_CHAT_PREFIX}guest`];
+        try {
+          if (localStorage.getItem(clearedFlagKey) === '1' || sessionStorage.getItem(clearedFlagKey) === '1') {
+            return [];
+          }
+        } catch (_) {}
+        const candidates = [chatStorageKey, legacyChatKey];
         let merged = [];
         for (const key of candidates) {
           try {
@@ -1235,14 +1214,28 @@
             merged = mergeMessages(merged, JSON.parse(raw));
           } catch (_) {}
         }
-        const winBackup = readWindowNameBackup();
-        if (winBackup && !winBackup.cleared && Array.isArray(winBackup.messages)) {
-          merged = mergeMessages(merged, winBackup.messages);
-        }
         return merged;
       }
 
+      // Fix: Dedicated home/address detection (no overlap with owner/CEO question)
+      function isHomeQuestion(text) {
+        const s = String(text || '').toLowerCase().trim();
+        if (!s) return false;
+        const patterns = [
+          'বাড়ি কই', 'বাড়ি কই', 'বাড়ি কোথায়', 'বাড়ি কোথায়', 'বাড়ি কোথায়', 'বাড়ি কোথায়',
+          'তোমার বাড়ি', 'তোমার বাড়ি', 'বাসা কোথায়', 'বাসা কই', 'ঠিকানা কি', 'ঠিকানা কী',
+          'where is your home', 'where do you live', 'your address', 'hometown', 'where are you from',
+          'कहाँ रहते हो', 'घर कहाँ', 'أين بيتك', 'donde vives', 'où habites'
+        ];
+        return patterns.some((p) => s.includes(p));
+      }
+
+      function buildHomeAnswer() {
+        return 'আপনার মনে 😌';
+      }
+
       function isOwnerQuestion(text) {
+        if (isHomeQuestion(text)) return false;
         const s = String(text || '').toLowerCase();
         return [
           'ceo', 'founder', 'admin', 'owner', 'who made', 'who built', 'who created',
@@ -1271,47 +1264,17 @@
         ].join('\n');
       }
 
-      async function backupMessagesToMedia(list) {
-        if (!Array.isArray(list) || !list.length) return null;
-        try {
-          const payload = JSON.stringify({
-            userScope,
-            owner: PLIVQO_OWNER_PROFILE,
-            exportedAt: Date.now(),
-            messages: list.slice(-MAX_STORED_MESSAGES)
-          });
-          const blob = new Blob([payload], { type: 'application/json' });
-          const file = new File([blob], `plivqo_chat_${userScope}.json`, { type: 'application/json' });
-          const fd = new FormData();
-          fd.append('file', file);
-          fd.append('type', 'file');
-          fd.append('purpose', 'chat_backup');
-          fd.append('provider', 'auto');
-
-          const res = await fetch(MEDIA_ENDPOINT, { method: 'POST', body: fd });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data?.url) {
-            const meta = { url: data.url, provider: data.provider || 'media', updatedAt: Date.now() };
-            try { localStorage.setItem(backupMetaKey, JSON.stringify(meta)); } catch (_) {}
-            await idbSet(backupMetaKey, meta);
-            return meta;
-          }
-        } catch (_) {}
+      function buildHumanReply(text, lang) {
+        const s = String(text || '').toLowerCase().trim();
+        const isBn = normalizeCode(lang) === 'bn' || /[\u0980-\u09FF]/.test(s);
+        const greetings = ['hi', 'hello', 'hey', 'হাই', 'হ্যালো', 'সালাম', 'আসসালামু আলাইকুম'];
+        if (greetings.some((g) => s === g || s.startsWith(g + ' '))) {
+          return isBn ? 'হাই! কেমন আছেন আজ? 😊' : 'Hey there! How are you doing today? 😊';
+        }
+        if (['কেমন আছো', 'কেমন আছেন', 'how are you', 'sup', 'what\'s up'].some((q) => s.includes(q))) {
+          return isBn ? 'একদম ফিট, আপনার সাথে কথা বলে আরও ভালো লাগছে 😄 আপনি কেমন আছেন?' : 'Doing great, even better chatting with you 😄 How about you?';
+        }
         return null;
-      }
-
-      async function restoreFromMediaBackup() {
-        let meta = null;
-        try { meta = JSON.parse(localStorage.getItem(backupMetaKey) || 'null'); } catch (_) {}
-        if (!meta?.url) meta = await idbGet(backupMetaKey);
-        if (!meta?.url) return null;
-        try {
-          const res = await fetch(meta.url, { cache: 'no-store' });
-          if (!res.ok) return null;
-          const data = await res.json();
-          const list = sanitizeMessages(data?.messages || data);
-          return list.length ? list : null;
-        } catch (_) { return null; }
       }
 
       function detectTone(text) {
@@ -1354,23 +1317,17 @@
       const translateBnBtn = document.getElementById('translateBnBtn');
       const translateEnBtn = document.getElementById('translateEnBtn');
       const exportChatBtn = document.getElementById('exportChatBtn');
-      const syncMediaBtn = document.getElementById('syncMediaBtn');
-      const restoreMediaBtn = document.getElementById('restoreMediaBtn');
       const clearAllBtn = document.getElementById('clearAllBtn');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
-
-      let messages = [];
-      let isTyping = false;
-      let backupTimer = null;
 
       function firstLineSnippet(text) {
         const line = String(text || '').replace(/\*\*/g, '').split(/\r?\n/)[0].trim();
         return line.length > 68 ? line.slice(0, 68) + '…' : (line || 'Message');
       }
 
-      function persistMessages(triggerCloudBackup = false) {
+      function persistMessages() {
         const trimmed = sanitizeMessages(messages);
         try {
           if (trimmed.length) {
@@ -1387,29 +1344,15 @@
               snippet: firstLineSnippet(m.content)
             }));
             localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
-            writeWindowNameBackup(trimmed, false);
           } else {
             localStorage.removeItem(chatStorageKey);
             localStorage.removeItem(legacyChatKey);
             localStorage.removeItem(SAVED_LINES_KEY);
             sessionStorage.removeItem(chatStorageKey);
-            writeWindowNameBackup([], true);
           }
         } catch (_) {}
 
         idbSet(chatStorageKey, trimmed);
-
-        if (triggerCloudBackup && trimmed.length) {
-          clearTimeout(backupTimer);
-          backupTimer = setTimeout(() => {
-            backupMessagesToMedia(trimmed).then((meta) => {
-              if (meta?.url && statusSub) {
-                statusSub.textContent = 'Active now • Backed up';
-                setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
-              }
-            });
-          }, 900);
-        }
       }
 
       function escapeHtml(s) {
@@ -1437,7 +1380,7 @@
         } else {
           playSound(reactionUndoSound);
         }
-        persistMessages(false);
+        persistMessages();
         render();
       }
 
@@ -1592,30 +1535,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      syncMediaBtn.addEventListener('click', async () => {
-        drawerPopover.classList.remove('open');
-        statusSub.textContent = 'Backing up...';
-        const meta = await backupMessagesToMedia(messages);
-        statusSub.textContent = meta?.url ? 'Backed up to media' : 'Backup unavailable';
-        setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
-      });
-
-      restoreMediaBtn.addEventListener('click', async () => {
-        drawerPopover.classList.remove('open');
-        statusSub.textContent = 'Restoring...';
-        const restored = await restoreFromMediaBackup();
-        if (restored?.length) {
-          messages = mergeMessages(messages, restored);
-          persistMessages(false);
-          render();
-          renderDrawer();
-          statusSub.textContent = 'Restored & merged';
-        } else {
-          statusSub.textContent = 'No backup found';
-        }
-        setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
-      });
-
       clearAllBtn.addEventListener('click', async () => {
         messages = [];
         try {
@@ -1624,12 +1543,9 @@
           localStorage.removeItem(chatStorageKey);
           localStorage.removeItem(legacyChatKey);
           localStorage.removeItem(SAVED_LINES_KEY);
-          localStorage.removeItem(backupMetaKey);
           sessionStorage.removeItem(chatStorageKey);
-          writeWindowNameBackup([], true);
         } catch (_) {}
         await idbDelete(chatStorageKey);
-        await idbDelete(backupMetaKey);
         drawerPopover.classList.remove('open');
         render();
         renderDrawer();
@@ -1810,7 +1726,7 @@
         const wantTextCode = isTextCodeRequest(text);
         const userTs = Date.now();
         messages.push({ id: `msg-${userTs}-u`, role: 'user', content: text, format: 'text', reacted: false, createdAt: userTs });
-        persistMessages(false);
+        persistMessages();
 
         promptInput.value = '';
         promptInput.style.height = 'auto';
@@ -1826,6 +1742,25 @@
         const tone = detectTone(text);
 
         try {
+          if (isHomeQuestion(text)) {
+            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+            const aiTs = Date.now();
+            const replyText = buildHomeAnswer();
+            messages.push({
+              id: `msg-${aiTs}-a`,
+              role: 'assistant',
+              content: wantTextCode ? stripCodeFences(replyText) : replyText,
+              format: wantTextCode ? 'text-code' : 'text',
+              reacted: false,
+              provider: 'home-flirt',
+              elapsedSec: clientSec,
+              createdAt: aiTs
+            });
+            persistMessages();
+            playSound(receiveSound);
+            return;
+          }
+
           if (isOwnerQuestion(text)) {
             const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
             const aiTs = Date.now();
@@ -1840,7 +1775,26 @@
               elapsedSec: clientSec,
               createdAt: aiTs
             });
-            persistMessages(true);
+            persistMessages();
+            playSound(receiveSound);
+            return;
+          }
+
+          const humanReply = buildHumanReply(text, lang);
+          if (humanReply) {
+            const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+            const aiTs = Date.now();
+            messages.push({
+              id: `msg-${aiTs}-a`,
+              role: 'assistant',
+              content: wantTextCode ? stripCodeFences(humanReply) : humanReply,
+              format: wantTextCode ? 'text-code' : 'text',
+              reacted: false,
+              provider: 'human-reply',
+              elapsedSec: clientSec,
+              createdAt: aiTs
+            });
+            persistMessages();
             playSound(receiveSound);
             return;
           }
@@ -1875,7 +1829,7 @@
             elapsedSec: typeof data.elapsedSec === 'number' ? data.elapsedSec : clientSec,
             createdAt: aiTs
           });
-          persistMessages(true);
+          persistMessages();
           playSound(receiveSound);
         } catch (err) {
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
@@ -1890,7 +1844,7 @@
             elapsedSec: clientSec,
             createdAt: errTs
           });
-          persistMessages(false);
+          persistMessages();
           playSound(receiveSound);
         } finally {
           isTyping = false;
@@ -1906,12 +1860,12 @@
       })();
 
       const localMsgs = loadLocalMessages();
-      const idbMsgs = sanitizeMessages(await idbGet(chatStorageKey));
+      const idbMsgs = wasCleared ? [] : sanitizeMessages(await idbGet(chatStorageKey));
       const hydrated = mergeMessages(localMsgs, idbMsgs);
 
       if (hydrated.length) {
         messages = hydrated;
-        persistMessages(false);
+        persistMessages();
       } else if (!wasCleared) {
         messages = [{
           id: 'msg-0',
@@ -1923,10 +1877,10 @@
           elapsedSec: 0,
           createdAt: Date.now()
         }];
-        persistMessages(false);
+        persistMessages();
       }
 
-      const flushOnExit = () => persistMessages(false);
+      const flushOnExit = () => persistMessages();
       window.addEventListener('pagehide', flushOnExit);
       window.addEventListener('beforeunload', flushOnExit);
       document.addEventListener('visibilitychange', () => {
