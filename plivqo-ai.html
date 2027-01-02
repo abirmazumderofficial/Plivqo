@@ -1229,19 +1229,8 @@
         return merged;
       }
 
-      function isOwnerQuestion(text) {
-  const s = String(text || '').toLowerCase();
-  const ownerKeywords = [
-    'ceo', 'founder', 'admin', 'owner',
-    'who made plivqo', 'who built plivqo', 'who created plivqo',
-    'সিইও', 'প্রতিষ্ঠাতা', 'মালিক', 'এডমিন', 'অ্যাডমিন',
-    'বাবা', 'মা', 'father', 'mother', 'university', 'chemistry', 'পড়াশোনা'
-  ];
-  const isAskingAboutAi = ['তোমার', 'your', 'ai', 'bot'].some((w) => s.includes(w));
-  if (isAskingAboutAi && ['বয়স', 'age', 'বাড়ি', 'বাসা', 'where do you live'].some((w) => s.includes(w))) {
-    return false;
-  }
-  return ownerKeywords.some((k) => s.includes(k));
+      function isOwnerQuestion() {
+  return false;
       }
 
       function buildOwnerAnswer(text, lang) {
