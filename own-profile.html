@@ -1625,10 +1625,7 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
     })();
           </script>
           
-
-         
-  <!-- Plivqo Profile Sync + Persistent Tab + Synced Post Cards with post.html -->
-  <script>
+<script>
     (() => {
       const AUTH_ENDPOINTS = [
         window.PLIVQO_NEON_AUTH_API,
@@ -1656,7 +1653,7 @@ html[dir="rtl"] .comment-sort-option { text-align: right; }
       doAudio.preload = 'auto';
       undoAudio.preload = 'auto';
       const commentSendAudio = new Audio('sounds/comment-send.mp3');
-commentSendAudio.preload = 'auto';
+      commentSendAudio.preload = 'auto';
 
       let currentUser = null;
       let activeTab = 'home';
@@ -1665,263 +1662,264 @@ commentSendAudio.preload = 'auto';
       let activeEditPostId = null;
 
       const COMMENTS_STORAGE_KEY = 'plivqo_post_comments_v1';
-let activeCommentPostId = null;
-let commentSortMode = 'all'; // 'all' | 'new'
+      let activeCommentPostId = null;
+      let commentSortMode = 'all';
 
-const commentSheet = document.getElementById('commentSheet');
-const commentSheetCount = document.getElementById('commentSheetCount');
-const commentSheetBody = document.getElementById('commentSheetBody');
-const commentFilterBtn = document.getElementById('commentFilterBtn');
-const closeCommentSheetBtn = document.getElementById('closeCommentSheetBtn');
-const commentSortMenu = document.getElementById('commentSortMenu');
-const commentForm = document.getElementById('commentForm');
-const commentInput = document.getElementById('commentInput');
+      const commentSheet = document.getElementById('commentSheet');
+      const commentSheetCount = document.getElementById('commentSheetCount');
+      const commentSheetBody = document.getElementById('commentSheetBody');
+      const commentFilterBtn = document.getElementById('commentFilterBtn');
+      const closeCommentSheetBtn = document.getElementById('closeCommentSheetBtn');
+      const commentSortMenu = document.getElementById('commentSortMenu');
+      const commentForm = document.getElementById('commentForm');
+      const commentInput = document.getElementById('commentInput');
 
-function readCommentsMap() {
-  try {
-    const raw = localStorage.getItem(COMMENTS_STORAGE_KEY);
-    const obj = raw ? JSON.parse(raw) : {};
-    return obj && typeof obj === 'object' ? obj : {};
-  } catch (_) {
-    return {};
-  }
-}
+      function readCommentsMap() {
+        try {
+          const raw = localStorage.getItem(COMMENTS_STORAGE_KEY);
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === 'object' ? obj : {};
+        } catch (_) {
+          return {};
+        }
+      }
 
-function saveCommentsMap(map) {
-  try {
-    localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(map));
-  } catch (_) {}
-}
+      function saveCommentsMap(map) {
+        try { localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+      }
 
-function getPostComments(postId) {
-  const map = readCommentsMap();
-  const arr = map[String(postId)];
-  return Array.isArray(arr) ? arr : [];
-}
+      function getPostComments(postId) {
+        const map = readCommentsMap();
+        const arr = map[String(postId)];
+        return Array.isArray(arr) ? arr : [];
+      }
 
-function refreshCommentCountsUI() {
-  document.querySelectorAll('.post-card[data-post-id]').forEach((card) => {
-    const pid = card.getAttribute('data-post-id');
-    const count = getPostComments(pid).length;
-    const label = card.querySelector('.comment-count-label');
-    if (label) label.textContent = count > 0 ? String(count) : '';
-  });
-  if (activeCommentPostId && commentSheetCount) {
-    commentSheetCount.textContent = String(getPostComments(activeCommentPostId).length);
-  }
-}
+      function refreshCommentCountsUI() {
+        document.querySelectorAll('.post-card[data-post-id]').forEach((card) => {
+          const pid = card.getAttribute('data-post-id');
+          const count = getPostComments(pid).length;
+          const label = card.querySelector('.comment-count-label');
+          if (label) label.textContent = count > 0 ? String(count) : '';
+        });
+        if (activeCommentPostId && commentSheetCount) {
+          commentSheetCount.textContent = String(getPostComments(activeCommentPostId).length);
+        }
+      }
 
-function openCommentsSheet(postId) {
-  activeCommentPostId = String(postId || '');
-  if (commentSortMenu) commentSortMenu.classList.remove('open');
-  renderCommentsList();
-  if (commentSheet) commentSheet.classList.add('open');
-  if (commentInput) setTimeout(() => commentInput.focus(), 60);
-}
+      function openCommentsSheet(postId) {
+        activeCommentPostId = String(postId || '');
+        if (commentSortMenu) commentSortMenu.classList.remove('open');
+        renderCommentsList();
+        if (commentSheet) commentSheet.classList.add('open');
+        if (commentInput) setTimeout(() => commentInput.focus(), 60);
+      }
 
-commentFilterBtn?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  commentSortMenu?.classList.toggle('open');
-});
+      commentFilterBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        commentSortMenu?.classList.toggle('open');
+      });
 
-commentSortMenu?.addEventListener('click', (e) => {
-  const opt = e.target.closest('.comment-sort-option');
-  if (!opt) return;
-  commentSortMode = opt.dataset.sort === 'new' ? 'new' : 'all';
-  commentSortMenu.classList.remove('open');
-  renderCommentsList();
-});
+      commentSortMenu?.addEventListener('click', (e) => {
+        const opt = e.target.closest('.comment-sort-option');
+        if (!opt) return;
+        commentSortMode = opt.dataset.sort === 'new' ? 'new' : 'all';
+        commentSortMenu.classList.remove('open');
+        renderCommentsList();
+      });
 
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.comment-header-actions')) {
-    commentSortMenu?.classList.remove('open');
-  }
-});
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.comment-header-actions')) {
+          commentSortMenu?.classList.remove('open');
+        }
+      });
 
-closeCommentSheetBtn?.addEventListener('click', () => {
-  commentSortMenu?.classList.remove('open');
-  commentSheet?.classList.remove('open');
-});
+      closeCommentSheetBtn?.addEventListener('click', () => {
+        commentSortMenu?.classList.remove('open');
+        commentSheet?.classList.remove('open');
+      });
 
-commentSheet?.addEventListener('click', (e) => {
-  if (e.target === commentSheet) {
-    commentSortMenu?.classList.remove('open');
-    commentSheet.classList.remove('open');
-  }
-});
+      commentSheet?.addEventListener('click', (e) => {
+        if (e.target === commentSheet) {
+          commentSortMenu?.classList.remove('open');
+          commentSheet.classList.remove('open');
+        }
+      });
 
-function playReactionSound(isUndo) {
-  try {
-    const aud = isUndo ? undoAudio : doAudio;
-    aud.currentTime = 0;
-    aud.play().catch(() => {});
-  } catch (_) {}
-}
-function playCommentSendSound() {
-  try {
-    commentSendAudio.currentTime = 0;
-    const p = commentSendAudio.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch (_) {}
-}
-function isOwnCommentItem(c) {
-  const myId = String(currentUser?.id || '').trim();
-  const cId = String(c?.userId || '').trim();
-  if (myId && cId) return myId === cId;
-  const myName = String(currentUser?.name || '').trim().toLowerCase();
-  const cName = String(c?.author || '').trim().toLowerCase();
-  return Boolean(myName && cName && myName === cName);
-}
+      function playReactionSound(isUndo) {
+        try {
+          const aud = isUndo ? undoAudio : doAudio;
+          aud.currentTime = 0;
+          aud.play().catch(() => {});
+        } catch (_) {}
+      }
 
-function renderCommentsList() {
-  if (!commentSheetBody) return;
-  const comments = getPostComments(activeCommentPostId).slice();
-  if (commentSheetCount) commentSheetCount.textContent = String(comments.length);
+      function playCommentSendSound() {
+        try {
+          commentSendAudio.currentTime = 0;
+          const p = commentSendAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
 
-  const sorted = comments.sort((a, b) => {
-    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
-    return commentSortMode === 'new'
-      ? Number(b.createdAt || 0) - Number(a.createdAt || 0)
-      : Number(a.createdAt || 0) - Number(b.createdAt || 0);
-  });
+      function isOwnCommentItem(c) {
+        const myId = String(currentUser?.id || '').trim();
+        const cId = String(c?.userId || '').trim();
+        if (myId && cId) return myId === cId;
+        const myName = String(currentUser?.name || '').trim().toLowerCase();
+        const cName = String(c?.author || '').trim().toLowerCase();
+        return Boolean(myName && cName && myName === cName);
+      }
 
-  document.querySelectorAll('.comment-sort-option').forEach((opt) => {
-    opt.classList.toggle('active', opt.dataset.sort === commentSortMode);
-  });
+      function renderCommentsList() {
+        if (!commentSheetBody) return;
+        const comments = getPostComments(activeCommentPostId).slice();
+        if (commentSheetCount) commentSheetCount.textContent = String(comments.length);
 
-  if (!sorted.length) {
-    commentSheetBody.innerHTML = `
-      <div class="comment-empty">
-        <h3>No comments yet</h3>
-        <p>Say something to start the conversation</p>
-      </div>
-    `;
-    return;
-  }
+        const sorted = comments.sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          return commentSortMode === 'new'
+            ? Number(b.createdAt || 0) - Number(a.createdAt || 0)
+            : Number(a.createdAt || 0) - Number(b.createdAt || 0);
+        });
 
-  commentSheetBody.innerHTML = sorted.map((c) => {
-    const isOwn = isOwnCommentItem(c);
-    const author = escapeHTML(c.author || currentUser?.name || FALLBACK_NAME);
-    const avatar = isSafeUrl(c.avatar)
-      ? `<img src="${escapeHTML(c.avatar)}" alt="${author}" />`
-      : escapeHTML(getInitial(author));
-    const loveCount = Number(c.loveCount || 0);
-    const dislikeCount = Number(c.dislikeCount || 0);
-    const isLove = c.userReaction === 'love';
-    const isDislike = c.userReaction === 'dislike';
+        document.querySelectorAll('.comment-sort-option').forEach((opt) => {
+          opt.classList.toggle('active', opt.dataset.sort === commentSortMode);
+        });
 
-    return `
-      <div class="comment-item" data-comment-id="${escapeHTML(c.id)}">
-        <div class="comment-avatar">${avatar}</div>
-        <div class="comment-content">
-          <div class="comment-meta">
-            <span class="comment-author">${author}</span>
-            ${isOwn ? '<span class="comment-badge">Author</span>' : ''}
-            ${c.pinned ? '<span class="comment-badge pinned">Pinned</span>' : ''}
-            <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
-          </div>
-          <div class="comment-text">${escapeHTML(c.text)}</div>
-          <div class="comment-actions">
-            <button type="button" class="comment-react-btn comment-love-btn ${isLove ? 'active-love' : ''}" data-comment-id="${escapeHTML(c.id)}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              <span>${loveCount > 0 ? loveCount : ''}</span>
-            </button>
-            <button type="button" class="comment-react-btn comment-dislike-btn ${isDislike ? 'active-dislike' : ''}" data-comment-id="${escapeHTML(c.id)}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
-              <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
-            </button>
-            ${isOwn ? `
-              <button type="button" class="comment-pin-btn" data-comment-id="${escapeHTML(c.id)}">
-                ${c.pinned ? 'Unpin' : 'Pin'}
-              </button>
-            ` : ''}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
+        if (!sorted.length) {
+          commentSheetBody.innerHTML = `
+            <div class="comment-empty">
+              <h3>No comments yet</h3>
+              <p>Say something to start the conversation</p>
+            </div>
+          `;
+          return;
+        }
 
-commentSheetBody?.addEventListener('click', (e) => {
-  if (!activeCommentPostId) return;
-  const loveBtn = e.target.closest('.comment-love-btn');
-  const dislikeBtn = e.target.closest('.comment-dislike-btn');
-  const pinBtn = e.target.closest('.comment-pin-btn');
+        commentSheetBody.innerHTML = sorted.map((c) => {
+          const isOwn = isOwnCommentItem(c);
+          const author = escapeHTML(c.author || currentUser?.name || FALLBACK_NAME);
+          const avatar = isSafeUrl(c.avatar)
+            ? `<img src="${escapeHTML(c.avatar)}" alt="${author}" />`
+            : escapeHTML(getInitial(author));
+          const loveCount = Number(c.loveCount || 0);
+          const dislikeCount = Number(c.dislikeCount || 0);
+          const isLove = c.userReaction === 'love';
+          const isDislike = c.userReaction === 'dislike';
 
-  const map = readCommentsMap();
-  const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
+          return `
+            <div class="comment-item" data-comment-id="${escapeHTML(c.id)}">
+              <div class="comment-avatar">${avatar}</div>
+              <div class="comment-content">
+                <div class="comment-meta">
+                  <span class="comment-author">${author}</span>
+                  ${isOwn ? '<span class="comment-badge">Author</span>' : ''}
+                  ${c.pinned ? '<span class="comment-badge pinned">Pinned</span>' : ''}
+                  <span>${escapeHTML(formatLiveTime(c.createdAt))}</span>
+                </div>
+                <div class="comment-text">${escapeHTML(c.text)}</div>
+                <div class="comment-actions">
+                  <button type="button" class="comment-react-btn comment-love-btn ${isLove ? 'active-love' : ''}" data-comment-id="${escapeHTML(c.id)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span>${loveCount > 0 ? loveCount : ''}</span>
+                  </button>
+                  <button type="button" class="comment-react-btn comment-dislike-btn ${isDislike ? 'active-dislike' : ''}" data-comment-id="${escapeHTML(c.id)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                    <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
+                  </button>
+                  ${isOwn ? `
+                    <button type="button" class="comment-pin-btn" data-comment-id="${escapeHTML(c.id)}">
+                      ${c.pinned ? 'Unpin' : 'Pin'}
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
-  if (loveBtn || dislikeBtn) {
-    const type = loveBtn ? 'love' : 'dislike';
-    const cid = (loveBtn || dislikeBtn).dataset.commentId;
-    const item = list.find((x) => String(x.id) === String(cid));
-    if (!item) return;
+      commentSheetBody?.addEventListener('click', (e) => {
+        if (!activeCommentPostId) return;
+        const loveBtn = e.target.closest('.comment-love-btn');
+        const dislikeBtn = e.target.closest('.comment-dislike-btn');
+        const pinBtn = e.target.closest('.comment-pin-btn');
 
-    const prev = item.userReaction || null;
-    let isUndo = false;
-    if (prev === type) {
-      item.userReaction = null;
-      if (type === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
-      else item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
-      isUndo = true;
-    } else {
-      if (prev === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
-      if (prev === 'dislike') item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
-      item.userReaction = type;
-      if (type === 'love') item.loveCount = Number(item.loveCount || 0) + 1;
-      else item.dislikeCount = Number(item.dislikeCount || 0) + 1;
-    }
+        const map = readCommentsMap();
+        const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
 
-    map[activeCommentPostId] = list;
-    saveCommentsMap(map);
-    playReactionSound(isUndo);
-    renderCommentsList();
-    return;
-  }
+        if (loveBtn || dislikeBtn) {
+          const type = loveBtn ? 'love' : 'dislike';
+          const cid = (loveBtn || dislikeBtn).dataset.commentId;
+          const item = list.find((x) => String(x.id) === String(cid));
+          if (!item) return;
 
-  if (pinBtn) {
-    const cid = pinBtn.dataset.commentId;
-    const item = list.find((x) => String(x.id) === String(cid));
-    if (!item || !isOwnCommentItem(item)) return;
-    const nextPin = !item.pinned;
-    list.forEach((x) => { x.pinned = false; });
-    item.pinned = nextPin;
-    map[activeCommentPostId] = list;
-    saveCommentsMap(map);
-    renderCommentsList();
-    showToast(nextPin ? 'Comment pinned' : 'Comment unpinned');
-  }
-});
+          const prev = item.userReaction || null;
+          let isUndo = false;
+          if (prev === type) {
+            item.userReaction = null;
+            if (type === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
+            else item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
+            isUndo = true;
+          } else {
+            if (prev === 'love') item.loveCount = Math.max(0, Number(item.loveCount || 0) - 1);
+            if (prev === 'dislike') item.dislikeCount = Math.max(0, Number(item.dislikeCount || 0) - 1);
+            item.userReaction = type;
+            if (type === 'love') item.loveCount = Number(item.loveCount || 0) + 1;
+            else item.dislikeCount = Number(item.dislikeCount || 0) + 1;
+          }
 
-commentForm?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!commentInput || !activeCommentPostId) return;
-  const text = commentInput.value.trim();
-  if (!text) return;
+          map[activeCommentPostId] = list;
+          saveCommentsMap(map);
+          playReactionSound(isUndo);
+          renderCommentsList();
+          return;
+        }
 
-  const map = readCommentsMap();
-  const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
-  list.push({
-    id: 'c_' + Date.now(),
-    userId: currentUser?.id || '',
-    author: currentUser?.name || FALLBACK_NAME,
-    avatar: currentUser?.avatar_url || '',
-    text,
-    pinned: false,
-    loveCount: 0,
-    dislikeCount: 0,
-    userReaction: null,
-    createdAt: Date.now()
-  });
-  map[activeCommentPostId] = list;
-  saveCommentsMap(map);
-  playCommentSendSound();
+        if (pinBtn) {
+          const cid = pinBtn.dataset.commentId;
+          const item = list.find((x) => String(x.id) === String(cid));
+          if (!item || !isOwnCommentItem(item)) return;
+          const nextPin = !item.pinned;
+          list.forEach((x) => { x.pinned = false; });
+          item.pinned = nextPin;
+          map[activeCommentPostId] = list;
+          saveCommentsMap(map);
+          renderCommentsList();
+          showToast(nextPin ? 'Comment pinned' : 'Comment unpinned');
+        }
+      });
 
-  commentInput.value = '';
-  renderCommentsList();
-  renderPostCardsFeed(readLocalPosts());
-  refreshCommentCountsUI();
-});
+      commentForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!commentInput || !activeCommentPostId) return;
+        const text = commentInput.value.trim();
+        if (!text) return;
+
+        const map = readCommentsMap();
+        const list = Array.isArray(map[activeCommentPostId]) ? map[activeCommentPostId] : [];
+        list.push({
+          id: 'c_' + Date.now(),
+          userId: currentUser?.id || '',
+          author: currentUser?.name || FALLBACK_NAME,
+          avatar: currentUser?.avatar_url || '',
+          text,
+          pinned: false,
+          loveCount: 0,
+          dislikeCount: 0,
+          userReaction: null,
+          createdAt: Date.now()
+        });
+        map[activeCommentPostId] = list;
+        saveCommentsMap(map);
+        playCommentSendSound();
+
+        commentInput.value = '';
+        renderCommentsList();
+        renderPostCardsFeed(readLocalPosts());
+        refreshCommentCountsUI();
+      });
+
       const profileNameEl = document.getElementById('profileName');
       const profileSlot = document.getElementById('profileAvatarSlot');
       const navSlot = document.getElementById('navProfileAvatar');
@@ -1938,6 +1936,7 @@ commentForm?.addEventListener('submit', (e) => {
       const emptyBox = document.getElementById('emptyBox');
       const toast = document.getElementById('toast');
       const tabsEl = document.getElementById('profileTabs');
+      const navMiniEl = document.getElementById('navMini');
 
       function showToast(msg) {
         toast.textContent = msg;
@@ -2006,7 +2005,8 @@ commentForm?.addEventListener('submit', (e) => {
         } catch (_) {}
         return 'home';
       }
-function setActiveTabUI(tab) {
+
+      function setActiveTabUI(tab) {
         const valid = ['home', 'mini-video', 'live', 'post'];
         const normalized = normalizeTabName(tab);
         const nextTab = valid.includes(normalized) ? normalized : 'home';
@@ -2021,14 +2021,15 @@ function setActiveTabUI(tab) {
         tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
           const isMatch = btn.dataset.tab === nextTab;
           btn.classList.toggle('active', isMatch);
-          if (isMatch) {
-            btn.setAttribute('aria-current', 'page');
-          } else {
-            btn.removeAttribute('aria-current');
-          }
+          if (isMatch) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
-}
-       
+
+        if (navMiniEl) {
+          navMiniEl.classList.toggle('active', nextTab === 'mini-video');
+        }
+      }
+
       function readLocalPosts() {
         try {
           const raw = localStorage.getItem(POSTS_STORAGE_KEY);
@@ -2088,106 +2089,106 @@ function setActiveTabUI(tab) {
         const d = Math.floor(h / 24); if (d < 7) return `${d} d`;
         return `${Math.floor(d / 7)} w`;
       }
+
       function resolvePostAvatar(post) {
-  const postUid = String(post?.user_id || post?.userId || '').trim();
-  const myUid = String(currentUser?.id || '').trim();
-  const isOwnPost = !postUid || (myUid && postUid === myUid);
+        const postUid = String(post?.user_id || post?.userId || '').trim();
+        const myUid = String(currentUser?.id || '').trim();
+        const isOwnPost = !postUid || (myUid && postUid === myUid);
 
-  const rawAvatar = isOwnPost
-    ? (currentUser?.avatar_url || post?.avatar_url || post?.avatar || '')
-    : (post?.avatar_url || post?.avatar || currentUser?.avatar_url || '');
+        const rawAvatar = isOwnPost
+          ? (currentUser?.avatar_url || post?.avatar_url || post?.avatar || '')
+          : (post?.avatar_url || post?.avatar || currentUser?.avatar_url || '');
 
-  const clean = String(rawAvatar || '').trim();
-  if (!isSafeUrl(clean)) return '';
+        const clean = String(rawAvatar || '').trim();
+        if (!isSafeUrl(clean)) return '';
+        if (clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
+        const ver = encodeURIComponent(String(currentUser?.avatar_updated_at || currentUser?.avatar_url || '').slice(-12));
+        if (!ver) return clean;
+        return clean + (clean.includes('?') ? '&' : '?') + 'v=' + ver;
+      }
 
-  // data:image বা blob: ছাড়া বাকি URL-এ প্রোফাইল আপডেট হলে cache-bust যুক্ত করা
-  if (clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
-  const ver = encodeURIComponent(String(currentUser?.avatar_updated_at || currentUser?.avatar_url || '').slice(-12));
-  if (!ver) return clean;
-  return clean + (clean.includes('?') ? '&' : '?') + 'v=' + ver;
-}
+      function renderPostCardsFeed(list) {
+        const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
+        mediaGrid.style.display = 'none';
+        postsFeed.style.display = 'flex';
 
-function renderPostCardsFeed(list) {
-  const tr = window.PlivqoI18n ? window.PlivqoI18n.t : (k) => k;
-  mediaGrid.style.display = 'none';
-  postsFeed.style.display = 'flex';
+        const ordered = (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
+        });
 
-  const ordered = (Array.isArray(list) ? list : []).slice().sort((a, b) => {
-    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
-    return Number(b.createdAt || Date.parse(b.created_at || 0) || 0) - Number(a.createdAt || Date.parse(a.created_at || 0) || 0);
-  });
+        if (!ordered.length) {
+          postsFeed.innerHTML = '';
+          emptyBox.style.display = 'block';
+          return;
+        }
+        emptyBox.style.display = 'none';
 
-  if (!ordered.length) {
-    postsFeed.innerHTML = '';
-    emptyBox.style.display = 'block';
-    return;
-  }
-  emptyBox.style.display = 'none';
+        postsFeed.innerHTML = ordered.map((post) => {
+          const postUid = String(post.user_id || post.userId || '').trim();
+          const myUid = String(currentUser?.id || '').trim();
+          const isOwnPost = !postUid || (myUid && postUid === myUid);
 
-  postsFeed.innerHTML = ordered.map((post) => {
-    const postUid = String(post.user_id || post.userId || '').trim();
-    const myUid = String(currentUser?.id || '').trim();
-    const isOwnPost = !postUid || (myUid && postUid === myUid);
+          const author = String(
+            (isOwnPost && currentUser?.name) ? currentUser.name : (post.author_name || post.author || FALLBACK_NAME)
+          );
+          const avatar = resolvePostAvatar(post);
+          const media = String(post.image || post.image_url || post.media_url || '');
+          const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
+          const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
+          const commentCount = getPostComments(post.id).length;
+          const isLove = post.userReaction === 'love';
+          const isDislike = post.userReaction === 'dislike';
+          const createdTs = post.createdAt || post.created_at || Date.now();
 
-    const author = String(
-      (isOwnPost && currentUser?.name) ? currentUser.name : (post.author_name || post.author || FALLBACK_NAME)
-    );
-    const avatar = resolvePostAvatar(post);
-    const media = String(post.image || post.image_url || post.media_url || '');
-    const loveCount = Number(post.loveCount ?? post.love_count ?? 0);
-    const dislikeCount = Number(post.dislikeCount ?? post.dislike_count ?? 0);
-   const commentCount = getPostComments(post.id).length;
-    const isLove = post.userReaction === 'love';
-    const isDislike = post.userReaction === 'dislike';
-    const createdTs = post.createdAt || post.created_at || Date.now();
+          const avatarHtml = avatar
+            ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" onerror="this.parentElement.textContent='${escapeHTML(getInitial(author))}';" /></div>`
+            : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
+          const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
+          const mediaHtml = isSafeUrl(media)
+            ? `<img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" />`
+            : '';
 
-    const avatarHtml = avatar
-  ? `<div class="author-avatar"><img src="${escapeHTML(avatar)}" alt="${escapeHTML(author)}" onerror="this.parentElement.textContent='${escapeHTML(getInitial(author))}';" /></div>`
-  : `<div class="author-avatar">${escapeHTML(getInitial(author))}</div>`;
-const pinHtml = post.pinned ? `<span class="pin-badge">${escapeHTML(tr('pinned'))}</span>` : '';
-const mediaHtml = isSafeUrl(media)
-  ? `<img class="post-media" src="${escapeHTML(media)}" alt="Post media" loading="lazy" />`
-  : '';
-
-    return `
-      <article class="post-card" data-post-id="${escapeHTML(post.id)}">
-        <div class="post-head">
-          <a class="author-wrap" href="post.html?postId=${encodeURIComponent(post.id || '')}">
-            ${avatarHtml}
-            <div>
-              <div class="author-name">${escapeHTML(author)}</div>
-              <div class="post-meta">
-                ${pinHtml}
-                <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
+          return `
+            <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+              <div class="post-head">
+                <a class="author-wrap" href="post.html?postId=${encodeURIComponent(post.id || '')}">
+                  ${avatarHtml}
+                  <div>
+                    <div class="author-name">${escapeHTML(author)}</div>
+                    <div class="post-meta">
+                      ${pinHtml}
+                      <span class="live-time" data-created="${escapeHTML(String(createdTs))}">${escapeHTML(formatLiveTime(createdTs))}</span>
+                    </div>
+                  </div>
+                </a>
+                <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Post options">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                </button>
               </div>
-            </div>
-          </a>
-          <button type="button" class="icon-btn more-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Post options">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-          </button>
-        </div>
-        <div class="post-caption">${escapeHTML(post.caption || post.content || '')}</div>
-        ${mediaHtml}
-        <div class="post-actions">
-          <div class="reaction-group">
-            <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-              <span>${loveCount > 0 ? loveCount : ''}</span>
-            </button>
-            <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
-              <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
-            </button>
-          </div>
-          <button type="button" class="comment-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Comments">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-  <span class="comment-count-label">${commentCount > 0 ? commentCount : ''}</span>
-</button>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
+              <div class="post-caption">${escapeHTML(post.caption || post.content || '')}</div>
+              ${mediaHtml}
+              <div class="post-actions">
+                <div class="reaction-group">
+                  <button type="button" class="action-pill love-btn ${isLove ? 'active-love' : ''}" data-post-id="${escapeHTML(post.id)}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span>${loveCount > 0 ? loveCount : ''}</span>
+                  </button>
+                  <button type="button" class="action-pill dislike-btn ${isDislike ? 'active-dislike' : ''}" data-post-id="${escapeHTML(post.id)}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                    <span>${dislikeCount > 0 ? dislikeCount : ''}</span>
+                  </button>
+                </div>
+                <button type="button" class="comment-btn" data-post-id="${escapeHTML(post.id)}" aria-label="Comments">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="comment-count-label">${commentCount > 0 ? commentCount : ''}</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
       function applyAvatar(slot, url, name) {
         if (!slot) return;
         const initialEl = slot.querySelector('.avatar-initial');
@@ -2316,8 +2317,8 @@ const mediaHtml = isSafeUrl(media)
             else localStorage.removeItem('plivqo_neon_cover_url');
           } catch (_) {}
           renderUser(name, avatarUrl, coverUrl);
-       currentUser.avatar_updated_at = Date.now();
-if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
+          currentUser.avatar_updated_at = Date.now();
+          if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         }
       }
 
@@ -2344,11 +2345,11 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         mediaGrid.style.display = 'grid';
 
         const routeMap = {
-  home: 'home.html',
-  'mini-video': 'mini-video.html',
-  live: 'live-videos.html',
-  post: 'post.html'
-};
+          home: 'home.html',
+          'mini-video': 'mini-video.html',
+          live: 'live-videos.html',
+          post: 'post.html'
+        };
 
         mediaGrid.innerHTML = '';
         if (!Array.isArray(items) || !items.length) {
@@ -2405,13 +2406,12 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
           if (!Array.isArray(cache[activeTab])) {
             renderMediaItems(activeTab, []);
             emptyBox.textContent = activeTab === 'mini-video'
-              ? 'No mini videos yet.'
+              ? 'No mini video yet.'
               : (window.PlivqoI18n ? window.PlivqoI18n.t('emptyTab') : 'No items yet.');
           }
         }
       }
 
-      // Post card reactions, pin, edit & comments (synced with post.html)
       postsFeed.addEventListener('click', (e) => {
         const love = e.target.closest('.love-btn');
         const dislike = e.target.closest('.dislike-btn');
@@ -2438,7 +2438,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
             if (type === 'love') post.loveCount = Number(post.loveCount || 0) + 1;
             else post.dislikeCount = Number(post.dislikeCount || 0) + 1;
           }
-          try { const aud = isUndo ? undoAudio : doAudio; aud.currentTime = 0; aud.play().catch(() => {}); } catch (_) {}
+          playReactionSound(isUndo);
           saveLocalPosts(list);
           renderPostCardsFeed(list);
           return;
@@ -2453,7 +2453,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
           return;
         }
         if (comment) {
-  { openCommentsSheet(comment.dataset.postId || ''); }
+          openCommentsSheet(comment.dataset.postId || '');
         }
       });
 
@@ -2494,7 +2494,6 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
       postMenuSheet.addEventListener('click', (e) => { if (e.target === postMenuSheet) postMenuSheet.classList.remove('open'); });
       editSheet.addEventListener('click', (e) => { if (e.target === editSheet) editSheet.classList.remove('open'); });
 
-      // Cover lightbox
       coverWrap.addEventListener('click', () => {
         if (!currentCoverUrl) return;
         coverModalImg.src = currentCoverUrl;
@@ -2509,7 +2508,6 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
       });
       coverModal.addEventListener('click', () => coverModal.classList.remove('open'));
 
-      // Tabs drag + separate-page navigation (post tab opens post.html)
       let isDraggingTabs = false, startX = 0, startScroll = 0, moved = false;
 
       tabsEl.addEventListener('pointerdown', (e) => {
@@ -2551,6 +2549,7 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         link.removeEventListener('click', handleTabClick);
         link.addEventListener('click', handleTabClick);
       });
+
       const profileCreateBtn = document.getElementById('profileCreateBtn');
       const createSheetBackdrop = document.getElementById('createSheetBackdrop');
       const closeCreateSheetBtn = document.getElementById('closeCreateSheetBtn');
@@ -2571,24 +2570,19 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         e.preventDefault();
         openCreateSheet();
       });
-
       closeCreateSheetBtn?.addEventListener('click', closeCreateSheet);
-
       createSheetBackdrop?.addEventListener('click', (e) => {
         if (e.target === createSheetBackdrop) closeCreateSheet();
       });
-
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeCreateSheet();
       });
 
-      // 3-line menu sheet
       document.getElementById('menuBtn').addEventListener('click', () => menuSheet.classList.add('open'));
       menuSheet.addEventListener('click', (e) => {
         if (e.target === menuSheet) menuSheet.classList.remove('open');
       });
 
-      // Share profile
       document.getElementById('shareProfileBtn').addEventListener('click', async () => {
         menuSheet.classList.remove('open');
         const url = new URL('own-profile.html', location.origin);
@@ -2637,6 +2631,4 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         refreshCommentCountsUI();
       }, 5000);
     })();
-  </script>
-</body>
-</html>  
+            </script>
