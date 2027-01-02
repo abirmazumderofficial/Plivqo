@@ -1005,34 +1005,33 @@
     </div>
 
     <div class="drawer-toolbar">
-        <input type="search" id="drawerSearchInput" class="drawer-search" placeholder="Search saved messages..." aria-label="Search saved messages" />
+      <input type="search" id="drawerSearchInput" class="drawer-search" placeholder="Search saved messages..." aria-label="Search saved messages" />
 
-        <div class="drawer-voice-group" aria-label="Voice gender">
-          <button type="button" class="voice-gender-btn active" id="voiceMaleBtn" aria-label="Male voice" title="ছেলে কণ্ঠ">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
-              <line x1="13.6" y1="10.4" x2="20" y2="4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-              <polyline points="15 4 20 4 20 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-
-          <button type="button" class="voice-gender-btn" id="voiceFemaleBtn" aria-label="Female voice" title="মেয়ে কণ্ঠ">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
-              <line x1="12" y1="14" x2="12" y2="21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-              <line x1="9" y1="18" x2="15" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-            </svg>
-          </button>
-        </div>
-
-        <button type="button" class="icon-btn" id="moreDrawerBtn" aria-label="More options" title="Options">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-            <circle cx="12" cy="19" r="2"></circle>
+      <div class="drawer-voice-group" aria-label="Voice gender">
+        <button type="button" class="voice-gender-btn active" id="voiceMaleBtn" aria-label="Male voice" title="ছেলে কণ্ঠ">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+            <line x1="13.6" y1="10.4" x2="20" y2="4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <polyline points="15 4 20 4 20 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-    </div>
+
+        <button type="button" class="voice-gender-btn" id="voiceFemaleBtn" aria-label="Female voice" title="মেয়ে কণ্ঠ">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+            <line x1="12" y1="14" x2="12" y2="21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <line x1="9" y1="18" x2="15" y2="18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="icon-btn" id="moreDrawerBtn" aria-label="More options" title="Options">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="12" cy="19" r="2"></circle>
+        </svg>
+      </button>
 
       <div class="action-popover" id="drawerPopover" role="menu">
         <div class="popover-section-label">Translate chat (10 languages)</div>
@@ -1051,7 +1050,7 @@
         <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
       </div>
     </div>
-
+        
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
