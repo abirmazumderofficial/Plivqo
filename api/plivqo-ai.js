@@ -54,7 +54,7 @@ function fetchWithTimeout(url, options = {}, timeoutMs = TIMEOUT_MS) {
 }
 
 function parseBody(req) {
-  if (!req || !req.body) return {};
+  if (!req || req.body == null) return {};
   if (typeof req.body === 'string') {
     try {
       return JSON.parse(req.body);
@@ -62,7 +62,8 @@ function parseBody(req) {
       return {};
     }
   }
-  return req.body;
+  if (typeof req.body === 'object') return req.body;
+  return {};
 }
 
 function sanitizeUser(user) {
@@ -101,6 +102,10 @@ function isModelUnavailableError(message = '') {
     s.includes('no longer supported') ||
     s.includes('do not have access')
   );
+}
+
+function stripThinkTags(text = '') {
+  return String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
 function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
@@ -219,10 +224,11 @@ async function handler(req, res) {
         if (!r.ok) {
           const msg = data?.error?.message || `Gemini HTTP ${r.status}`;
           lastErr = new Error(msg);
-          if (isModelUnavailableError(msg) || r.status === 404) continue;
+          if (isModelUnavailableError(msg) || r.status === 404 || r.status === 429 || r.status === 503) continue;
           throw lastErr;
         }
-        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim() || '';
+        const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+        const text = stripThinkTags(rawText);
         if (!text) {
           lastErr = new Error('Empty Gemini response');
           continue;
@@ -253,10 +259,13 @@ async function handler(req, res) {
         if (!r.ok) {
           const msg = data?.error?.message || `Groq HTTP ${r.status}`;
           lastErr = new Error(msg);
-          if (isModelUnavailableError(msg) || r.status === 404 || r.status === 400) continue;
+          if (isModelUnavailableError(msg) || r.status === 404 || r.status === 400 || r.status === 429 || r.status === 503) {
+            continue;
+          }
           throw lastErr;
         }
-        const text = data?.choices?.[0]?.message?.content?.trim() || '';
+        const rawText = data?.choices?.[0]?.message?.content || '';
+        const text = stripThinkTags(rawText);
         if (!text) {
           lastErr = new Error('Empty Groq response');
           continue;
@@ -302,4 +311,4 @@ async function handler(req, res) {
   }
 }
 
-module.exports = handler;
+export default handler;
