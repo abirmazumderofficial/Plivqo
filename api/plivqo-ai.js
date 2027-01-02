@@ -1,4 +1,4 @@
-const TIMEOUT_MS = 6500;
+const TIMEOUT_MS = 15000;
 
 const SUPPORTED_LANGS = {
   en: 'English',
@@ -14,6 +14,16 @@ const SUPPORTED_LANGS = {
 };
 
 const RTL_LANGS = new Set(['ar']);
+
+const DEFAULT_OWNER_PROFILE = Object.freeze({
+  name: 'Abir Mazumder',
+  role: 'Founder, Admin & CEO',
+  father: 'Babul Mazumder',
+  mother: 'Monika Mitra',
+  country: 'Bangladesh',
+  city: 'Dhaka',
+  study: 'Dhaka Central University (B.Sc. Honours in Chemistry)'
+});
 
 function normalizeLangCode(raw) {
   const clean = String(raw || 'en').toLowerCase().trim();
@@ -43,35 +53,60 @@ function parseBody(req) {
 
 function sanitizeUser(user) {
   if (!user || typeof user !== 'object') {
-    return { id: '', name: 'Friend' };
+    return { id: '', name: DEFAULT_OWNER_PROFILE.name };
   }
   const id = String(user.id || user.user_id || '').trim().slice(0, 120);
-  const name = String(user.name || user.full_name || '').trim().slice(0, 80) || 'Friend';
+  const name = String(user.name || user.full_name || '').trim().slice(0, 80) || DEFAULT_OWNER_PROFILE.name;
   return { id, name };
 }
 
-function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user }) {
+function sanitizeOwnerContext(ctx) {
+  if (!ctx || typeof ctx !== 'object') return DEFAULT_OWNER_PROFILE;
+  return {
+    name: String(ctx.name || DEFAULT_OWNER_PROFILE.name).trim(),
+    role: String(ctx.role || DEFAULT_OWNER_PROFILE.role).trim(),
+    father: String(ctx.father || DEFAULT_OWNER_PROFILE.father).trim(),
+    mother: String(ctx.mother || DEFAULT_OWNER_PROFILE.mother).trim(),
+    country: String(ctx.country || DEFAULT_OWNER_PROFILE.country).trim(),
+    city: String(ctx.city || DEFAULT_OWNER_PROFILE.city).trim(),
+    study: String(ctx.study || DEFAULT_OWNER_PROFILE.study).trim()
+  };
+}
+
+function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
   const isRtl = RTL_LANGS.has(lang);
   const toneInstruction =
     tone === 'serious'
-      ? 'Keep the tone clear, accurate, calm, and structured.'
-      : 'Keep the tone friendly, natural, and concise.';
+      ? 'Keep the tone clear, accurate, calm, and well-structured.'
+      : 'Keep the tone smart, natural, helpful, and conversational without forced templates.';
 
   const mirrorInstruction = mirrorUserLanguage
-    ? `Prefer the user's message language if they clearly write in one of the supported languages (${Object.keys(SUPPORTED_LANGS).join(', ')}), otherwise reply in ${langLabel} (${lang}).`
+    ? `Always reply in the exact language of the user's latest message (supporting ${Object.keys(SUPPORTED_LANGS).join(', ')}); fallback to ${langLabel} (${lang}) only if ambiguous.`
     : `Reply naturally in ${langLabel} (${lang}).`;
 
   const dirInstruction = isRtl
     ? 'Format RTL text cleanly without broken punctuation.'
-    : 'Use clean Markdown when helpful.';
+    : 'Use clean Markdown and code blocks when helpful.';
 
-  return [
-    'You are Plivqo AI, a helpful, fast, and concise assistant inside the Plivqo app.',
+  const ownerNote =
+    `Plivqo owner/admin reference (use ONLY if asked about founder, CEO, admin, owner, parents, study, or location): ` +
+    `${ownerContext.name} (${ownerContext.role}), Father: ${ownerContext.father}, Mother: ${ownerContext.mother}, ` +
+    `Location: ${ownerContext.city}, ${ownerContext.country}, Study: ${ownerContext.study}.`;
+
+  const parts = [
+    'You are Plivqo AI, a smart, accurate, and versatile assistant inside the Plivqo app. Answer any question directly—general knowledge, coding, math, writing, casual chat, or personal questions.',
     `Active user display name: ${user.name}.`,
     toneInstruction,
     mirrorInstruction,
-    dirInstruction
-  ].join(' ');
+    dirInstruction,
+    ownerNote
+  ];
+
+  if (typeof extraInstruction === 'string' && extraInstruction.trim()) {
+    parts.push(extraInstruction.trim().slice(0, 1200));
+  }
+
+  return parts.join(' ');
 }
 
 export default async function handler(req, res) {
@@ -92,7 +127,9 @@ export default async function handler(req, res) {
       tone = 'witty',
       mirrorUserLanguage = true,
       provider = 'auto', // 'auto' | 'fast' | 'gemini' | 'groq'
-      user: rawUser
+      user: rawUser,
+      ownerContext: rawOwnerContext,
+      systemInstruction: extraInstruction = ''
     } = body;
 
     const lang = normalizeLangCode(rawLang);
@@ -103,6 +140,7 @@ export default async function handler(req, res) {
 
     const safeTone = tone === 'serious' ? 'serious' : 'witty';
     const user = sanitizeUser(rawUser);
+    const ownerContext = sanitizeOwnerContext(rawOwnerContext);
 
     const cleanMessages = Array.isArray(messages)
       ? messages
@@ -114,10 +152,10 @@ export default async function handler(req, res) {
           )
           .map((m) => ({
             role: m.role,
-            content: m.content.trim().slice(0, 4000)
+            content: m.content.trim().slice(0, 6000)
           }))
           .filter((m) => m.content.length > 0)
-          .slice(-10) // কম হিস্ট্রি = দ্রুত রেসপন্স
+          .slice(-16)
       : [];
 
     if (!cleanMessages.length) {
@@ -129,13 +167,15 @@ export default async function handler(req, res) {
       langLabel,
       tone: safeTone,
       mirrorUserLanguage: Boolean(mirrorUserLanguage),
-      user
+      user,
+      ownerContext,
+      extraInstruction
     });
 
     const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
     const groqKey = (process.env.GROQ_API_KEY || '').trim();
-    const geminiModel = (process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite').trim();
-    const groqModel = (process.env.GROQ_MODEL || 'llama-3.1-8b-instant').trim();
+    const geminiModel = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const groqModel = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
 
     async function callGemini() {
       if (!geminiKey) throw new Error('GEMINI_API_KEY missing');
@@ -156,8 +196,8 @@ export default async function handler(req, res) {
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents,
           generationConfig: {
-            temperature: safeTone === 'serious' ? 0.35 : 0.55,
-            maxOutputTokens: 1024
+            temperature: safeTone === 'serious' ? 0.3 : 0.65,
+            maxOutputTokens: 2048
           }
         })
       });
@@ -194,8 +234,8 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           model: groqModel,
-          temperature: safeTone === 'serious' ? 0.35 : 0.55,
-          max_tokens: 1024,
+          temperature: safeTone === 'serious' ? 0.3 : 0.65,
+          max_tokens: 2048,
           messages: [{ role: 'system', content: systemPrompt }, ...cleanMessages]
         })
       });
@@ -233,7 +273,6 @@ export default async function handler(req, res) {
       return finalize(await callGroq());
     }
 
-    // 'fast': সবচেয়ে দ্রুত উত্তর চাইলে Groq আগে, না পেলে Gemini
     if (provider === 'fast') {
       try {
         return finalize(await callGroq());
@@ -243,7 +282,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // 'auto': Gemini আগে, টাইমআউট/এরর হলে Groq
     try {
       return finalize(await callGemini());
     } catch (geminiErr) {
