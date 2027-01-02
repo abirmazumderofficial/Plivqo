@@ -70,6 +70,8 @@
       --online: #3B82F6;
       --danger: #DC2626;
       --highlight: rgba(59, 130, 246, 0.22);
+      --react-heart: #FFFFFF;
+      --react-badge-bg: #111315;
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
@@ -87,6 +89,8 @@
       --online: #3B82F6;
       --danger: #F87171;
       --highlight: rgba(59, 130, 246, 0.30);
+      --react-heart: #FFFFFF;
+      --react-badge-bg: #202124;
     }
 
     * {
@@ -321,10 +325,21 @@
     }
 
     .msg-col {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 3px;
       min-width: 0;
+    }
+
+    .bubble-wrap {
+      position: relative;
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .bubble {
@@ -339,6 +354,7 @@
       word-break: break-word;
       border: none;
       outline: none;
+      cursor: pointer;
     }
 
     .bubble code {
@@ -361,32 +377,131 @@
       border-bottom-right-radius: 6px;
     }
 
+    /* Text code card for AI replies when user requests code */
+    .text-code-card {
+      width: min(680px, 82vw);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .text-code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.14);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .text-code-copy {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .text-code-copy:active { opacity: 0.75; }
+
+    .text-code-pre {
+      margin: 0;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Heart reaction badge (white / system default) */
+    .heart-badge {
+      position: absolute;
+      bottom: -9px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--react-badge-bg);
+      color: var(--react-heart);
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      z-index: 3;
+      animation: heartPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .msg-group.user .heart-badge {
+      right: auto;
+      left: 10px;
+    }
+    .heart-badge svg {
+      width: 13px;
+      height: 13px;
+      fill: var(--react-heart);
+      display: block;
+    }
+    .heart-badge span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .heart-burst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%) scale(0.3);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    }
+    .heart-burst.play {
+      animation: heartBurstAnim 0.56s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    .heart-burst svg {
+      width: 100%;
+      height: 100%;
+      fill: var(--react-heart);
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes heartBurstAnim {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.22); opacity: 0.96; }
+      100% { transform: translate(-50%, -78%) scale(1.45); opacity: 0; }
+    }
+
     .msg-meta {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 0 4px;
+      padding: 4px 4px 0;
       font-size: 0.71rem;
       color: var(--muted);
     }
     .msg-group.user .msg-meta { justify-content: flex-end; }
-
-    .msg-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: 2px;
-    }
-    .msg-action-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.69rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0 2px;
-    }
-    .msg-action-btn:hover { color: var(--text); }
 
     .typing-dots {
       display: inline-flex;
@@ -410,7 +525,6 @@
       40% { transform: translateY(-4px); opacity: 1; }
     }
 
-    /* Clean composer dock without white seam/border artifact */
     .composer-dock {
       flex-shrink: 0;
       background: var(--bg);
@@ -516,7 +630,6 @@
 
     .drawer-close-btn { flex-shrink: 0; }
 
-    /* Language selector removed from toolbar; function-driven only */
     .drawer-toolbar {
       position: relative;
       display: flex;
@@ -817,10 +930,37 @@
 
       const sendSound = new Audio('sounds/send-message.mp3');
       const receiveSound = new Audio('sounds/receive-message.mp3');
-      sendSound.preload = 'auto';
-      receiveSound.preload = 'auto';
+      const reactionDoSound = new Audio('sounds/reaction-do.mp3');
+      const reactionUndoSound = new Audio('sounds/reaction-undo.mp3');
+      [sendSound, receiveSound, reactionDoSound, reactionUndoSound].forEach((a) => {
+        a.preload = 'auto';
+      });
+
       function playSound(audio) {
-        try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {}
+        try {
+          const clone = audio.cloneNode ? audio.cloneNode() : audio;
+          clone.currentTime = 0;
+          clone.play().catch(() => {
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+          });
+        } catch (_) {}
+      }
+
+      const HEART_SVG_MARKUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+      function isTextCodeRequest(text) {
+        const s = String(text || '').toLowerCase();
+        return [
+          'টেক্সট কেড', 'টেক্সট কোড', 'text code', 'code হিসেবে', 'কোড হিসেবে',
+          'plain text code', 'কপি করার মতো কোড', 'code block'
+        ].some((k) => s.includes(k));
+      }
+
+      function stripCodeFences(text) {
+        const raw = String(text || '').trim();
+        const match = raw.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n```$/);
+        return match ? match[1].trim() : raw;
       }
 
       // 10-language translation suite (function-driven)
@@ -1064,6 +1204,8 @@
             id,
             role: m.role,
             content: m.content,
+            format: m.format === 'text-code' ? 'text-code' : 'text',
+            reacted: Boolean(m.reacted),
             provider: m.provider || 'plivqo',
             elapsedSec: typeof m.elapsedSec === 'number' ? m.elapsedSec : 0,
             createdAt: Number(m.createdAt) || Date.now()
@@ -1283,6 +1425,64 @@
           .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
       }
 
+      function toggleHeartReaction(msg, burstEl) {
+        msg.reacted = !msg.reacted;
+        if (msg.reacted) {
+          playSound(reactionDoSound);
+          if (burstEl) {
+            burstEl.classList.remove('play');
+            void burstEl.offsetWidth;
+            burstEl.classList.add('play');
+          }
+        } else {
+          playSound(reactionUndoSound);
+        }
+        persistMessages(false);
+        render();
+      }
+
+      function attachDoubleClickAndLongPress(targetEl, msg, burstEl) {
+        let pressTimer = null;
+        let longPressed = false;
+        let lastTap = 0;
+
+        targetEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target.closest('.text-code-copy')) return;
+          longPressed = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            toggleHeartReaction(msg, burstEl);
+          }, 480);
+        });
+
+        const clearPress = () => clearTimeout(pressTimer);
+        targetEl.addEventListener('pointerup', clearPress);
+        targetEl.addEventListener('pointercancel', clearPress);
+        targetEl.addEventListener('pointerleave', clearPress);
+
+        targetEl.addEventListener('contextmenu', (e) => {
+          if (e.target.closest('.text-code-copy')) return;
+          e.preventDefault();
+        });
+
+        targetEl.addEventListener('click', (e) => {
+          if (e.target.closest('.text-code-copy')) return;
+          if (longPressed) {
+            longPressed = false;
+            return;
+          }
+          const now = Date.now();
+          if (now - lastTap < 310) {
+            lastTap = 0;
+            toggleHeartReaction(msg, burstEl);
+          } else {
+            lastTap = now;
+          }
+        });
+      }
+
       function renderDrawer() {
         drawerList.innerHTML = '';
         const query = String(drawerSearchInput.value || '').trim().toLowerCase();
@@ -1485,10 +1685,69 @@
           const col = document.createElement('div');
           col.className = 'msg-col';
 
-          const bubble = document.createElement('div');
-          bubble.className = 'bubble';
-          bubble.innerHTML = formatBubbleHtml(m.content);
-          col.appendChild(bubble);
+          const bubbleWrap = document.createElement('div');
+          bubbleWrap.className = 'bubble-wrap';
+
+          const burst = document.createElement('div');
+          burst.className = 'heart-burst';
+          burst.innerHTML = HEART_SVG_MARKUP;
+
+          if (m.role === 'assistant' && m.format === 'text-code') {
+            const card = document.createElement('div');
+            card.className = 'text-code-card';
+
+            const head = document.createElement('div');
+            head.className = 'text-code-head';
+
+            const label = document.createElement('span');
+            label.textContent = 'Text code';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'text-code-copy';
+            copyBtn.textContent = 'Copy';
+            copyBtn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              const plain = stripCodeFences(m.content);
+              try { await navigator.clipboard.writeText(plain); } catch (_) {}
+              copyBtn.textContent = 'Copied';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1300);
+            });
+
+            const pre = document.createElement('pre');
+            pre.className = 'text-code-pre';
+            pre.textContent = stripCodeFences(m.content);
+
+            head.appendChild(label);
+            head.appendChild(copyBtn);
+            card.appendChild(head);
+            card.appendChild(pre);
+            bubbleWrap.appendChild(card);
+            attachDoubleClickAndLongPress(card, m, burst);
+          } else {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = formatBubbleHtml(m.content);
+            bubbleWrap.appendChild(bubble);
+            attachDoubleClickAndLongPress(bubble, m, burst);
+          }
+
+          bubbleWrap.appendChild(burst);
+
+          if (m.reacted) {
+            const badge = document.createElement('button');
+            badge.type = 'button';
+            badge.className = 'heart-badge';
+            badge.setAttribute('aria-label', 'Remove heart reaction');
+            badge.innerHTML = `${HEART_SVG_MARKUP}<span>1</span>`;
+            badge.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              toggleHeartReaction(m, burst);
+            });
+            bubbleWrap.appendChild(badge);
+          }
+
+          col.appendChild(bubbleWrap);
 
           const meta = document.createElement('div');
           meta.className = 'msg-meta';
@@ -1507,41 +1766,6 @@
             meta.appendChild(timing);
           }
 
-          const actions = document.createElement('span');
-          actions.className = 'msg-actions';
-
-          const copyBtn = document.createElement('button');
-          copyBtn.type = 'button';
-          copyBtn.className = 'msg-action-btn';
-          copyBtn.textContent = 'Copy';
-          copyBtn.addEventListener('click', async () => {
-            try { await navigator.clipboard.writeText(m.content); } catch (_) {}
-            copyBtn.textContent = 'Copied';
-            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
-          });
-          actions.appendChild(copyBtn);
-
-          const trBtn = document.createElement('button');
-          trBtn.type = 'button';
-          trBtn.className = 'msg-action-btn';
-          trBtn.textContent = 'bn';
-          trBtn.title = 'Translate message to Bangla';
-          trBtn.addEventListener('click', async () => {
-            const prev = trBtn.textContent;
-            trBtn.textContent = '...';
-            try {
-              const target = detectLanguageHint(m.content) === 'bn' ? 'en' : 'bn';
-              m.content = await translateText(m.content, target);
-              persistMessages(true);
-              render();
-              renderDrawer();
-            } catch (_) {
-              trBtn.textContent = prev;
-            }
-          });
-          actions.appendChild(trBtn);
-
-          meta.appendChild(actions);
           col.appendChild(meta);
           group.appendChild(col);
           chatWrap.appendChild(group);
@@ -1583,8 +1807,9 @@
         const text = promptInput.value.trim();
         if (!text || isTyping) return;
 
+        const wantTextCode = isTextCodeRequest(text);
         const userTs = Date.now();
-        messages.push({ id: `msg-${userTs}-u`, role: 'user', content: text, createdAt: userTs });
+        messages.push({ id: `msg-${userTs}-u`, role: 'user', content: text, format: 'text', reacted: false, createdAt: userTs });
         persistMessages(false);
 
         promptInput.value = '';
@@ -1604,10 +1829,13 @@
           if (isOwnerQuestion(text)) {
             const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
             const aiTs = Date.now();
+            const replyText = buildOwnerAnswer(text, lang);
             messages.push({
               id: `msg-${aiTs}-a`,
               role: 'assistant',
-              content: buildOwnerAnswer(text, lang),
+              content: wantTextCode ? stripCodeFences(replyText) : replyText,
+              format: wantTextCode ? 'text-code' : 'text',
+              reacted: false,
               provider: 'owner-profile',
               elapsedSec: clientSec,
               createdAt: aiTs
@@ -1636,10 +1864,13 @@
 
           const clientSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
           const aiTs = Date.now();
+          const rawReply = String(data.reply ?? '');
           messages.push({
             id: `msg-${aiTs}-a`,
             role: 'assistant',
-            content: String(data.reply ?? ''),
+            content: wantTextCode ? stripCodeFences(rawReply) : rawReply,
+            format: wantTextCode ? 'text-code' : 'text',
+            reacted: false,
             provider: data.provider || providerMode,
             elapsedSec: typeof data.elapsedSec === 'number' ? data.elapsedSec : clientSec,
             createdAt: aiTs
@@ -1653,6 +1884,8 @@
             id: `msg-${errTs}-e`,
             role: 'assistant',
             content: `Error: ${err.message}`,
+            format: 'text',
+            reacted: false,
             provider: 'error',
             elapsedSec: clientSec,
             createdAt: errTs
@@ -1684,6 +1917,8 @@
           id: 'msg-0',
           role: 'assistant',
           content: `Hello, **${PLIVQO_OWNER_PROFILE.name}**! Ready for a chat?`,
+          format: 'text',
+          reacted: false,
           provider: 'plivqo',
           elapsedSec: 0,
           createdAt: Date.now()
