@@ -202,7 +202,11 @@
       letter-spacing: -0.2px;
       white-space: nowrap;
       line-height: 1.15;
+      color: var(--text);
+      text-decoration: none;
     }
+    .brand-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .brand-link:active { opacity: 0.75; }
 
     .header-sub {
       font-size: 0.74rem;
@@ -466,17 +470,30 @@
       position: relative;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      padding: 6px 14px 4px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
+    }
+
+    .lang-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
     }
 
     .action-popover {
       position: absolute;
       top: calc(100% + 2px);
       right: 14px;
-      min-width: 210px;
+      min-width: 230px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -567,20 +584,20 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-left">
-        <a href="own-profile.html" class="icon-btn" aria-label="Back to profile" title="Back">
+        <a href="index.html" id="backBtn" class="icon-btn" aria-label="Back" title="Back">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </a>
 
         <div class="header-profile">
-          <div class="header-avatar-wrap">
+          <a href="about-ai.html" class="header-avatar-wrap" aria-label="About Plivqo AI">
             <img class="header-avatar" id="topLogoImg" src="plivqo-ai.png" alt="Plivqo AI" />
             <span class="avatar-fallback" id="topLogoFallback">AI</span>
             <span class="online-dot" aria-hidden="true"></span>
-          </div>
+          </a>
           <div class="header-meta">
-            <span class="brand">Plivqo AI</span>
+            <a href="about-ai.html" class="brand brand-link" title="About Plivqo AI">Plivqo AI</a>
             <span class="header-sub" id="statusSub">Active now</span>
           </div>
         </div>
@@ -616,6 +633,19 @@
     </div>
 
     <div class="drawer-toolbar">
+      <select id="translateLangSelect" class="lang-select" aria-label="Translate language">
+        <option value="en">English</option>
+        <option value="bn">বাংলা</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ar">العربية</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="pt">Português</option>
+        <option value="ru">Русский</option>
+        <option value="ja">日本語</option>
+      </select>
+
       <button type="button" class="icon-btn" id="moreDrawerBtn" aria-label="More options" title="Options">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="12" cy="5" r="2"></circle>
@@ -623,7 +653,9 @@
           <circle cx="12" cy="19" r="2"></circle>
         </svg>
       </button>
+
       <div class="action-popover" id="drawerPopover" role="menu">
+        <button type="button" class="popover-item" id="translateAllBtn" role="menuitem">Translate chat to selected language</button>
         <button type="button" class="popover-item" id="syncMediaBtn" role="menuitem">Backup to /api/media</button>
         <button type="button" class="popover-item" id="restoreMediaBtn" role="menuitem">Restore from cloud backup</button>
         <button type="button" class="popover-item danger" id="clearAllBtn" role="menuitem">Remove all messages</button>
@@ -635,6 +667,17 @@
 
   <script>
     (async () => {
+      // History back with index.html fallback
+      const backBtn = document.getElementById('backBtn');
+      backBtn.addEventListener('click', (e) => {
+        const ref = document.referrer || '';
+        const sameOriginRef = ref && ref.startsWith(window.location.origin);
+        if (window.history.length > 1 && sameOriginRef) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+
       const PLIVQO_OWNER_PROFILE = Object.freeze({
         name: 'Abir Mazumder',
         role: 'Founder, Admin & CEO',
@@ -715,7 +758,7 @@
       const CLEARED_FLAG_PREFIX = 'plivqo_ai_cleared_v1:';
       const BACKUP_META_PREFIX = 'plivqo_ai_media_backup_v1:';
       const TRANSLATION_CACHE_PREFIX = 'plivqo_ai_tr_cache_v1:';
-      const MAX_STORED_MESSAGES = 300;
+      const MAX_STORED_MESSAGES = 500;
       const MEDIA_ENDPOINT = '/api/media';
       let providerMode = 'auto';
 
@@ -735,7 +778,7 @@
         try { audio.currentTime = 0; audio.play().catch(() => {}); } catch (_) {}
       }
 
-      // 10-language translation suite (cache + single + batch + message object + prompt builder)
+      // 10-language translation suite
       function getSupportedLanguages() {
         return { ...LANGS };
       }
@@ -769,8 +812,8 @@
         try {
           const map = JSON.parse(localStorage.getItem(key) || '{}');
           const entries = Object.entries(map);
-          if (entries.length > 250) {
-            entries.splice(0, entries.length - 250);
+          if (entries.length > 400) {
+            entries.splice(0, entries.length - 400);
           }
           const next = Object.fromEntries(entries);
           next[cleanText] = translated;
@@ -875,7 +918,7 @@
       function openIdb() {
         return new Promise((resolve) => {
           if (!('indexedDB' in window)) return resolve(null);
-          const req = indexedDB.open('PlivqoAIStore', 2);
+          const req = indexedDB.open('PlivqoAIStore', 3);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains('chats')) db.createObjectStore('chats');
@@ -924,6 +967,28 @@
         });
       }
 
+      function readWindowNameBackup() {
+        try {
+          if (!window.name || !window.name.startsWith('PLIVQO_AI_BACKUP:')) return null;
+          const json = decodeURIComponent(window.name.slice('PLIVQO_AI_BACKUP:'.length));
+          const parsed = JSON.parse(json);
+          if (parsed && parsed.scope === userScope) return parsed;
+        } catch (_) {}
+        return null;
+      }
+
+      function writeWindowNameBackup(list, cleared) {
+        try {
+          const payload = JSON.stringify({
+            scope: userScope,
+            cleared: Boolean(cleared),
+            messages: cleared ? [] : sanitizeMessages(list).slice(-MAX_STORED_MESSAGES)
+          });
+          const encoded = 'PLIVQO_AI_BACKUP:' + encodeURIComponent(payload);
+          if (encoded.length < 1800000) window.name = encoded;
+        } catch (_) {}
+      }
+
       function sanitizeMessages(rawList) {
         if (!Array.isArray(rawList)) return [];
         const seen = new Set();
@@ -962,11 +1027,15 @@
         let merged = [];
         for (const key of candidates) {
           try {
-            const raw = localStorage.getItem(key);
+            const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             merged = mergeMessages(merged, parsed);
           } catch (_) {}
+        }
+        const winBackup = readWindowNameBackup();
+        if (winBackup && !winBackup.cleared && Array.isArray(winBackup.messages)) {
+          merged = mergeMessages(merged, winBackup.messages);
         }
         return merged;
       }
@@ -1085,12 +1154,16 @@
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
       const moreDrawerBtn = document.getElementById('moreDrawerBtn');
       const drawerPopover = document.getElementById('drawerPopover');
+      const translateLangSelect = document.getElementById('translateLangSelect');
+      const translateAllBtn = document.getElementById('translateAllBtn');
       const syncMediaBtn = document.getElementById('syncMediaBtn');
       const restoreMediaBtn = document.getElementById('restoreMediaBtn');
       const clearAllBtn = document.getElementById('clearAllBtn');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const historyDrawer = document.getElementById('historyDrawer');
       const drawerList = document.getElementById('drawerList');
+
+      translateLangSelect.value = getCode();
 
       let messages = [];
       let isTyping = false;
@@ -1106,9 +1179,11 @@
         try {
           if (trimmed.length) {
             localStorage.removeItem(clearedFlagKey);
+            sessionStorage.removeItem(clearedFlagKey);
             const serialized = JSON.stringify(trimmed);
             localStorage.setItem(chatStorageKey, serialized);
             localStorage.setItem(legacyChatKey, serialized);
+            sessionStorage.setItem(chatStorageKey, serialized);
             const lines = trimmed.map((m) => ({
               id: m.id,
               role: m.role,
@@ -1116,10 +1191,13 @@
               snippet: firstLineSnippet(m.content)
             }));
             localStorage.setItem(SAVED_LINES_KEY, JSON.stringify(lines));
+            writeWindowNameBackup(trimmed, false);
           } else {
             localStorage.removeItem(chatStorageKey);
             localStorage.removeItem(legacyChatKey);
             localStorage.removeItem(SAVED_LINES_KEY);
+            sessionStorage.removeItem(chatStorageKey);
+            writeWindowNameBackup([], true);
           }
         } catch (_) {}
 
@@ -1195,6 +1273,7 @@
 
       function openDrawer() {
         drawerPopover.classList.remove('open');
+        translateLangSelect.value = getCode();
         renderDrawer();
         drawerBackdrop.classList.add('open');
         historyDrawer.classList.add('open');
@@ -1209,6 +1288,12 @@
       closeDrawerBtn.addEventListener('click', closeDrawer);
       drawerBackdrop.addEventListener('click', closeDrawer);
 
+      translateLangSelect.addEventListener('change', () => {
+        setLang(translateLangSelect.value);
+        render();
+        renderDrawer();
+      });
+
       moreDrawerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         drawerPopover.classList.toggle('open');
@@ -1218,6 +1303,29 @@
         if (!drawerPopover.contains(e.target) && !moreDrawerBtn.contains(e.target)) {
           drawerPopover.classList.remove('open');
         }
+      });
+
+      translateAllBtn.addEventListener('click', async () => {
+        drawerPopover.classList.remove('open');
+        const targetLang = normalizeCode(translateLangSelect.value);
+        setLang(targetLang);
+        if (!messages.length) return;
+        statusSub.textContent = `Translating to ${LANGS[targetLang]}...`;
+        try {
+          const contents = messages.map((m) => m.content);
+          const translatedList = await translateBatch(contents, targetLang);
+          messages = messages.map((m, idx) => ({
+            ...m,
+            content: translatedList[idx] || m.content
+          }));
+          persistMessages(true);
+          render();
+          renderDrawer();
+          statusSub.textContent = `Translated • ${LANGS[targetLang]}`;
+        } catch (err) {
+          statusSub.textContent = `Translate failed: ${err.message}`;
+        }
+        setTimeout(() => { statusSub.textContent = 'Active now'; }, 2500);
       });
 
       syncMediaBtn.addEventListener('click', async () => {
@@ -1244,10 +1352,13 @@
         messages = [];
         try {
           localStorage.setItem(clearedFlagKey, '1');
+          sessionStorage.setItem(clearedFlagKey, '1');
           localStorage.removeItem(chatStorageKey);
           localStorage.removeItem(legacyChatKey);
           localStorage.removeItem(SAVED_LINES_KEY);
           localStorage.removeItem(backupMetaKey);
+          sessionStorage.removeItem(chatStorageKey);
+          writeWindowNameBackup([], true);
         } catch (_) {}
         await idbDelete(chatStorageKey);
         await idbDelete(backupMetaKey);
@@ -1450,9 +1561,11 @@
         }
       });
 
-      // Initial hydration: merge localStorage + IndexedDB -> default welcome (unless explicitly cleared)
+      // Initial hydration
       const wasCleared = (() => {
-        try { return localStorage.getItem(clearedFlagKey) === '1'; } catch (_) { return false; }
+        try {
+          return localStorage.getItem(clearedFlagKey) === '1' || sessionStorage.getItem(clearedFlagKey) === '1';
+        } catch (_) { return false; }
       })();
 
       const localMsgs = loadLocalMessages();
