@@ -209,10 +209,16 @@
 
     .post-head {
       padding: 0 14px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .post-head + .post-media,
+    .post-head + .audio-box {
+      margin-top: 2px;
     }
 
     .author-wrap {
@@ -281,7 +287,7 @@
     }
 
     .post-caption {
-      padding: 10px 14px 10px;
+      padding: 0 14px 10px;
       font-size: 0.95rem;
       line-height: 1.48;
       white-space: pre-wrap;
@@ -728,13 +734,18 @@
 
     .nav-item.active { color: var(--text); }
 
-    .nav-avatar-wrap {
+    /* Remove white/colored border around profile photo in navigation */
+    .nav-avatar-wrap,
+    .nav-item .nav-avatar-wrap,
+    .nav-item.active .nav-avatar-wrap {
       width: 26px;
       height: 26px;
       font-size: 0.72rem;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent;
     }
-
-    .nav-item.active .nav-avatar-wrap { border-color: var(--text); }
   </style>
 </head>
 <body>
@@ -1176,7 +1187,7 @@
     let activeMenuPostId = null;
     let activeEditPostId = null;
     let activeCommentPostId = null;
-    let commentSortMode = 'all'; // 'all' | 'new'
+    let commentSortMode = 'all';
 
     const postMenuSheet = document.getElementById('postMenuSheet');
     const editSheet = document.getElementById('editSheet');
@@ -1762,7 +1773,7 @@
         `;
         list.appendChild(el);
 
-        const slotEl = el.querySelector(`#${slotId}`);
+        const slotEl = el.querySelector(`#${CSS.escape(slotId)}`);
         if (slotEl) applyAvatarSlot(slotEl, authorInfo.avatar, authorInfo.name);
       });
     }
