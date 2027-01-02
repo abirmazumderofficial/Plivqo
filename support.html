@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Plivqo — Help & Support</title>
+
+  <!-- Flash Block: Theme (#FFFFFF / #202124) + Lang/RTL before paint -->
+  <style id="plivqo-flash-blocker">
+    html { visibility: hidden; opacity: 0; }
+  </style>
+  <script>
+    (function () {
+      var theme = 'dark';
+      var foundTheme = false;
+      try {
+        var tKeys = ['plivqo_theme', 'autro_theme', 'autrobook_theme', 'theme', 'autrobook_dark_mode'];
+        for (var i = 0; i < tKeys.length; i++) {
+          var v = (localStorage.getItem(tKeys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; foundTheme = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; foundTheme = true; break; }
+        }
+        if (!foundTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var lang = 'en';
+      var rtlSet = { ar: 1 };
+      var validLangs = { en: 1, bn: 1, hi: 1, ar: 1, es: 1, fr: 1, de: 1, pt: 1, ru: 1, ja: 1 };
+      try {
+        var lKeys = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language', 'plivqo_lang'];
+        for (var j = 0; j < lKeys.length; j++) {
+          var lv = (localStorage.getItem(lKeys[j]) || '').toLowerCase().trim();
+          if (lv) {
+            var base = lv.split('-')[0];
+            if (validLangs[lv]) { lang = lv; break; }
+            if (validLangs[base]) { lang = base; break; }
+          }
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = rtlSet[lang] ? 'rtl' : 'ltr';
+      document.documentElement.style.backgroundColor = bg;
+
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var blocker = document.getElementById('plivqo-flash-blocker');
+        if (blocker && blocker.parentNode) blocker.parentNode.removeChild(blocker);
+        document.documentElement.style.visibility = 'visible';
+        document.documentElement.style.opacity = '1';
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      setTimeout(reveal, 300);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --surface-2: #E8EAED;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #DADCE0;
+      --focus: #111315;
+      --btn-bg: #111315;
+      --btn-text: #FFFFFF;
+      --danger: #D93025;
+      --ok: #188038;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --surface-2: #35383E;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+      --focus: #F1F3F4;
+      --btn-bg: #F1F3F4;
+      --btn-text: #202124;
+      --danger: #F28B82;
+      --ok: #81C995;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 58px;
+      padding: 0 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover { background: var(--surface-2); }
+    .back-btn:active { transform: scale(0.96); }
+    html[dir="rtl"] .back-btn svg { transform: rotate(180deg); }
+
+    .top-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .menu-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 15px 16px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: start;
+      cursor: pointer;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: var(--surface-2); }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .faq-body {
+      display: none;
+      padding: 0 16px 14px 50px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .faq-item.open .faq-body { display: block; }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input, .select { height: 46px; padding: 0 13px; }
+    .textarea { min-height: 112px; padding: 12px 13px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--focus); }
+
+    .btn {
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+
+    .tickets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .ticket-subject {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ticket-msg {
+      font-size: 0.89rem;
+      color: var(--muted);
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <a href="own-profile.html" class="back-btn" id="backBtn" data-i18n-aria-label="backToProfile" aria-label="Back to profile">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <h1 class="top-title" data-i18n="helpSupport">Help &amp; support</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Quick Help Menu -->
+    <section>
+      <h2 class="section-title" data-i18n="faqTitle">Frequently asked questions</h2>
+      <div class="menu-card" id="faqList">
+        <div class="faq-item">
+          <button type="button" class="menu-item faq-toggle">
+            <span class="menu-left">
+              <span class="menu-icon">?</span>
+              <span data-i18n="faq1Q">How do I reset my password?</span>
+            </span>
+            <span>+</span>
+          </button>
+          <div class="faq-body" data-i18n="faq1A">Go to login.html, tap Forgot password, verify your fingerprint, and enter the 6-digit OTP sent to your email.</div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="menu-item faq-toggle">
+            <span class="menu-left">
+              <span class="menu-icon">i</span>
+              <span data-i18n="faq2Q">How do I update my profile info?</span>
+            </span>
+            <span>+</span>
+          </button>
+          <div class="faq-body" data-i18n="faq2A">Open own-profile.html and tap Edit profile to update your name, bio, avatar, or cover photo.</div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="menu-item faq-toggle">
+            <span class="menu-left">
+              <span class="menu-icon">!</span>
+              <span data-i18n="faq3Q">How do I report a bug or safety issue?</span>
+            </span>
+            <span>+</span>
+          </button>
+          <div class="faq-body" data-i18n="faq3A">Submit a support ticket below with details and our team will review it in Neon.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Submit Ticket (Synced with Neon user_id API) -->
+    <section>
+      <h2 class="section-title" data-i18n="contactSupport">Contact support</h2>
+      <form class="panel" id="supportForm" novalidate>
+        <div class="field">
+          <label class="label" for="topicSelect" data-i18n="topicLabel">Topic</label>
+          <select class="select" id="topicSelect">
+            <option value="account" data-i18n="topicAccount">Account &amp; Login</option>
+            <option value="bug" data-i18n="topicBug">Bug Report</option>
+            <option value="privacy" data-i18n="topicPrivacy">Privacy &amp; Safety</option>
+            <option value="other" data-i18n="topicOther">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="emailInput" data-i18n="emailLabel">Email</label>
+          <input class="input" type="email" id="emailInput" autocomplete="email" data-i18n-placeholder="emailPlaceholder" placeholder="you@example.com" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="subjectInput" data-i18n="subjectLabel">Subject</label>
+          <input class="input" type="text" id="subjectInput" maxlength="120" data-i18n-placeholder="subjectPlaceholder" placeholder="Short summary" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="messageInput" data-i18n="messageLabel">Message</label>
+          <textarea class="textarea" id="messageInput" maxlength="2000" data-i18n-placeholder="messagePlaceholder" placeholder="Describe your issue..."></textarea>
+        </div>
+
+        <div class="status" id="supportStatus"></div>
+        <button type="submit" class="btn" id="submitTicketBtn" data-i18n="submitTicket">Submit ticket</button>
+      </form>
+    </section>
+
+    <!-- Recent Tickets -->
+    <section>
+      <h2 class="section-title" data-i18n="yourTickets">Your support tickets</h2>
+      <div class="tickets-list" id="ticketsList"></div>
+    </section>
+  </main>
+
+  <!-- AutroI18n (10 Languages + RTL + BroadcastChannel) -->
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
+      };
+
+      const RTL_LANGS = new Set(['ar']);
+
+      const I18N = {
+        en: {
+          home: 'Home', profile: 'Profile', editProfile: 'Edit Profile', settings: 'Settings',
+          language: 'Language', selectLang: 'Select Language', save: 'Save', cancel: 'Cancel',
+          login: 'Log In', logout: 'Log Out', mindPlaceholder: "What's on your mind?",
+          createStory: 'Create story', comments: '{n} comments', shares: '{n} shares'
+        },
+        bn: {
+          home: 'হোম', profile: 'প্রোফাইল', editProfile: 'প্রোফাইল এডিট', settings: 'সেটিংস',
+          language: 'ভাষা', selectLang: 'ভাষা নির্বাচন করুন', save: 'সেভ করুন', cancel: 'বাতিল',
+          login: 'লগ ইন', logout: 'লগ আউট', mindPlaceholder: 'আপনার মনে কী চলছে?',
+          createStory: 'স্টোরি তৈরি করুন', comments: '{n}টি মন্তব্য', shares: '{n}টি শেয়ার'
+        },
+        hi: {
+          home: 'होम', profile: 'प्रोफ़ाइल', editProfile: 'प्रोफ़ाइल संपादित करें', settings: 'सेटिंग्स',
+          language: 'भाषा', selectLang: 'भाषा चुनें', save: 'सहेजें', cancel: 'रद्द करें',
+          login: 'लॉग इन', logout: 'लॉग आउट', mindPlaceholder: 'आपके मन में क्या चल रहा है?',
+          createStory: 'स्टोरी बनाएं', comments: '{n} टिप्पणियाँ', shares: '{n} शेयर'
+        },
+        ar: {
+          home: 'الرئيسية', profile: 'الملف الشخصي', editProfile: 'تعديل الملف الشخصي', settings: 'الإعدادات',
+          language: 'اللغة', selectLang: 'اختر اللغة', save: 'حفظ', cancel: 'إلغاء',
+          login: 'تسجيل الدخول', logout: 'تسجيل الخروج', mindPlaceholder: 'بم تفكر؟',
+          createStory: 'إنشاء قصة', comments: '{n} تعليقات', shares: '{n} مشاركات'
+        },
+        es: {
+          home: 'Inicio', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configuración',
+          language: 'Idioma', selectLang: 'Seleccionar idioma', save: 'Guardar', cancel: 'Cancelar',
+          login: 'Iniciar sesión', logout: 'Cerrar sesión', mindPlaceholder: '¿Qué estás pensando?',
+          createStory: 'Crear historia', comments: '{n} comentarios', shares: '{n} veces compartido'
+        },
+        fr: {
+          home: 'Accueil', profile: 'Profil', editProfile: 'Modifier le profil', settings: 'Paramètres',
+          language: 'Langue', selectLang: 'Choisir la langue', save: 'Enregistrer', cancel: 'Annuler',
+          login: 'Connexion', logout: 'Déconnexion', mindPlaceholder: 'À quoi pensez-vous ?',
+          createStory: 'Créer une story', comments: '{n} commentaires', shares: '{n} partages'
+        },
+        de: {
+          home: 'Startseite', profile: 'Profil', editProfile: 'Profil bearbeiten', settings: 'Einstellungen',
+          language: 'Sprache', selectLang: 'Sprache auswählen', save: 'Speichern', cancel: 'Abbrechen',
+          login: 'Anmelden', logout: 'Abmelden', mindPlaceholder: 'Was machst du gerade?',
+          createStory: 'Story erstellen', comments: '{n} Kommentare', shares: '{n} Mal geteilt'
+        },
+        pt: {
+          home: 'Início', profile: 'Perfil', editProfile: 'Editar perfil', settings: 'Configurações',
+          language: 'Idioma', selectLang: 'Selecionar idioma', save: 'Salvar', cancel: 'Cancelar',
+          login: 'Entrar', logout: 'Sair', mindPlaceholder: 'No que você está pensando?',
+          createStory: 'Criar story', comments: '{n} comentários', shares: '{n} compartilhamentos'
+        },
+        ru: {
+          home: 'Главная', profile: 'Профиль', editProfile: 'Редактировать профиль', settings: 'Настройки',
+          language: 'Язык', selectLang: 'Выберите язык', save: 'Сохранить', cancel: 'Отмена',
+          login: 'Войти', logout: 'Выйти', mindPlaceholder: 'О чём вы думаете?',
+          createStory: 'Создать историю', comments: '{n} комментариев', shares: '{n} репостов'
+        },
+        ja: {
+          home: 'ホーム', profile: 'プロフィール', editProfile: 'プロフィール編集', settings: '設定',
+          language: '言語', selectLang: '言語を選択', save: '保存', cancel: 'キャンセル',
+          login: 'ログイン', logout: 'ログアウト', mindPlaceholder: '今何を考えていますか？',
+          createStory: 'ストーリーズを作成', comments: 'コメント{n}件', shares: 'シェア{n}件'
+        }
+      };
+
+      const KEYS = ['autro_lang', 'autro_language', 'lang', 'autro_lang_code', 'autrobook_lang', 'language'];
+      const CHANNEL_NAME = 'autrobook_lang_sync';
+      let pageDict = {};
+      let channel = null;
+
+      try {
+        if ('BroadcastChannel' in window) channel = new BroadcastChannel(CHANNEL_NAME);
+      } catch (_) {}
+
+      const normalizeCode = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        if (LANGS[clean]) return clean;
+        if (LANGS[base]) return base;
+        return 'en';
+      };
+
+      const getCode = () => {
+        for (let i = 0; i < KEYS.length; i++) {
+          try {
+            const val = localStorage.getItem(KEYS[i]);
+            if (val && String(val).trim()) return normalizeCode(val);
+          } catch (_) {}
+        }
+        return 'en';
+      };
+
+      const t = (key, vars = {}) => {
+        const code = getCode();
+        const dict =
+          pageDict[code] && pageDict[code][key] != null
+            ? pageDict[code]
+            : I18N[code] && I18N[code][key] != null
+              ? I18N[code]
+              : pageDict.en && pageDict.en[key] != null
+                ? pageDict.en
+                : I18N.en;
+        let str = dict && dict[key] != null ? String(dict[key]) : String(key);
+        Object.keys(vars).forEach((vk) => {
+          str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vars[vk]));
+        });
+        return str;
+      };
+
+      const applyDir = (code = getCode()) => {
+        const finalCode = normalizeCode(code);
+        document.documentElement.lang = finalCode;
+        document.documentElement.dir = RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr';
+        if (document.body) document.body.setAttribute('dir', RTL_LANGS.has(finalCode) ? 'rtl' : 'ltr');
+      };
+
+      const applyDOM = () => {
+        applyDir(getCode());
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (key) el.setAttribute('placeholder', t(key));
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-title');
+          if (key) el.setAttribute('title', t(key));
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria-label');
+          if (key) el.setAttribute('aria-label', t(key));
+        });
+      };
+
+      const emitChange = (code) => {
+        const detail = { code, lang: code, label: LANGS[code] || 'English' };
+        window.dispatchEvent(new CustomEvent('autro:lang-changed', { detail }));
+        window.dispatchEvent(new CustomEvent('autro:lang-updated', { detail }));
+      };
+
+      const setLang = (code) => {
+        const finalCode = normalizeCode(code);
+        try {
+          KEYS.forEach((k) => localStorage.setItem(k, finalCode));
+          localStorage.setItem('plivqo_lang', finalCode);
+        } catch (_) {}
+        applyDOM();
+        try {
+          if (channel) channel.postMessage({ type: 'LANG_SYNC', code: finalCode });
+        } catch (_) {}
+        emitChange(finalCode);
+        return finalCode;
+      };
+
+      const registerPageDict = (customDict) => {
+        if (!customDict || typeof customDict !== 'object') return;
+        Object.keys(customDict).forEach((code) => {
+          pageDict[code] = { ...(pageDict[code] || {}), ...(customDict[code] || {}) };
+        });
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || KEYS.includes(e.key) || e.key === 'plivqo_lang') {
+          applyDOM();
+          emitChange(getCode());
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.code) {
+            const incoming = normalizeCode(ev.data.code);
+            try {
+              KEYS.forEach((k) => localStorage.setItem(k, incoming));
+              localStorage.setItem('plivqo_lang', incoming);
+            } catch (_) {}
+            applyDOM();
+            emitChange(incoming);
+          }
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', applyDOM);
+      applyDir(getCode());
+
+      const api = { LANGS, I18N, KEYS, getCode, t, setLang, applyDir, applyDOM, registerPageDict, registerPage: registerPageDict };
+      window.AutroI18n = api;
+      window.AutroI18N = api;
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const I18n = window.AutroI18n;
+      const SUPPORT_API = window.PLIVQO_SUPPORT_API || '/api/support/tickets';
+      const TICKETS_CACHE_PREFIX = 'plivqo_support_tickets_v1_';
+
+      I18n.registerPageDict({
+        en: {
+          backToProfile: 'Back to profile', helpSupport: 'Help & support',
+          faqTitle: 'Frequently asked questions',
+          faq1Q: 'How do I reset my password?',
+          faq1A: 'Go to login.html, tap Forgot password, verify your fingerprint, and enter the 6-digit OTP sent to your email.',
+          faq2Q: 'How do I update my profile info?',
+          faq2A: 'Open own-profile.html and tap Edit profile to update your name, bio, avatar, or cover photo.',
+          faq3Q: 'How do I report a bug or safety issue?',
+          faq3A: 'Submit a support ticket below with details and our team will review it in Neon.',
+          contactSupport: 'Contact support', topicLabel: 'Topic',
+          topicAccount: 'Account & Login', topicBug: 'Bug Report', topicPrivacy: 'Privacy & Safety', topicOther: 'Other',
+          emailLabel: 'Email', emailPlaceholder: 'you@example.com',
+          subjectLabel: 'Subject', subjectPlaceholder: 'Short summary',
+          messageLabel: 'Message', messagePlaceholder: 'Describe your issue...',
+          submitTicket: 'Submit ticket', submitting: 'Submitting...',
+          yourTickets: 'Your support tickets', noTickets: 'No support tickets yet.',
+          fillAll: 'Please fill email, subject, and message.',
+          ticketSaved: 'Ticket submitted to Neon!', ticketCached: 'Saved locally (API offline).'
+        },
+        bn: {
+          backToProfile: 'প্রোফাইলে ফিরুন', helpSupport: 'সাহায্য ও সাপোর্ট',
+          faqTitle: 'সাধারণ জিজ্ঞাসা',
+          faq1Q: 'পাসওয়ার্ড রিসেট করব কীভাবে?',
+          faq1A: 'login.html-এ গিয়ে Forgot password চাপুন, ফিঙ্গারপ্রিন্ট যাচাই করুন এবং ইমেইলে আসা ৬ সংখ্যার OTP দিন।',
+          faq2Q: 'প্রোফাইল তথ্য আপডেট করব কীভাবে?',
+          faq2A: 'own-profile.html খুলে Edit profile-এ চাপুন এবং নাম, বায়ো বা ছবি আপডেট করুন।',
+          faq3Q: 'বাগ বা নিরাপত্তা সমস্যা রিপোর্ট করব কীভাবে?',
+          faq3A: 'নিচে সাপোর্ট টিকিট পাঠান, আমাদের টিম Neon ডাটাবেসে তা যাচাই করবে।',
+          contactSupport: 'সাপোর্টে যোগাযোগ', topicLabel: 'বিষয়',
+          topicAccount: 'অ্যাকাউন্ট ও লগইন', topicBug: 'বাগ রিপোর্ট', topicPrivacy: 'প্রাইভেসি ও নিরাপত্তা', topicOther: 'অন্যান্য',
+          emailLabel: 'ইমেইল', emailPlaceholder: 'you@example.com',
+          subjectLabel: 'শিরোনাম', subjectPlaceholder: 'সংক্ষিপ্ত বিবরণ',
+          messageLabel: 'বিস্তারিত বার্তা', messagePlaceholder: 'আপনার সমস্যাটি লিখুন...',
+          submitTicket: 'টিকিট পাঠান', submitting: 'পাঠানো হচ্ছে...',
+          yourTickets: 'আপনার সাপোর্ট টিকিটসমূহ', noTickets: 'এখনো কোনো টিকিট নেই।',
+          fillAll: 'ইমেইল, শিরোনাম এবং বার্তা পূরণ করুন।',
+          ticketSaved: 'টিকিট Neon-এ জমা হয়েছে!', ticketCached: 'লোকালি সেভ হয়েছে (API অফলাইন)।'
+        },
+        hi: {
+          backToProfile: 'प्रोफ़ाइल पर वापस जाएं', helpSupport: 'सहायता और समर्थन',
+          faqTitle: 'अक्सर पूछे जाने वाले प्रश्न',
+          faq1Q: 'पासवर्ड रीसेट कैसे करें?',
+          faq1A: 'login.html पर जाएं, फ़िंगरप्रिंट जांचें और ईमेल पर आया 6-अंकीय OTP डालें।',
+          faq2Q: 'प्रोफ़ाइल जानकारी कैसे बदलें?',
+          faq2A: 'own-profile.html खोलें और Edit profile पर टैप करें।',
+          faq3Q: 'बग या सुरक्षा समस्या कैसे रिपोर्ट करें?',
+          faq3A: 'नीचे टिकट सबमिट करें, हमारी टीम Neon में समीक्षा करेगी।',
+          contactSupport: 'सपोर्ट से संपर्क करें', topicLabel: 'विषय',
+          topicAccount: 'खाता और लॉगिन', topicBug: 'बग रिपोर्ट', topicPrivacy: 'गोपनीयता और सुरक्षा', topicOther: 'अन्य',
+          emailLabel: 'ईमेल', emailPlaceholder: 'you@example.com',
+          subjectLabel: 'विषय-शीर्षक', subjectPlaceholder: 'संक्षिप्त विवरण',
+          messageLabel: 'संदेश', messagePlaceholder: 'अपनी समस्या लिखें...',
+          submitTicket: 'टिकट भेजें', submitting: 'भेजा जा रहा है...',
+          yourTickets: 'आपके सपोर्ट टिकट', noTickets: 'अभी कोई टिकट नहीं है।',
+          fillAll: 'कृपया ईमेल, शीर्षक और संदेश भरें।',
+          ticketSaved: 'टिकट Neon में सेव हो गया!', ticketCached: 'लोकली सेव हुआ (API ऑफलाइन)।'
+        },
+        ar: {
+          backToProfile: 'العودة إلى الملف الشخصي', helpSupport: 'المساعدة والدعم',
+          faqTitle: 'الأسئلة الشائعة',
+          faq1Q: 'كيف أعيد تعيين كلمة المرور؟',
+          faq1A: 'انتقل إلى login.html، تحقق من البصمة وأدخل رمز OTP المرسل إلى بريدك.',
+          faq2Q: 'كيف أحدث معلومات ملفي الشخصي؟',
+          faq2A: 'افتح own-profile.html واضغط على Edit profile.',
+          faq3Q: 'كيف أبلغ عن مشكلة أمنية أو خطأ؟',
+          faq3A: 'أرسل تذكرة دعم أدناه ليتم مراجعتها في Neon.',
+          contactSupport: 'تواصل مع الدعم', topicLabel: 'الموضوع',
+          topicAccount: 'الحساب وتسجيل الدخول', topicBug: 'الإبلاغ عن خطأ', topicPrivacy: 'الخصوصية والأمان', topicOther: 'أخرى',
+          emailLabel: 'البريد الإلكتروني', emailPlaceholder: 'you@example.com',
+          subjectLabel: 'العنوان', subjectPlaceholder: 'ملخص قصير',
+          messageLabel: 'الرسالة', messagePlaceholder: 'اشرح مشكلتك...',
+          submitTicket: 'إرسال التذكرة', submitting: 'جارٍ الإرسال...',
+          yourTickets: 'تذاكر الدعم الخاصة بك', noTickets: 'لا توجد تذاكر بعد.',
+          fillAll: 'يرجى إدخال البريد والعنوان والرسالة.',
+          ticketSaved: 'تم إرسال التذكرة إلى Neon!', ticketCached: 'تم الحفظ محليًا.'
+        },
+        es: {
+          backToProfile: 'Volver al perfil', helpSupport: 'Ayuda y soporte',
+          faqTitle: 'Preguntas frecuentes',
+          faq1Q: '¿Cómo restablezco mi contraseña?',
+          faq1A: 'Ve a login.html, verifica tu huella y escribe el OTP enviado a tu correo.',
+          faq2Q: '¿Cómo actualizo mi perfil?',
+          faq2A: 'Abre own-profile.html y toca Edit profile.',
+          faq3Q: '¿Cómo reporto un error?',
+          faq3A: 'Envía un ticket abajo para revisarlo en Neon.',
+          contactSupport: 'Contactar soporte', topicLabel: 'Tema',
+          topicAccount: 'Cuenta e inicio', topicBug: 'Reporte de error', topicPrivacy: 'Privacidad', topicOther: 'Otro',
+          emailLabel: 'Correo', emailPlaceholder: 'tu@ejemplo.com',
+          subjectLabel: 'Asunto', subjectPlaceholder: 'Resumen corto',
+          messageLabel: 'Mensaje', messagePlaceholder: 'Describe tu problema...',
+          submitTicket: 'Enviar ticket', submitting: 'Enviando...',
+          yourTickets: 'Tus tickets', noTickets: 'Aún no hay tickets.',
+          fillAll: 'Completa correo, asunto y mensaje.',
+          ticketSaved: '¡Ticket guardado en Neon!', ticketCached: 'Guardado localmente.'
+        },
+        fr: {
+          backToProfile: 'Retour au profil', helpSupport: 'Aide et support',
+          faqTitle: 'Questions fréquentes',
+          faq1Q: 'Comment réinitialiser mon mot de passe ?',
+          faq1A: 'Allez sur login.html, vérifiez votre empreinte et saisissez l’OTP.',
+          faq2Q: 'Comment modifier mon profil ?',
+          faq2A: 'Ouvrez own-profile.html et touchez Edit profile.',
+          faq3Q: 'Comment signaler un bug ?',
+          faq3A: 'Envoyez un ticket ci-dessous pour examen dans Neon.',
+          contactSupport: 'Contacter le support', topicLabel: 'Sujet',
+          topicAccount: 'Compte', topicBug: 'Bug', topicPrivacy: 'Confidentialité', topicOther: 'Autre',
+          emailLabel: 'E-mail', emailPlaceholder: 'vous@exemple.com',
+          subjectLabel: 'Objet', subjectPlaceholder: 'Résumé court',
+          messageLabel: 'Message', messagePlaceholder: 'Décrivez le problème...',
+          submitTicket: 'Envoyer', submitting: 'Envoi...',
+          yourTickets: 'Vos tickets', noTickets: 'Aucun ticket.',
+          fillAll: 'Remplissez e-mail, objet et message.',
+          ticketSaved: 'Ticket enregistré dans Neon !', ticketCached: 'Enregistré localement.'
+        },
+        de: {
+          backToProfile: 'Zurück zum Profil', helpSupport: 'Hilfe & Support',
+          faqTitle: 'Häufige Fragen',
+          faq1Q: 'Wie setze ich mein Passwort zurück?',
+          faq1A: 'Öffne login.html, prüfe den Fingerabdruck und gib den OTP ein.',
+          faq2Q: 'Wie bearbeite ich mein Profil?',
+          faq2A: 'Öffne own-profile.html und tippe auf Edit profile.',
+          faq3Q: 'Wie melde ich einen Fehler?',
+          faq3A: 'Sende unten ein Ticket für Neon.',
+          contactSupport: 'Support kontaktieren', topicLabel: 'Thema',
+          topicAccount: 'Konto', topicBug: 'Fehlerbericht', topicPrivacy: 'Datenschutz', topicOther: 'Sonstiges',
+          emailLabel: 'E-Mail', emailPlaceholder: 'du@beispiel.de',
+          subjectLabel: 'Betreff', subjectPlaceholder: 'Kurzfassung',
+          messageLabel: 'Nachricht', messagePlaceholder: 'Beschreibe dein Problem...',
+          submitTicket: 'Ticket senden', submitting: 'Sende...',
+          yourTickets: 'Deine Tickets', noTickets: 'Noch keine Tickets.',
+          fillAll: 'Bitte E-Mail, Betreff und Nachricht ausfüllen.',
+          ticketSaved: 'Ticket in Neon gespeichert!', ticketCached: 'Lokal gespeichert.'
+        },
+        pt: {
+          backToProfile: 'Voltar ao perfil', helpSupport: 'Ajuda e suporte',
+          faqTitle: 'Perguntas frequentes',
+          faq1Q: 'Como redefinir minha senha?',
+          faq1A: 'Vá para login.html, verifique a digital e insira o OTP.',
+          faq2Q: 'Como atualizar meu perfil?',
+          faq2A: 'Abra own-profile.html e toque em Edit profile.',
+          faq3Q: 'Como reportar um erro?',
+          faq3A: 'Envie um ticket abaixo para o Neon.',
+          contactSupport: 'Contatar suporte', topicLabel: 'Assunto',
+          topicAccount: 'Conta', topicBug: 'Bug', topicPrivacy: 'Privacidade', topicOther: 'Outro',
+          emailLabel: 'E-mail', emailPlaceholder: 'voce@exemplo.com',
+          subjectLabel: 'Título', subjectPlaceholder: 'Resumo curto',
+          messageLabel: 'Mensagem', messagePlaceholder: 'Descreva o problema...',
+          submitTicket: 'Enviar ticket', submitting: 'Enviando...',
+          yourTickets: 'Seus tickets', noTickets: 'Nenhum ticket ainda.',
+          fillAll: 'Preencha e-mail, título e mensagem.',
+          ticketSaved: 'Ticket salvo no Neon!', ticketCached: 'Salvo localmente.'
+        },
+        ru: {
+          backToProfile: 'Назад в профиль', helpSupport: 'Помощь и поддержка',
+          faqTitle: 'Частые вопросы',
+          faq1Q: 'Как сбросить пароль?',
+          faq1A: 'Перейдите в login.html, подтвердите отпечаток и введите OTP.',
+          faq2Q: 'Как обновить профиль?',
+          faq2A: 'Откройте own-profile.html и нажмите Edit profile.',
+          faq3Q: 'Как сообщить об ошибке?',
+          faq3A: 'Отправьте тикет ниже для сохранения в Neon.',
+          contactSupport: 'Связаться с поддержкой', topicLabel: 'Тема',
+          topicAccount: 'Аккаунт', topicBug: 'Ошибка', topicPrivacy: 'Приватность', topicOther: 'Другое',
+          emailLabel: 'Email', emailPlaceholder: 'you@example.com',
+          subjectLabel: 'Тема тикета', subjectPlaceholder: 'Кратко',
+          messageLabel: 'Сообщение', messagePlaceholder: 'Опишите проблему...',
+          submitTicket: 'Отправить', submitting: 'Отправка...',
+          yourTickets: 'Ваши тикеты', noTickets: 'Тикетов пока нет.',
+          fillAll: 'Заполните email, тему и сообщение.',
+          ticketSaved: 'Тикет сохранён в Neon!', ticketCached: 'Сохранено локально.'
+        },
+        ja: {
+          backToProfile: 'プロフィールへ戻る', helpSupport: 'ヘルプとサポート',
+          faqTitle: 'よくある質問',
+          faq1Q: 'パスワードをリセットするには？',
+          faq1A: 'login.htmlから指紋認証とOTPでリセットできます。',
+          faq2Q: 'プロフィールを更新するには？',
+          faq2A: 'own-profile.htmlのEdit profileから更新できます。',
+          faq3Q: '不具合を報告するには？',
+          faq3A: '下のフォームからNeonにチケットを送信してください。',
+          contactSupport: 'サポートへ連絡', topicLabel: 'トピック',
+          topicAccount: 'アカウント', topicBug: '不具合報告', topicPrivacy: 'プライバシー', topicOther: 'その他',
+          emailLabel: 'メール', emailPlaceholder: 'you@example.com',
+          subjectLabel: '件名', subjectPlaceholder: '簡単な要約',
+          messageLabel: 'メッセージ', messagePlaceholder: '内容を入力してください...',
+          submitTicket: 'チケットを送信', submitting: '送信中...',
+          yourTickets: 'サポートチケット', noTickets: 'チケットはまだありません。',
+          fillAll: 'メール・件名・メッセージを入力してください。',
+          ticketSaved: 'Neonに送信されました！', ticketCached: 'ローカルに保存されました。'
+        }
+      });
+
+      const supportForm = document.getElementById('supportForm');
+      const topicSelect = document.getElementById('topicSelect');
+      const emailInput = document.getElementById('emailInput');
+      const subjectInput = document.getElementById('subjectInput');
+      const messageInput = document.getElementById('messageInput');
+      const supportStatus = document.getElementById('supportStatus');
+      const submitTicketBtn = document.getElementById('submitTicketBtn');
+      const ticketsList = document.getElementById('ticketsList');
+
+      function resolveNeonSession() {
+        let userId = '';
+        let email = '';
+
+        try {
+          const qp = new URLSearchParams(location.search);
+          userId = String(qp.get('user_id') || qp.get('uid') || '').trim();
+        } catch (_) {}
+
+        const directIdKeys = ['plivqo_user_id', 'autro_user_id', 'user_id', 'neon_user_id'];
+        for (let i = 0; i < directIdKeys.length && !userId; i++) {
+          try {
+            const v = String(localStorage.getItem(directIdKeys[i]) || sessionStorage.getItem(directIdKeys[i]) || '').trim();
+            if (v) userId = v;
+          } catch (_) {}
+        }
+
+        const sessionKeys = ['plivqo_user_session_v1', 'autro_user', 'autrobook_user', 'plivqo_user'];
+        for (let i = 0; i < sessionKeys.length; i++) {
+          try {
+            const raw = localStorage.getItem(sessionKeys[i]) || sessionStorage.getItem(sessionKeys[i]);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const u = parsed && parsed.user ? parsed.user : parsed;
+            if (!userId && u && (u.id || u.user_id)) userId = String(u.id || u.user_id).trim();
+            if (!email && u && u.email) email = String(u.email).trim().toLowerCase();
+          } catch (_) {}
+        }
+
+        return { userId, email };
+      }
+
+      const neonSession = resolveNeonSession();
+      if (neonSession.email && !emailInput.value) {
+        emailInput.value = neonSession.email;
+      }
+
+      function getCacheKey() {
+        const keyPart = neonSession.userId || (emailInput.value || '').trim().toLowerCase() || 'guest';
+        return `${TICKETS_CACHE_PREFIX}${encodeURIComponent(keyPart)}`;
+      }
+
+      document.querySelectorAll('.faq-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          item.classList.toggle('open');
+        });
+      });
+
+      function loadCachedTickets() {
+        try {
+          const list = JSON.parse(localStorage.getItem(getCacheKey()) || '[]');
+          return Array.isArray(list) ? list : [];
+        } catch (_) { return []; }
+      }
+
+      function saveCachedTickets(list) {
+        try { localStorage.setItem(getCacheKey(), JSON.stringify(list.slice(0, 25))); } catch (_) {}
+      }
+
+      function renderTickets(tickets) {
+        ticketsList.innerHTML = '';
+        if (!tickets.length) {
+          const empty = document.createElement('div');
+          empty.className = 'ticket-card';
+          empty.innerHTML = `<div class="ticket-msg">${I18n.t('noTickets')}</div>`;
+          ticketsList.appendChild(empty);
+          return;
+        }
+        tickets.forEach((tk) => {
+          const card = document.createElement('div');
+          card.className = 'ticket-card';
+          const top = document.createElement('div');
+          top.className = 'ticket-top';
+          const uidLabel = tk.user_id ? ` • #${String(tk.user_id).slice(0, 8)}` : '';
+          top.textContent = `${tk.topic || 'general'} • ${tk.status || 'open'}${uidLabel}`;
+          const subj = document.createElement('div');
+          subj.className = 'ticket-subject';
+          subj.textContent = tk.subject || '';
+          const msg = document.createElement('div');
+          msg.className = 'ticket-msg';
+          msg.textContent = tk.message || '';
+          card.append(top, subj, msg);
+          ticketsList.appendChild(card);
+        });
+      }
+
+      async function fetchTicketsFromNeon() {
+        const cached = loadCachedTickets();
+        renderTickets(cached);
+
+        const params = new URLSearchParams();
+        const email = (emailInput.value || neonSession.email || '').trim().toLowerCase();
+        if (neonSession.userId) params.set('user_id', neonSession.userId);
+        if (email) params.set('email', email);
+
+        try {
+          const res = await fetch(`${SUPPORT_API}?${params.toString()}`, {
+            credentials: 'include',
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.tickets)) {
+            saveCachedTickets(data.tickets);
+            renderTickets(data.tickets);
+          }
+        } catch (_) {}
+      }
+
+      supportForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim().toLowerCase();
+        const subject = subjectInput.value.trim();
+        const message = messageInput.value.trim();
+        const topic = topicSelect.value;
+
+        supportStatus.className = 'status';
+        supportStatus.textContent = '';
+
+        if (!email || !subject || !message) {
+          supportStatus.className = 'status err';
+          supportStatus.textContent = I18n.t('fillAll');
+          return;
+        }
+
+        submitTicketBtn.disabled = true;
+        submitTicketBtn.textContent = I18n.t('submitting');
+
+        const payload = {
+          user_id: neonSession.userId || null,
+          email,
+          topic,
+          subject,
+          message,
+          lang: I18n.getCode()
+        };
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (neonSession.userId) headers['X-Plivqo-User-Id'] = neonSession.userId;
+
+          const res = await fetch(SUPPORT_API, {
+            method: 'POST',
+            credentials: 'include',
+            headers,
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.error) throw new Error(data.error || 'FAILED');
+
+          const nextList = [
+            data.ticket || { ...payload, status: 'open', created_at: new Date().toISOString() },
+            ...loadCachedTickets()
+          ];
+          saveCachedTickets(nextList);
+          renderTickets(nextList);
+          subjectInput.value = '';
+          messageInput.value = '';
+          supportStatus.className = 'status ok';
+          supportStatus.textContent = I18n.t('ticketSaved');
+        } catch (_) {
+          const nextList = [
+            { ...payload, status: 'queued', created_at: new Date().toISOString() },
+            ...loadCachedTickets()
+          ];
+          saveCachedTickets(nextList);
+          renderTickets(nextList);
+          supportStatus.className = 'status ok';
+          supportStatus.textContent = I18n.t('ticketCached');
+        } finally {
+          submitTicketBtn.disabled = false;
+          submitTicketBtn.textContent = I18n.t('submitTicket');
+        }
+      });
+
+      window.addEventListener('autro:lang-changed', () => { renderTickets(loadCachedTickets()); });
+      window.addEventListener('autro:lang-updated', () => { renderTickets(loadCachedTickets()); });
+
+      I18n.applyDOM();
+      fetchTicketsFromNeon();
+    })();
+  </script>
+</body>
+</html>
