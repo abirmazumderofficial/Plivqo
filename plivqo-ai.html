@@ -1957,11 +1957,6 @@
           col.appendChild(audioEl);
         }
 
-        const isSongMsg = m.role === 'assistant' && !isErrorReplyText(m.content) && (
-          Boolean(m.audioUrl) ||
-          isSongRequest(m.content) ||
-          /\b(verse|chorus|bridge|tempo|bpm|chord|sargam|রাগ|কর্ড|স্তবক)\b/i.test(m.content)
-        );
           if (m.audioUrl) {
             const audioEl = document.createElement('audio');
             audioEl.className = 'msg-audio-player';
