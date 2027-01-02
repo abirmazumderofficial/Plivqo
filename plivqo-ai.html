@@ -1914,37 +1914,47 @@
           col.appendChild(audioEl);
         }
 
-        if (m.role === 'assistant' && !isErrorReplyText(m.content)) {
-          const vRow = document.createElement('div');
-          vRow.className = 'voice-action-row';
+        const isSongMsg = m.role === 'assistant' && !isErrorReplyText(m.content) && (
+          Boolean(m.audioUrl) ||
+          isSongRequest(m.content) ||
+          /\b(verse|chorus|bridge|tempo|bpm|chord|sargam|রাগ|কর্ড|স্তবক)\b/i.test(m.content)
+        );
 
-          const playBtn = document.createElement('button');
-          playBtn.type = 'button';
-          playBtn.className = 'voice-mini-btn';
-          playBtn.innerHTML = `
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:3px;">
+        if (isSongMsg) {
+          const volBtn = document.createElement('button');
+          volBtn.type = 'button';
+          volBtn.className = 'song-volume-btn';
+          volBtn.setAttribute('aria-label', 'Play song');
+          volBtn.title = 'Play song';
+          volBtn.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
             </svg>
-            <span>Listen</span>
           `;
 
-          playBtn.addEventListener('click', async () => {
+          volBtn.addEventListener('click', async () => {
             const lang = normalizeCode(detectLanguageHint(m.content) || getCode());
-            const wantSong = /গান|lyrics|verse|chorus|song/i.test(m.content);
-            const remoteUrl = m.audioUrl || (await fetchAiAudioReply(m.content, lang, wantSong));
+            const wasPlaying = volBtn.classList.contains('playing');
+            document.querySelectorAll('.song-volume-btn.playing').forEach((el) => el.classList.remove('playing'));
+            stopActiveVoice();
+            if (wasPlaying) return;
+
+            volBtn.classList.add('playing');
+            const remoteUrl = m.audioUrl || (await fetchAiAudioReply(m.content, lang, true));
             if (remoteUrl) {
-              stopActiveVoice();
               activeAudioEl = new Audio(remoteUrl);
-              activeAudioEl.play().catch(() => playNaturalVoiceFallback(m.content, lang));
+              activeAudioEl.onended = () => volBtn.classList.remove('playing');
+              activeAudioEl.play().catch(() => {
+                playSongWithMelody(m.content, lang, () => volBtn.classList.remove('playing'));
+              });
             } else {
-              playNaturalVoiceFallback(m.content, lang);
+              playSongWithMelody(m.content, lang, () => volBtn.classList.remove('playing'));
             }
           });
 
-          vRow.appendChild(playBtn);
-          col.appendChild(vRow);
+          col.appendChild(volBtn);
         }
 
           const meta = document.createElement('div');
