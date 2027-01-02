@@ -899,24 +899,44 @@
       display: block;
       fill: currentColor;
     }
-
-    /* শুধু গানের ভলিউম আইকন (বর্ডার/বক্স ছাড়া) */
-    .song-volume-btn {
-      margin-top: 4px;
-      padding: 2px 4px;
-      border: none;
-      background: transparent;
+.bubble-corner-actions {
+      position: absolute;
+      bottom: -10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+    }
+    .msg-group.user .bubble-corner-actions {
+      right: auto;
+      left: 10px;
+    }
+    .corner-audio-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--react-badge-bg);
       color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      opacity: 0.9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      padding: 0;
     }
-    .song-volume-btn.playing {
+    .corner-audio-btn.playing {
       color: var(--online);
       animation: voiceWaveAnim 1s ease-in-out infinite;
     }
+    .bubble-corner-actions .heart-badge {
+      position: static;
+      bottom: auto;
+      right: auto;
+      left: auto;
+    }
+    
     
   </style>
 </head>
