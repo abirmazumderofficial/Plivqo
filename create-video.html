@@ -104,12 +104,9 @@
       --text: #111315;
       --muted: #5F6368;
       --border: #E3E5E8;
-      --pill-active: #2C2E33;
-      --pill-active-text: #FFFFFF;
-      --bar-bg: rgba(255, 255, 255, 0.96);
+      --backdrop: rgba(0, 0, 0, 0.35);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --nav-height: calc(74px + var(--safe-bottom));
     }
 
     html[data-theme="dark"] {
@@ -118,9 +115,7 @@
       --text: #F1F3F4;
       --muted: #9AA0A6;
       --border: #3C4043;
-      --pill-active: #3C4043;
-      --pill-active-text: #FFFFFF;
-      --bar-bg: rgba(32, 33, 36, 0.96);
+      --backdrop: rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -145,10 +140,8 @@
       width: 100%;
       height: 100vh;
       height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      transition: opacity 0.12s ease;
+      background: var(--backdrop);
+      transition: opacity 0.14s ease;
     }
 
     .app.leaving { opacity: 0; }
@@ -172,101 +165,123 @@
     .close-btn:active { transform: scale(0.94); }
     html[dir="rtl"] .close-btn { left: auto; right: 14px; }
 
-    .sheet-handle {
+    /* Bottom Sheet */
+    .sheet-backdrop {
       position: fixed;
-      top: calc(12px + var(--safe-top));
-      left: 50%;
-      transform: translateX(-50%);
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: calc(64px + var(--safe-top)) 0 0;
+      z-index: 40;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 10px 0 calc(20px + var(--safe-bottom));
+      box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-sheet.closed {
+      transform: translateY(100%);
+    }
+
+    .sheet-handle {
       width: 42px;
       height: 4px;
       border-radius: 999px;
       background: var(--border);
-      z-index: 50;
-      pointer-events: none;
+      margin: 2px auto 10px;
+      flex-shrink: 0;
     }
 
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: calc(100% - var(--nav-height));
-      background: var(--bg);
+    .sheet-header {
+      padding: 0 20px 10px;
+    }
+
+    .sheet-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sheet-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Normal flat list (no boxes, no borders, no cards) */
+    .sheet-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(64px + var(--safe-top)) 20px 24px;
-      text-align: center;
-      gap: 12px;
     }
 
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 3px solid var(--border);
-      border-top-color: var(--text);
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .status-title { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .status-sub { font-size: 0.85rem; color: var(--muted); max-width: 320px; line-height: 1.45; }
-
-    .action-row { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
-
-    .btn {
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn.primary {
-      background: var(--pill-active);
-      color: var(--pill-active-text);
-      border-color: var(--pill-active);
-    }
-
-    .mode-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--nav-height);
-      padding: 8px 12px calc(12px + var(--safe-bottom));
+    .sheet-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: var(--bar-bg);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      z-index: 60;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.14s ease;
     }
 
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 11px 22px;
-      border-radius: 999px;
-      font-size: 0.95rem;
+    .sheet-item:active {
+      background: var(--surface);
+    }
+
+    .sheet-item-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .flat-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--text);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .sheet-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sheet-item-title {
+      font-size: 0.98rem;
       font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      line-height: 1.25;
+      color: var(--text);
     }
-    .mode-btn:active { transform: scale(0.96); }
-    .mode-btn.active {
-      background: var(--pill-active);
-      color: var(--pill-active-text);
+
+    .sheet-item-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
     }
+
+    .sheet-arrow {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    html[dir="rtl"] .sheet-arrow { transform: rotate(180deg); }
   </style>
 </head>
 <body>
@@ -278,23 +293,72 @@
       </svg>
     </button>
 
-    <div class="sheet-handle" aria-hidden="true"></div>
+    <main class="sheet-backdrop" id="sheetBackdrop">
+      <section class="bottom-sheet" id="bottomSheet" role="region" aria-label="Create sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
 
-    <main class="stage-wrap" id="stageWrap" aria-live="polite">
-      <div class="spinner" id="loaderSpinner" aria-hidden="true"></div>
-      <div class="status-title" id="statusTitle" data-i18n="opening">Opening...</div>
-      <div class="status-sub" id="statusSub" data-i18n="hint">Taking you to the selected studio.</div>
-      <div class="action-row" id="fallbackActions" style="display:none;">
-        <a href="create-mini-video.html" class="btn primary" id="openNowLink" data-i18n="openNow">Open now</a>
-        <a href="own-profile.html" class="btn" data-i18n="backToProfile">Profile</a>
-      </div>
+        <div class="sheet-header">
+          <div class="sheet-title" data-i18n="sheetTitle">Create</div>
+          <div class="sheet-sub" data-i18n="sheetSub">Choose what you want to open</div>
+        </div>
+
+        <div class="sheet-list">
+          <a href="create-mini-video.html" class="sheet-item" data-route="create-mini-video.html">
+            <div class="sheet-item-left">
+              <!-- Flat Mini Video SVG -->
+              <svg class="flat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+              </svg>
+              <div class="sheet-text">
+                <div class="sheet-item-title" data-i18n="miniVideo">Mini video</div>
+                <div class="sheet-item-desc" data-i18n="miniVideoDesc">Record or upload a short video</div>
+              </div>
+            </div>
+            <svg class="sheet-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+
+          <a href="create-live-video.html" class="sheet-item" data-route="create-live-video.html">
+            <div class="sheet-item-left">
+              <!-- Flat Live SVG -->
+              <svg class="flat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>
+                <path d="M8.5 8.5a5 5 0 0 0 0 7"></path>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                <path d="M5.7 5.7a9 9 0 0 0 0 12.6"></path>
+                <path d="M18.3 5.7a9 9 0 0 1 0 12.6"></path>
+              </svg>
+              <div class="sheet-text">
+                <div class="sheet-item-title" data-i18n="live">Live</div>
+                <div class="sheet-item-desc" data-i18n="liveDesc">Start a live video stream</div>
+              </div>
+            </div>
+            <svg class="sheet-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+
+          <a href="create-post.html" class="sheet-item" data-route="create-post.html">
+            <div class="sheet-item-left">
+              <!-- Flat Post SVG -->
+              <svg class="flat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+              <div class="sheet-text">
+                <div class="sheet-item-title" data-i18n="post">Post</div>
+                <div class="sheet-item-desc" data-i18n="postDesc">Share photos or text updates</div>
+              </div>
+            </div>
+            <svg class="sheet-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </div>
+      </section>
     </main>
-
-    <nav class="mode-bar" id="modeBar" aria-label="Create modes">
-      <a href="create-mini-video.html" class="mode-btn active" data-mode="mini-video" data-i18n="miniVideo">Mini video</a>
-      <a href="create-live-video.html" class="mode-btn" data-mode="live" data-i18n="live">Live</a>
-      <a href="create-post.html" class="mode-btn" data-mode="post" data-i18n="post">Post</a>
-    </nav>
   </div>
 
   <!-- Plivqo 10-Language Translation Engine -->
@@ -308,74 +372,74 @@
 
       const I18N = {
         en: {
-          pageTitle: 'Create', cancel: 'Close', miniVideo: 'Mini video',
-          live: 'Live', post: 'Post', opening: 'Opening...',
-          hint: 'Taking you to the selected studio.',
-          openNow: 'Open now', backToProfile: 'Profile',
-          stillLoading: 'If it does not open automatically, tap below.'
+          pageTitle: 'Create', cancel: 'Close',
+          sheetTitle: 'Create', sheetSub: 'Choose what you want to open',
+          miniVideo: 'Mini video', miniVideoDesc: 'Record or upload a short video',
+          live: 'Live', liveDesc: 'Start a live video stream',
+          post: 'Post', postDesc: 'Share photos or text updates'
         },
         bn: {
-          pageTitle: 'তৈরি করুন', cancel: 'বন্ধ করুন', miniVideo: 'মিনি ভিডিও',
-          live: 'লাইভ', post: 'পোস্ট', opening: 'লোড হচ্ছে...',
-          hint: 'নির্বাচিত পেজে নিয়ে যাওয়া হচ্ছে।',
-          openNow: 'এখনই খুলুন', backToProfile: 'প্রোফাইল',
-          stillLoading: 'অটো না খুললে নিচের বাটনে চাপুন।'
+          pageTitle: 'তৈরি করুন', cancel: 'বন্ধ করুন',
+          sheetTitle: 'তৈরি করুন', sheetSub: 'কোন পেজটি খুলতে চান তা বেছে নিন',
+          miniVideo: 'মিনি ভিডিও', miniVideoDesc: 'ছোট ভিডিও তৈরি বা আপলোড করুন',
+          live: 'লাইভ', liveDesc: 'সরাসরি লাইভ ভিডিও শুরু করুন',
+          post: 'পোস্ট', postDesc: 'ছবি বা লেখা শেয়ার করুন'
         },
         hi: {
-          pageTitle: 'बनाएं', cancel: 'बंद करें', miniVideo: 'मिनी वीडियो',
-          live: 'लाइव', post: 'पोस्ट', opening: 'खुल रहा है...',
-          hint: 'चुने हुए पेज पर ले जाया जा रहा है।',
-          openNow: 'अभी खोलें', backToProfile: 'प्रोफ़ाइल',
-          stillLoading: 'अपने आप न खुले तो नीचे टैप करें।'
+          pageTitle: 'बनाएं', cancel: 'बंद करें',
+          sheetTitle: 'बनाएं', sheetSub: 'खोलने के लिए विकल्प चुनें',
+          miniVideo: 'मिनी वीडियो', miniVideoDesc: 'छोटा वीडियो बनाएं या अपलोड करें',
+          live: 'लाइव', liveDesc: 'लाइव वीडियो स्ट्रीम शुरू करें',
+          post: 'पोस्ट', postDesc: 'फ़ोटो या अपडेट साझा करें'
         },
         ar: {
-          pageTitle: 'إنشاء', cancel: 'إغلاق', miniVideo: 'فيديو قصير',
-          live: 'مباشر', post: 'منشور', opening: 'جارٍ الفتح...',
-          hint: 'جارٍ الانتقال إلى الصفحة المحددة.',
-          openNow: 'افتح الآن', backToProfile: 'الملف الشخصي',
-          stillLoading: 'إذا لم يُفتح تلقائيًا، اضغط بالأسفل.'
+          pageTitle: 'إنشاء', cancel: 'إغلاق',
+          sheetTitle: 'إنشاء', sheetSub: 'اختر ما تريد فتحه',
+          miniVideo: 'فيديو قصير', miniVideoDesc: 'إنشاء أو رفع فيديو قصير',
+          live: 'مباشر', liveDesc: 'بدء بث فيديو مباشر',
+          post: 'منشور', postDesc: 'مشاركة الصور أو التحديثات'
         },
         es: {
-          pageTitle: 'Crear', cancel: 'Cerrar', miniVideo: 'Mini video',
-          live: 'En vivo', post: 'Publicar', opening: 'Abriendo...',
-          hint: 'Llevándote al estudio seleccionado.',
-          openNow: 'Abrir ahora', backToProfile: 'Perfil',
-          stillLoading: 'Si no abre automáticamente, toca abajo.'
+          pageTitle: 'Crear', cancel: 'Cerrar',
+          sheetTitle: 'Crear', sheetSub: 'Elige lo que deseas abrir',
+          miniVideo: 'Mini video', miniVideoDesc: 'Crea o sube un video corto',
+          live: 'En vivo', liveDesc: 'Inicia una transmisión en vivo',
+          post: 'Publicar', postDesc: 'Comparte fotos o textos'
         },
         fr: {
-          pageTitle: 'Créer', cancel: 'Fermer', miniVideo: 'Mini vidéo',
-          live: 'Direct', post: 'Publication', opening: 'Ouverture...',
-          hint: 'Redirection vers l’espace sélectionné.',
-          openNow: 'Ouvrir maintenant', backToProfile: 'Profil',
-          stillLoading: 'Si l’ouverture échoue, touchez ci-dessous.'
+          pageTitle: 'Créer', cancel: 'Fermer',
+          sheetTitle: 'Créer', sheetSub: 'Choisissez ce que vous voulez ouvrir',
+          miniVideo: 'Mini vidéo', miniVideoDesc: 'Créer ou importer une courte vidéo',
+          live: 'Direct', liveDesc: 'Démarrer un direct vidéo',
+          post: 'Publication', postDesc: 'Partager des photos ou actualités'
         },
         de: {
-          pageTitle: 'Erstellen', cancel: 'Schließen', miniVideo: 'Mini-Video',
-          live: 'Live', post: 'Beitrag', opening: 'Wird geöffnet...',
-          hint: 'Weiterleitung zum ausgewählten Bereich.',
-          openNow: 'Jetzt öffnen', backToProfile: 'Profil',
-          stillLoading: 'Falls es nicht automatisch öffnet, unten tippen.'
+          pageTitle: 'Erstellen', cancel: 'Schließen',
+          sheetTitle: 'Erstellen', sheetSub: 'Wähle aus, was du öffnen möchtest',
+          miniVideo: 'Mini-Video', miniVideoDesc: 'Kurzvideo erstellen oder hochladen',
+          live: 'Live', liveDesc: 'Live-Video-Stream starten',
+          post: 'Beitrag', postDesc: 'Fotos oder Updates teilen'
         },
         pt: {
-          pageTitle: 'Criar', cancel: 'Fechar', miniVideo: 'Mini vídeo',
-          live: 'Ao vivo', post: 'Publicar', opening: 'Abrindo...',
-          hint: 'Levando você para a área selecionada.',
-          openNow: 'Abrir agora', backToProfile: 'Perfil',
-          stillLoading: 'Se não abrir automaticamente, toque abaixo.'
+          pageTitle: 'Criar', cancel: 'Fechar',
+          sheetTitle: 'Criar', sheetSub: 'Escolha o que deseja abrir',
+          miniVideo: 'Mini vídeo', miniVideoDesc: 'Crie ou envie um vídeo curto',
+          live: 'Ao vivo', liveDesc: 'Iniciar uma transmissão ao vivo',
+          post: 'Publicar', postDesc: 'Compartilhe fotos ou atualizações'
         },
         ru: {
-          pageTitle: 'Создать', cancel: 'Закрыть', miniVideo: 'Мини-видео',
-          live: 'Эфир', post: 'Пост', opening: 'Открытие...',
-          hint: 'Переход в выбранный раздел.',
-          openNow: 'Открыть сейчас', backToProfile: 'Профиль',
-          stillLoading: 'Если не открылось автоматически, нажмите ниже.'
+          pageTitle: 'Создать', cancel: 'Закрыть',
+          sheetTitle: 'Создать', sheetSub: 'Выберите раздел для открытия',
+          miniVideo: 'Мини-видео', miniVideoDesc: 'Создать или загрузить короткое видео',
+          live: 'Эфир', liveDesc: 'Запустить прямой эфир',
+          post: 'Пост', postDesc: 'Поделиться фото или текстом'
         },
         ja: {
-          pageTitle: '作成', cancel: '閉じる', miniVideo: 'ミニ動画',
-          live: 'ライブ', post: '投稿', opening: '開いています...',
-          hint: '選択した画面に移動しています。',
-          openNow: '今すぐ開く', backToProfile: 'プロフィール',
-          stillLoading: '自動で開かない場合は下をタップしてください。'
+          pageTitle: '作成', cancel: '閉じる',
+          sheetTitle: '作成', sheetSub: '開きたい項目を選択してください',
+          miniVideo: 'ミニ動画', miniVideoDesc: 'ショート動画を作成またはアップロード',
+          live: 'ライブ', liveDesc: 'ライブ配信を開始',
+          post: '投稿', postDesc: '写真やテキストを共有'
         }
       };
 
@@ -438,96 +502,60 @@
     })();
   </script>
 
-  <!-- Direct Router with Loop Guard & Fallback -->
+  <!-- Sheet Navigation & Query/Hash Tab Support -->
   <script>
     (() => {
-      const ROUTES = {
+      const TAB_ROUTES = {
         'mini-video': 'create-mini-video.html',
+        'create-mini-video': 'create-mini-video.html',
         'live': 'create-live-video.html',
-        'post': 'create-post.html'
+        'create-live-video': 'create-live-video.html',
+        'post': 'create-post.html',
+        'create-post': 'create-post.html'
       };
-      const LAST_TAB_KEY = 'plivqo_create_last_tab';
-      const GUARD_KEY = 'plivqo_create_bounce_guard';
 
       const appRoot = document.getElementById('appRoot');
+      const bottomSheet = document.getElementById('bottomSheet');
+      const sheetBackdrop = document.getElementById('sheetBackdrop');
       const closeBtn = document.getElementById('closeBtn');
-      const modeButtons = Array.from(document.querySelectorAll('#modeBar .mode-btn'));
-      const statusSub = document.getElementById('statusSub');
-      const fallbackActions = document.getElementById('fallbackActions');
-      const openNowLink = document.getElementById('openNowLink');
+      const items = Array.from(document.querySelectorAll('.sheet-item'));
 
-      function resolveMode() {
-        try {
-          const q = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
-          const h = (location.hash || '').replace(/^#/, '').toLowerCase();
-          const saved = (sessionStorage.getItem(LAST_TAB_KEY) || '').toLowerCase();
-          const val = q || h || saved;
-          if (val === 'live' || val === 'create-live-video') return 'live';
-          if (val === 'post' || val === 'create-post') return 'post';
-        } catch (_) {}
-        return 'mini-video';
-      }
-
-      function navigateTo(mode, useReplace = false) {
-        const targetMode = ROUTES[mode] ? mode : 'mini-video';
-        const url = ROUTES[targetMode];
-
-        try { sessionStorage.setItem(LAST_TAB_KEY, targetMode); } catch (_) {}
-
-        modeButtons.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mode === targetMode);
-        });
-        if (openNowLink) openNowLink.href = url;
-
-        // Back/bounce loop guard: যদি ১.৫ সেকেন্ডের মধ্যে আবার এই পেজে ফিরে আসে তবে অটো-বাউন্স থামাবে
-        let bounced = false;
-        try {
-          const last = JSON.parse(sessionStorage.getItem(GUARD_KEY) || 'null');
-          if (last && last.target === url && Date.now() - last.ts < 1500) {
-            bounced = true;
-          }
-          sessionStorage.setItem(GUARD_KEY, JSON.stringify({ target: url, ts: Date.now() }));
-        } catch (_) {}
-
-        if (bounced) {
-          statusSub.textContent = window.PlivqoI18n.t('stillLoading');
-          fallbackActions.style.display = 'flex';
-          return;
-        }
-
+      function go(url) {
+        bottomSheet.classList.add('closed');
         appRoot.classList.add('leaving');
         setTimeout(() => {
-          if (useReplace) {
-            window.location.replace(url);
-          } else {
-            window.location.href = url;
-          }
-        }, 50);
-
-        setTimeout(() => {
-          appRoot.classList.remove('leaving');
-          statusSub.textContent = window.PlivqoI18n.t('stillLoading');
-          fallbackActions.style.display = 'flex';
-        }, 2200);
+          window.location.href = url;
+        }, 120);
       }
 
-      modeButtons.forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+      items.forEach((item) => {
+        item.addEventListener('click', (e) => {
           e.preventDefault();
-          navigateTo(btn.dataset.mode, false);
+          const url = item.getAttribute('data-route') || item.getAttribute('href');
+          if (url) go(url);
         });
       });
 
       closeBtn.addEventListener('click', () => {
-        try { sessionStorage.removeItem(GUARD_KEY); } catch (_) {}
-        appRoot.classList.add('leaving');
-        setTimeout(() => {
-          window.location.href = 'own-profile.html';
-        }, 60);
+        go('own-profile.html');
       });
 
-      const initialMode = resolveMode();
-      navigateTo(initialMode, true);
+      sheetBackdrop.addEventListener('click', (e) => {
+        if (e.target === sheetBackdrop) go('own-profile.html');
+      });
+
+      try {
+        const q = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
+        const h = (location.hash || '').replace(/^#/, '').toLowerCase();
+        const key = q || h;
+        if (TAB_ROUTES[key]) {
+          items.forEach((el) => {
+            if (el.getAttribute('data-route') === TAB_ROUTES[key]) {
+              el.style.background = 'var(--surface)';
+            }
+          });
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
