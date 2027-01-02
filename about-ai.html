@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark" style="background:#202124;color-scheme:dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#202124" id="themeColorMeta" />
+  <title>About Plivqo AI</title>
+
+  <style id="plivqo-flash-blocker">
+    html, body { background: #202124 !important; color-scheme: dark; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF !important; color-scheme: light; }
+    body { opacity: 0; visibility: hidden; }
+  </style>
+
+  <script>
+    (function () {
+      var theme = 'dark';
+      var found = false;
+      try {
+        var keys = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = (localStorage.getItem(keys[i]) || '').toLowerCase().trim();
+          if (v === 'dark' || v === 'true' || v === '1') { theme = 'dark'; found = true; break; }
+          if (v === 'light' || v === 'false' || v === '0') { theme = 'light'; found = true; break; }
+        }
+        if (!found && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {}
+
+      var bg = theme === 'light' ? '#FFFFFF' : '#202124';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.style.backgroundColor = bg;
+      document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+      var meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', bg);
+
+      function reveal() {
+        var b = document.getElementById('plivqo-flash-blocker');
+        if (b && b.parentNode) b.parentNode.removeChild(b);
+        if (document.body) {
+          document.body.style.backgroundColor = bg;
+          document.body.style.opacity = '1';
+          document.body.style.visibility = 'visible';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reveal, { once: true });
+      } else {
+        reveal();
+      }
+      window.addEventListener('pageshow', reveal);
+      setTimeout(reveal, 80);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F2F3F5;
+      --text: #111315;
+      --muted: #5F6368;
+      --border: #E3E5E8;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #202124;
+      --surface: #2C2E33;
+      --text: #F1F3F4;
+      --muted: #9AA0A6;
+      --border: #3C4043;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 60px;
+      padding: 0 12px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .back-btn:active { background: var(--surface); }
+
+    .topbar-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px calc(36px + var(--safe-b));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      display: none;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .logo-fallback.show { display: flex; }
+
+    .hero-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .hero-desc {
+      max-width: 580px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .info-value {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .section-text {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text);
+      opacity: 0.94;
+    }
+
+    .feature-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="plivqo-ai.html" class="back-btn" aria-label="Back to Plivqo AI" title="Back">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+    <span class="topbar-title">About Plivqo AI</span>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <div class="logo-wrap">
+        <img id="aboutLogoImg" src="plivqo-ai.png" alt="Plivqo AI Logo" />
+        <span class="logo-fallback" id="aboutLogoFallback">AI</span>
+      </div>
+      <h1 class="hero-title">Plivqo AI</h1>
+      <p class="hero-desc">
+        Plivqo AI is designed to deliver fast, clear, and helpful conversations with saved chat history across the Plivqo platform.
+      </p>
+    </section>
+
+    <section class="meta-grid">
+      <div class="info-card">
+        <span class="info-label">CEO / Admin</span>
+        <span class="info-value">Abir Mazumder</span>
+      </div>
+      <div class="info-card">
+        <span class="info-label">Found date</span>
+        <span class="info-value">January 2, 2027</span>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">What is AI?</h2>
+      <p class="section-text">
+        Artificial Intelligence (AI) is smart technology that helps systems understand questions, find patterns, write drafts, organize ideas, and solve everyday problems quickly.
+      </p>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Fast Answers &amp; Productivity</h2>
+      <p class="section-text">
+        One of the biggest benefits of AI is speed. What used to take hours of searching or drafting can often be summarized, explained, or planned in seconds.
+      </p>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Images, Videos &amp; Creative Work</h2>
+      <p class="section-text">
+        AI can assist with much more than plain text:
+      </p>
+      <ul class="feature-list">
+        <li>Images &amp; Design: Create posters, concept visuals, avatars, banners, and style ideas.</li>
+        <li>Videos &amp; Motion: Plan storyboards, scripts, voiceovers, captions, and short clips.</li>
+        <li>Writing &amp; Summaries: Draft messages, notes, articles, and clear outlines.</li>
+        <li>Problem Solving: Break down study topics, plans, and daily tasks step by step.</li>
+      </ul>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Why use Plivqo AI?</h2>
+      <ul class="feature-list">
+        <li>Instant help for learning, brainstorming, and daily planning.</li>
+        <li>Saved conversations so you can pick up right where you left off.</li>
+        <li>Clean light and dark modes that stay consistent across pages.</li>
+      </ul>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Limitations &amp; Responsible Use</h2>
+      <ul class="feature-list">
+        <li>Always double-check important facts, health or legal details, and critical decisions.</li>
+        <li>Do not share passwords, private keys, or sensitive personal info in chat.</li>
+      </ul>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Overview &amp; Vision</h2>
+      <p class="section-text">
+        Plivqo AI focuses on a simple, reliable, and privacy-minded experience built for everyday users.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const LANGS = {
+        en: 'English',
+        bn: 'বাংলা',
+        hi: 'हिन्दी',
+        ar: 'العربية',
+        es: 'Español',
+        fr: 'Français',
+        de: 'Deutsch',
+        pt: 'Português',
+        ru: 'Русский',
+        ja: '日本語'
+      };
+      const THEME_KEYS = ['plivqo_theme', 'theme', 'plivqo_dark_mode'];
+      const TRANSLATION_CACHE_PREFIX = 'plivqo_ai_tr_cache_v1:';
+
+      let providerMode = 'auto';
+      let themeChannel = null;
+      try { if ('BroadcastChannel' in window) themeChannel = new BroadcastChannel('plivqo_theme_sync'); } catch (_) {}
+
+      const normalizeLang = (raw) => {
+        const clean = String(raw || 'en').toLowerCase().trim();
+        const base = clean.split('-')[0];
+        return LANGS[clean] ? clean : (LANGS[base] ? base : 'en');
+      };
+
+      const getTheme = () => {
+        for (const k of THEME_KEYS) {
+          try {
+            const v = (localStorage.getItem(k) || '').toLowerCase().trim();
+            if (v === 'light' || v === 'false' || v === '0') return 'light';
+            if (v === 'dark' || v === 'true' || v === '1') return 'dark';
+          } catch (_) {}
+        }
+        return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      };
+
+      const syncTheme = (mode, broadcast = true) => {
+        const theme = mode === 'light' ? 'light' : 'dark';
+        const bg = theme === 'light' ? '#FFFFFF' : '#202124';
+        try {
+          localStorage.setItem('plivqo_theme', theme);
+          localStorage.setItem('theme', theme);
+          localStorage.setItem('plivqo_dark_mode', theme === 'dark' ? 'true' : 'false');
+        } catch (_) {}
+
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.style.backgroundColor = bg;
+        document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+        if (document.body) document.body.style.backgroundColor = bg;
+
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', bg);
+
+        if (broadcast && themeChannel) {
+          try { themeChannel.postMessage({ type: 'THEME_SYNC', theme }); } catch (_) {}
+        }
+        return theme;
+      };
+
+      // 10-language translation helper suite
+      function getSupportedLanguages() {
+        return { ...LANGS };
+      }
+
+      function detectLanguageHint(text) {
+        const s = String(text || '');
+        if (/[\u0980-\u09FF]/.test(s)) return 'bn';
+        if (/[\u0900-\u097F]/.test(s)) return 'hi';
+        if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+        if (/[\u0400-\u04FF]/.test(s)) return 'ru';
+        if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(s)) return 'ja';
+        if (/[áéíóúñ¿¡]/i.test(s)) return 'es';
+        if (/[àâçéèêëîïôùûüÿ]/i.test(s)) return 'fr';
+        if (/[äöüß]/i.test(s)) return 'de';
+        if (/[ãõ]/i.test(s)) return 'pt';
+        return 'en';
+      }
+
+      function readTranslationCache(code, cleanText) {
+        try {
+          const map = JSON.parse(localStorage.getItem(`${TRANSLATION_CACHE_PREFIX}${code}`) || '{}');
+          return typeof map[cleanText] === 'string' ? map[cleanText] : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function writeTranslationCache(code, cleanText, translated) {
+        try {
+          const key = `${TRANSLATION_CACHE_PREFIX}${code}`;
+          const map = JSON.parse(localStorage.getItem(key) || '{}');
+          const entries = Object.entries(map);
+          if (entries.length > 300) entries.splice(0, entries.length - 300);
+          entries.push([cleanText, translated]);
+          localStorage.setItem(key, JSON.stringify(Object.fromEntries(entries)));
+        } catch (_) {}
+      }
+
+      function formatTranslationPrompt(text, targetLang) {
+        const code = normalizeLang(targetLang);
+        return [
+          `Translate the following text accurately into ${LANGS[code]} (${code}).`,
+          'Preserve names, code blocks, URLs, and tone. Return only the translated text.',
+          '---',
+          String(text || '')
+        ].join('\n');
+      }
+
+      async function translateText(text, targetLang, provider = providerMode) {
+        const cleanText = String(text || '').trim();
+        if (!cleanText) return '';
+        const code = normalizeLang(targetLang);
+        const cached = readTranslationCache(code, cleanText);
+        if (cached) return cached;
+
+        const r = await fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: cleanText,
+            sourceLang: detectLanguageHint(cleanText),
+            targetLang: code,
+            targetLangLabel: LANGS[code],
+            supportedLanguages: LANGS,
+            prompt: formatTranslationPrompt(cleanText, code),
+            provider
+          })
+        });
+        const data = await r.json().catch(() => ({}));
+        const translated = data.translated ?? data.translation ?? data.text ?? '';
+        if (!r.ok || !translated) throw new Error(data.error || 'Translate failed');
+        writeTranslationCache(code, cleanText, translated);
+        return translated;
+      }
+
+      async function translateBatch(items, targetLang, provider = providerMode) {
+        const code = normalizeLang(targetLang);
+        const list = Array.isArray(items) ? items : [];
+        const out = [];
+        for (const item of list) out.push(await translateText(item, code, provider));
+        return out;
+      }
+
+      async function translateMessageObject(msg, targetLang, provider = providerMode) {
+        const code = normalizeLang(targetLang);
+        const translatedContent = await translateText(msg?.content || '', code, provider);
+        return { ...msg, targetLang: code, translatedContent };
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || THEME_KEYS.includes(e.key)) syncTheme(getTheme(), false);
+      });
+
+      if (themeChannel) {
+        themeChannel.onmessage = (ev) => {
+          if (ev?.data?.theme) syncTheme(ev.data.theme, false);
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const logoImg = document.getElementById('aboutLogoImg');
+        const logoFallback = document.getElementById('aboutLogoFallback');
+        if (logoImg && logoFallback) {
+          logoImg.addEventListener('error', () => {
+            logoImg.style.display = 'none';
+            logoFallback.classList.add('show');
+          });
+        }
+        syncTheme(getTheme(), false);
+      });
+
+      window.PlivqoSync = { syncTheme };
+      window.PlivqoTranslate = {
+        translateText,
+        translateBatch,
+        translateMessageObject,
+        detectLanguageHint,
+        formatTranslationPrompt,
+        getSupportedLanguages,
+        LANGS,
+        setProvider: (p) => { providerMode = p; }
+      };
+    })();
+  </script>
+</body>
+</html>
