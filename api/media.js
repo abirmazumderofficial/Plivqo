@@ -1,27 +1,36 @@
+// api/media.js
 import crypto from "crypto";
 
-export const runtime = "nodejs";
-
-const hasImageKit = Boolean(
-  process.env.IMAGEKIT_PRIVATE_KEY &&
-    process.env.IMAGEKIT_PUBLIC_KEY &&
-    process.env.IMAGEKIT_URL_ENDPOINT
-);
-
-const hasCloudinary = Boolean(
-  process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET
-);
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
 
 const LIMITS = {
   image: 6 * 1024 * 1024,  // 6 MB
   video: 45 * 1024 * 1024, // 45 MB
 };
 
-function detectKind(file, requestedType) {
-  const mime = String(file?.type || "").toLowerCase();
-  if (requestedType === "video" || mime.startsWith("video/")) return "video";
+function getProviderStatus() {
+  const hasImageKit = Boolean(
+    process.env.IMAGEKIT_PRIVATE_KEY &&
+      process.env.IMAGEKIT_PUBLIC_KEY &&
+      process.env.IMAGEKIT_URL_ENDPOINT
+  );
+
+  const hasCloudinary = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+  );
+
+  return { hasImageKit, hasCloudinary };
+}
+
+function detectKind(mime, requestedType) {
+  const m = String(mime || "").toLowerCase();
+  if (requestedType === "video" || m.startsWith("video/")) return "video";
   return "image";
 }
 
@@ -104,28 +113,57 @@ async function uploadToCloudinaryRest(buffer, mime, kind, folder) {
   };
 }
 
-export async function POST(req) {
+async function readRawBody(req) {
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
   try {
-    const formData = await req.formData();
+    const contentType = String(req.headers["content-type"] || "");
+    if (!contentType.toLowerCase().includes("multipart/form-data")) {
+      return res.status(400).json({ error: "Expected multipart/form-data" });
+    }
+
+    const rawBody = await readRawBody(req);
+    const protocol = req.headers["x-forwarded-proto"] || "https";
+    const host = req.headers.host || "localhost";
+    const webReq = new Request(`${protocol}://${host}${req.url || "/api/media"}`, {
+      method: req.method,
+      headers: { "content-type": contentType },
+      body: rawBody,
+    });
+
+    const formData = await webReq.formData();
     const file = formData.get("file");
 
     if (!file || typeof file.arrayBuffer !== "function") {
-      return Response.json({ error: "No file found" }, { status: 400 });
+      return res.status(400).json({ error: "No file found" });
     }
 
     const requestedType = String(formData.get("type") || "").toLowerCase();
     const purpose = String(formData.get("purpose") || "").toLowerCase();
     const providerPref = String(formData.get("provider") || "auto").toLowerCase();
 
-    const kind = detectKind(file, requestedType);
+    const kind = detectKind(file.type, requestedType);
     if (file.size > LIMITS[kind]) {
-      return Response.json({ error: `File too large for ${kind}` }, { status: 413 });
+      return res.status(413).json({ error: `File too large for ${kind}` });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const folder = getFolder(kind, purpose);
     const safeName = `${crypto.randomUUID()}_${String(file.name || kind).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
 
+    const { hasImageKit, hasCloudinary } = getProviderStatus();
     const useImageKit =
       providerPref === "imagekit" ||
       (providerPref === "auto" && kind === "image" && hasImageKit);
@@ -136,17 +174,15 @@ export async function POST(req) {
     } else if (hasCloudinary) {
       uploaded = await uploadToCloudinaryRest(buffer, file.type, kind, folder);
     } else {
-      return Response.json(
-        { error: "Media provider env vars missing (ImageKit or Cloudinary)" },
-        { status: 500 }
-      );
+      return res.status(500).json({
+        error: "Media provider env vars missing (ImageKit or Cloudinary)",
+      });
     }
 
-    return Response.json({ ok: true, kind, ...uploaded });
+    return res.status(200).json({ ok: true, kind, ...uploaded });
   } catch (error) {
-    return Response.json(
-      { error: error?.message || "Upload failed" },
-      { status: 500 }
-    );
+    return res.status(500).json({
+      error: error?.message || "Upload failed",
+    });
   }
 }
