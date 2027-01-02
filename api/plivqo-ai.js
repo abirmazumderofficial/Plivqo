@@ -142,11 +142,23 @@ function stripThinkTags(text = '') {
   return String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
-function detectMediaIntent(prompt = '', requestedMode = '') {
+function parseDataUrl(dataUrl = '') {
+  const match = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return null;
+  return { mimeType: match[1], base64: match[2] };
+}
+
+function detectMediaIntent(prompt = '', requestedMode = '', hasImageInput = false) {
   const mode = String(requestedMode || '').toLowerCase().trim();
-  if (mode === 'video' || mode === 'image') return mode;
+  if (mode === 'video' || mode === 'image' || mode === 'audio' || mode === 'vision') return mode;
+  if (hasImageInput) return 'vision';
 
   const p = String(prompt || '').toLowerCase();
+  const audioHints = ['song', 'music', 'beat', 'audio', 'গান', 'মিউজিক', 'অডিও', 'সুর'];
+  if (mode === 'song' || audioHints.some((k) => p.includes('গান বানাও') || p.includes('generate song') || p.includes('audio'))) {
+    return 'audio';
+  }
+
   const videoHints = [
     'video', 'reel', 'animation', 'animate', 'clip', 'movie', 'motion',
     'ভিডিও', 'রিল', 'অ্যানিমেশন', 'চলচ্চিত্র'
@@ -160,6 +172,22 @@ function detectMediaIntent(prompt = '', requestedMode = '') {
   if (imageHints.some((k) => p.includes(k))) return 'image';
 
   return 'text';
+}
+
+function enhanceMediaPrompt(prompt = '', kind = 'image') {
+  const base = String(prompt || '').trim();
+  if (!base) return base;
+  if (kind === 'video') {
+    return `${base}, smooth camera motion, cinematic lighting, high detail, 4k`;
+  }
+  return `${base}, crisp lighting, high detail, clean composition`;
+}
+
+function isModelMetaQuestion(prompt = '') {
+  const p = String(prompt || '').toLowerCase();
+  return [
+    'তোমার মডেল', 'মডেল কত', 'কোন মডেল', 'what model', 'which model', 'your model'
+  ].some((k) => p.includes(k));
 }
 
 function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
@@ -181,7 +209,7 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
     `Mother: ${ownerContext.mother}, Location: ${ownerContext.city}, ${ownerContext.country}, Study: ${ownerContext.study}.`;
 
   const parts = [
-    'You are Plivqo AI inside the Plivqo app. Be direct, accurate, and fast.',
+    'You are Plivqo AI inside the Plivqo app. Be direct, accurate, and fast. If asked about songs/music, write rhythmic lyrics with mood/chords in clean Markdown.',
     `User: ${user.name}.`,
     toneInstruction,
     mirrorInstruction,
@@ -193,6 +221,10 @@ function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ow
     parts.push(extraInstruction.trim().slice(0, 800));
   }
   return parts.join(' ');
+}
+
+function writeSseChunk(res, payload) {
+  res.write(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
 async function handler(req, res) {
@@ -207,6 +239,8 @@ async function handler(req, res) {
 
   const selfHostedUrl = normalizeChatEndpoint(process.env.SELF_HOSTED_AI_URL || '');
   const selfHostedKey = String(process.env.SELF_HOSTED_AI_KEY || '').trim();
+  const audioApiUrl = String(process.env.AUDIO_API_URL || '').trim();
+  const audioApiKey = String(process.env.AUDIO_API_KEY || '').trim();
   const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
   const groqKey = String(process.env.GROQ_API_KEY || '').trim();
   const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
@@ -220,9 +254,11 @@ async function handler(req, res) {
       service: 'plivqo-ai',
       timestamp: new Date().toISOString(),
       supportedLanguages: SUPPORTED_LANGS,
+      features: ['text', 'vision', 'image', 'video', 'audio_hook', 'sse_stream', 'prompt_enhancer'],
       configured: {
         self_hosted: Boolean(selfHostedUrl),
         self_hosted_key: Boolean(selfHostedKey),
+        audio_api: Boolean(audioApiUrl),
         gemini: Boolean(geminiKey),
         groq: Boolean(groqKey),
         openrouter: Boolean(openrouterKey),
@@ -231,8 +267,10 @@ async function handler(req, res) {
       },
       providers: {
         text: ['groq', 'gemini', 'self_hosted', 'openrouter'],
+        vision: ['gemini'],
         image: ['pollinations', 'fal'],
-        video: ['fal']
+        video: ['fal'],
+        audio: ['audio_api']
       }
     });
   }
@@ -253,6 +291,8 @@ async function handler(req, res) {
       provider = 'auto',
       mode: requestedMode = '',
       mediaOptions = {},
+      imageData = '',
+      stream = false,
       user: rawUser,
       ownerContext: rawOwnerContext,
       systemInstruction: extraInstruction = ''
@@ -279,22 +319,41 @@ async function handler(req, res) {
     }
 
     const latestUserPrompt = [...cleanMessages].reverse().find((m) => m.role === 'user')?.content || '';
-    const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode);
+    const parsedImage = parseDataUrl(imageData);
+    const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode, Boolean(parsedImage));
 
     const finalize = (payload) => {
       const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
-      return res.status(200).json({ ...payload, elapsedSec, supportedLanguages: SUPPORTED_LANGS });
+      const enriched = {
+        ...payload,
+        elapsedSec,
+        supportedLanguages: SUPPORTED_LANGS,
+        modelInfo: payload.provider ? `${payload.provider} (${payload.model || 'auto'})` : undefined
+      };
+      if (stream && !res.headersSent) {
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Connection', 'keep-alive');
+        const reply = String(enriched.reply || '');
+        const step = 120;
+        for (let i = 0; i < reply.length; i += step) {
+          writeSseChunk(res, { delta: reply.slice(i, i + step) });
+        }
+        writeSseChunk(res, { done: true, payload: enriched });
+        return res.end();
+      }
+      return res.status(200).json(enriched);
     };
 
     async function callPollinationsImage(prompt) {
       const width = Number(mediaOptions?.width) || 1024;
       const height = Number(mediaOptions?.height) || 1024;
       const models = buildModelQueue(process.env.POLLINATIONS_IMAGE_MODEL, POLLINATIONS_IMAGE_MODELS);
+      const finalPrompt = enhanceMediaPrompt(prompt, 'image');
       let lastErr = null;
 
       for (const model of models) {
         try {
-          const url = `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?model=${encodeURIComponent(model)}&width=${width}&height=${height}&nologo=true`;
+          const url = `https://gen.pollinations.ai/image/${encodeURIComponent(finalPrompt)}?model=${encodeURIComponent(model)}&width=${width}&height=${height}&nologo=true`;
           const headers = {};
           if (pollinationsKey) headers.Authorization = `Bearer ${pollinationsKey}`;
 
@@ -337,7 +396,7 @@ async function handler(req, res) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          prompt,
+          prompt: enhanceMediaPrompt(prompt, 'image'),
           image_size: mediaOptions?.imageSize || 'square_hd',
           num_inference_steps: 4,
           enable_safety_checker: true
@@ -370,7 +429,7 @@ async function handler(req, res) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          prompt,
+          prompt: enhanceMediaPrompt(prompt, 'video'),
           aspect_ratio: mediaOptions?.aspectRatio || '16:9'
         })
       }, MEDIA_TIMEOUT_MS);
@@ -387,6 +446,29 @@ async function handler(req, res) {
         reply: `[Watch Generated Video](${mediaUrl})`,
         provider: 'fal',
         model,
+        lang
+      };
+    }
+
+    async function callAudioApi(prompt) {
+      if (!audioApiUrl) throw new Error('AUDIO_API_URL missing');
+      const headers = { 'Content-Type': 'application/json' };
+      if (audioApiKey) headers.Authorization = `Bearer ${audioApiKey}`;
+      const r = await fetchWithTimeout(audioApiUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ prompt, lang })
+      }, MEDIA_TIMEOUT_MS);
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data?.error || `Audio HTTP ${r.status}`);
+      const mediaUrl = data?.audioUrl || data?.url || '';
+      if (!mediaUrl) throw new Error('Empty audio URL');
+      return {
+        type: 'audio',
+        mediaUrl,
+        reply: `[Listen Generated Audio](${mediaUrl})`,
+        provider: 'audio_api',
+        model: data?.model || 'custom-audio',
         lang
       };
     }
@@ -425,6 +507,15 @@ async function handler(req, res) {
       }
     }
 
+    if (mediaIntent === 'audio' && audioApiUrl) {
+      try {
+        const out = await callAudioApi(latestUserPrompt);
+        return finalize(out);
+      } catch (_) {
+        // Fall through to lyrics/text generation if audio service is unavailable
+      }
+    }
+
     const systemPrompt = buildSystemPrompt({
       lang,
       langLabel,
@@ -432,7 +523,9 @@ async function handler(req, res) {
       mirrorUserLanguage: Boolean(mirrorUserLanguage),
       user,
       ownerContext,
-      extraInstruction
+      extraInstruction: isModelMetaQuestion(latestUserPrompt)
+        ? `${extraInstruction} Answer concisely using your actual routed provider/model stack rather than a canned bio.`
+        : extraInstruction
     });
 
     if (!selfHostedUrl && !geminiKey && !groqKey && !openrouterKey) {
@@ -485,10 +578,17 @@ async function handler(req, res) {
 
     async function callGemini() {
       if (!geminiKey) throw new Error('GEMINI_API_KEY missing');
-      const contents = cleanMessages.map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
+      const contents = cleanMessages.map((m, idx) => {
+        const isLastUser = idx === cleanMessages.length - 1 && m.role === 'user';
+        const parts = [{ text: m.content }];
+        if (isLastUser && parsedImage) {
+          parts.push({ inlineData: { mimeType: parsedImage.mimeType, data: parsedImage.base64 } });
+        }
+        return {
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts
+        };
+      });
 
       let lastErr = null;
       for (const model of geminiModels) {
@@ -519,7 +619,7 @@ async function handler(req, res) {
             lastErr = new Error('Empty Gemini response');
             continue;
           }
-          return { type: 'text', reply: text, provider: 'gemini', model, lang };
+          return { type: parsedImage ? 'vision' : 'text', reply: text, provider: 'gemini', model, lang };
         } catch (e) {
           lastErr = e;
           if (e?.name === 'AbortError') continue;
@@ -609,6 +709,10 @@ async function handler(req, res) {
         }
       }
       throw lastErr || new Error('All OpenRouter models failed');
+    }
+
+    if (parsedImage) {
+      return finalize(await callGemini());
     }
 
     const errors = {};
