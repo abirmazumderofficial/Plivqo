@@ -1,6 +1,7 @@
 // api/plivqo-ai.js
 
 const TIMEOUT_MS = 15000;
+const MEDIA_TIMEOUT_MS = 28000;
 
 const SUPPORTED_LANGS = {
   en: 'English',
@@ -45,6 +46,10 @@ const OPENROUTER_FALLBACK_MODELS = [
   'qwen/qwen3-coder:free',
   'deepseek/deepseek-r1:free'
 ];
+
+const POLLINATIONS_IMAGE_MODELS = ['flux', 'turbo'];
+const DEFAULT_FAL_IMAGE_MODEL = 'fal-ai/flux/schnell';
+const DEFAULT_FAL_VIDEO_MODEL = 'fal-ai/wan/v2.1/t2v';
 
 function normalizeLangCode(raw) {
   const clean = String(raw || 'en').toLowerCase().trim();
@@ -125,6 +130,26 @@ function stripThinkTags(text = '') {
   return String(text).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
+function detectMediaIntent(prompt = '', requestedMode = '') {
+  const mode = String(requestedMode || '').toLowerCase().trim();
+  if (mode === 'video' || mode === 'image') return mode;
+
+  const p = String(prompt || '').toLowerCase();
+  const videoHints = [
+    'video', 'reel', 'animation', 'animate', 'clip', 'movie', 'motion',
+    'ভিডিও', 'রিল', 'অ্যানিমেশন', 'চলচ্চিত্র'
+  ];
+  if (videoHints.some((k) => p.includes(k))) return 'video';
+
+  const imageHints = [
+    'image', 'photo', 'picture', 'draw', 'generate image', 'wallpaper', 'thumbnail', 'art', 'illustration',
+    'ছবি', 'ছবি আঁকো', 'ছবি বানাও', 'পিকচার', 'ওয়ালপেপার', 'থাম্বনেইল', 'আর্ট'
+  ];
+  if (imageHints.some((k) => p.includes(k))) return 'image';
+
+  return 'text';
+}
+
 function buildSystemPrompt({ lang, langLabel, tone, mirrorUserLanguage, user, ownerContext, extraInstruction }) {
   const isRtl = RTL_LANGS.has(lang);
   const toneInstruction = tone === 'serious'
@@ -163,7 +188,16 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: true, service: 'plivqo-ai', supportedLanguages: SUPPORTED_LANGS });
+    return res.status(200).json({
+      ok: true,
+      service: 'plivqo-ai',
+      supportedLanguages: SUPPORTED_LANGS,
+      providers: {
+        text: ['gemini', 'groq', 'openrouter'],
+        image: ['pollinations', 'fal'],
+        video: ['fal']
+      }
+    });
   }
 
   if (req.method !== 'POST') {
@@ -180,6 +214,8 @@ async function handler(req, res) {
       tone = 'witty',
       mirrorUserLanguage = true,
       provider = 'auto',
+      mode: requestedMode = '',
+      mediaOptions = {},
       user: rawUser,
       ownerContext: rawOwnerContext,
       systemInstruction: extraInstruction = ''
@@ -205,6 +241,159 @@ async function handler(req, res) {
       return res.status(400).json({ error: 'Messages are required' });
     }
 
+    const latestUserPrompt = [...cleanMessages].reverse().find((m) => m.role === 'user')?.content || '';
+    const mediaIntent = detectMediaIntent(latestUserPrompt, requestedMode);
+
+    const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
+    const groqKey = String(process.env.GROQ_API_KEY || '').trim();
+    const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
+    const pollinationsKey = String(process.env.POLLINATIONS_API_KEY || '').trim();
+    const falKey = String(process.env.FAL_KEY || '').trim();
+
+    const finalize = (payload) => {
+      const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
+      return res.status(200).json({ ...payload, elapsedSec, supportedLanguages: SUPPORTED_LANGS });
+    };
+
+    async function callPollinationsImage(prompt) {
+      const width = Number(mediaOptions?.width) || 1024;
+      const height = Number(mediaOptions?.height) || 1024;
+      const models = buildModelQueue(process.env.POLLINATIONS_IMAGE_MODEL, POLLINATIONS_IMAGE_MODELS);
+      let lastErr = null;
+
+      for (const model of models) {
+        try {
+          const url = `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?model=${encodeURIComponent(model)}&width=${width}&height=${height}&nologo=true`;
+          const headers = {};
+          if (pollinationsKey) headers.Authorization = `Bearer ${pollinationsKey}`;
+
+          const r = await fetchWithTimeout(url, { method: 'GET', headers }, MEDIA_TIMEOUT_MS);
+          if (!r.ok) {
+            const errTxt = await r.text().catch(() => '');
+            lastErr = new Error(errTxt || `Pollinations HTTP ${r.status}`);
+            continue;
+          }
+          const contentType = r.headers.get('content-type') || 'image/jpeg';
+          if (!contentType.startsWith('image/')) {
+            lastErr = new Error(`Unexpected Pollinations content-type: ${contentType}`);
+            continue;
+          }
+          const arrBuf = await r.arrayBuffer();
+          const base64 = Buffer.from(arrBuf).toString('base64');
+          const dataUrl = `data:${contentType};base64,${base64}`;
+          return {
+            type: 'image',
+            mediaUrl: dataUrl,
+            reply: `![Generated Image](${dataUrl})`,
+            provider: 'pollinations',
+            model,
+            lang
+          };
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error('All Pollinations image models failed');
+    }
+
+    async function callFalImage(prompt) {
+      if (!falKey) throw new Error('FAL_KEY missing');
+      const model = String(process.env.FAL_IMAGE_MODEL || DEFAULT_FAL_IMAGE_MODEL).trim();
+      const r = await fetchWithTimeout(`https://fal.run/${model}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Key ${falKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt,
+          image_size: mediaOptions?.imageSize || 'square_hd',
+          num_inference_steps: 4,
+          enable_safety_checker: true
+        })
+      }, MEDIA_TIMEOUT_MS);
+
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        throw new Error(data?.detail || data?.error || `fal image HTTP ${r.status}`);
+      }
+      const mediaUrl = data?.images?.[0]?.url || data?.image?.url || '';
+      if (!mediaUrl) throw new Error('Empty fal image URL');
+      return {
+        type: 'image',
+        mediaUrl,
+        reply: `![Generated Image](${mediaUrl})`,
+        provider: 'fal',
+        model,
+        lang
+      };
+    }
+
+    async function callFalVideo(prompt) {
+      if (!falKey) throw new Error('FAL_KEY missing');
+      const model = String(process.env.FAL_VIDEO_MODEL || DEFAULT_FAL_VIDEO_MODEL).trim();
+      const r = await fetchWithTimeout(`https://fal.run/${model}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Key ${falKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt,
+          aspect_ratio: mediaOptions?.aspectRatio || '16:9'
+        })
+      }, MEDIA_TIMEOUT_MS);
+
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        throw new Error(data?.detail || data?.error || `fal video HTTP ${r.status}`);
+      }
+      const mediaUrl = data?.video?.url || data?.output?.url || data?.url || '';
+      if (!mediaUrl) throw new Error('Empty fal video URL');
+      return {
+        type: 'video',
+        mediaUrl,
+        reply: `[Watch Generated Video](${mediaUrl})`,
+        provider: 'fal',
+        model,
+        lang
+      };
+    }
+
+    if (mediaIntent === 'image') {
+      const mediaErrors = {};
+      const imgOrder = provider === 'fal' ? ['fal', 'pollinations'] : ['pollinations', 'fal'];
+      for (const p of imgOrder) {
+        try {
+          const out = p === 'fal'
+            ? await callFalImage(latestUserPrompt)
+            : await callPollinationsImage(latestUserPrompt);
+          if (Object.keys(mediaErrors).length) out.fallbackFrom = mediaErrors;
+          return finalize(out);
+        } catch (e) {
+          mediaErrors[p] = e?.message || String(e);
+        }
+      }
+      return res.status(502).json({
+        error: 'All image providers failed',
+        details: mediaErrors,
+        elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
+      });
+    }
+
+    if (mediaIntent === 'video') {
+      try {
+        const out = await callFalVideo(latestUserPrompt);
+        return finalize(out);
+      } catch (e) {
+        return res.status(502).json({
+          error: 'Video provider failed',
+          details: { fal: e?.message || String(e) },
+          elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
+        });
+      }
+    }
+
     const systemPrompt = buildSystemPrompt({
       lang,
       langLabel,
@@ -214,10 +403,6 @@ async function handler(req, res) {
       ownerContext,
       extraInstruction
     });
-
-    const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
-    const groqKey = String(process.env.GROQ_API_KEY || '').trim();
-    const openrouterKey = String(process.env.OPENROUTER_API_KEY || '').trim();
 
     if (!geminiKey && !groqKey && !openrouterKey) {
       return res.status(500).json({
@@ -266,7 +451,7 @@ async function handler(req, res) {
             lastErr = new Error('Empty Gemini response');
             continue;
           }
-          return { reply: text, provider: 'gemini', model, lang };
+          return { type: 'text', reply: text, provider: 'gemini', model, lang };
         } catch (e) {
           lastErr = e;
           if (e?.name === 'AbortError') continue;
@@ -306,7 +491,7 @@ async function handler(req, res) {
             lastErr = new Error('Empty Groq response');
             continue;
           }
-          return { reply: text, provider: 'groq', model, lang };
+          return { type: 'text', reply: text, provider: 'groq', model, lang };
         } catch (e) {
           lastErr = e;
           if (e?.name === 'AbortError') continue;
@@ -349,7 +534,7 @@ async function handler(req, res) {
             lastErr = new Error('Empty OpenRouter response');
             continue;
           }
-          return { reply: text, provider: 'openrouter', model, lang };
+          return { type: 'text', reply: text, provider: 'openrouter', model, lang };
         } catch (e) {
           lastErr = e;
           if (e?.name === 'AbortError') continue;
@@ -358,23 +543,12 @@ async function handler(req, res) {
       throw lastErr || new Error('All OpenRouter models failed');
     }
 
-    function finalize(payload) {
-      const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
-      return res.status(200).json({ ...payload, elapsedSec, supportedLanguages: SUPPORTED_LANGS });
-    }
-
     const errors = {};
     const safeProvider = ['auto', 'fast', 'gemini', 'groq', 'openrouter'].includes(provider) ? provider : 'auto';
 
-    if (safeProvider === 'gemini') {
-      return finalize(await callGemini());
-    }
-    if (safeProvider === 'groq') {
-      return finalize(await callGroq());
-    }
-    if (safeProvider === 'openrouter') {
-      return finalize(await callOpenRouter());
-    }
+    if (safeProvider === 'gemini') return finalize(await callGemini());
+    if (safeProvider === 'groq') return finalize(await callGroq());
+    if (safeProvider === 'openrouter') return finalize(await callOpenRouter());
 
     const order = safeProvider === 'fast'
       ? ['groq', 'openrouter', 'gemini']
@@ -385,27 +559,23 @@ async function handler(req, res) {
         const out = p === 'groq'
           ? await callGroq()
           : (p === 'openrouter' ? await callOpenRouter() : await callGemini());
-        if (Object.keys(errors).length) {
-          out.fallbackFrom = errors;
-        }
+        if (Object.keys(errors).length) out.fallbackFrom = errors;
         return finalize(out);
       } catch (e) {
         errors[p] = e?.message || String(e);
       }
     }
 
-    const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
     return res.status(502).json({
       error: 'All AI providers failed',
       details: errors,
-      elapsedSec
+      elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
     });
   } catch (err) {
     const isAbort = err?.name === 'AbortError';
-    const elapsedSec = Number(((Date.now() - startedAt) / 1000).toFixed(1));
     return res.status(isAbort ? 504 : 500).json({
       error: isAbort ? 'AI request timed out' : (err?.message || 'AI request failed'),
-      elapsedSec
+      elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(1))
     });
   }
 }
