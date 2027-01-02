@@ -955,11 +955,11 @@
       })();
 
       function selectSeenAvatar(src) {
-        const clean = String(src || LOGO_URL).trim() || LOGO_URL;
-        selectedSeenAvatar = clean;
-        try { localStorage.setItem(SEEN_AVATAR_KEY, clean); } catch (_) {}
-        topAvatarWrap.classList.add('selected-avatar');
-        render();
+  const clean = String(src || LOGO_URL).trim() || LOGO_URL;
+  selectedSeenAvatar = clean;
+  try { localStorage.setItem(SEEN_AVATAR_KEY, clean); } catch (_) {}
+  topAvatarWrap.classList.remove('selected-avatar');
+  render();
       }
 
       topLogoImg.addEventListener('error', () => {
