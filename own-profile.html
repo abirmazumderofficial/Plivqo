@@ -2499,6 +2499,36 @@ if (activeTab === 'post') renderPostCardsFeed(readLocalPosts());
         link.removeEventListener('click', handleTabClick);
         link.addEventListener('click', handleTabClick);
       });
+      const profileCreateBtn = document.getElementById('profileCreateBtn');
+      const createSheetBackdrop = document.getElementById('createSheetBackdrop');
+      const closeCreateSheetBtn = document.getElementById('closeCreateSheetBtn');
+
+      function openCreateSheet() {
+        menuSheet?.classList.remove('open');
+        postMenuSheet?.classList.remove('open');
+        editSheet?.classList.remove('open');
+        commentSheet?.classList.remove('open');
+        createSheetBackdrop?.classList.add('open');
+      }
+
+      function closeCreateSheet() {
+        createSheetBackdrop?.classList.remove('open');
+      }
+
+      profileCreateBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openCreateSheet();
+      });
+
+      closeCreateSheetBtn?.addEventListener('click', closeCreateSheet);
+
+      createSheetBackdrop?.addEventListener('click', (e) => {
+        if (e.target === createSheetBackdrop) closeCreateSheet();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCreateSheet();
+      });
 
       // 3-line menu sheet
       document.getElementById('menuBtn').addEventListener('click', () => menuSheet.classList.add('open'));
