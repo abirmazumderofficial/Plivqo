@@ -49,7 +49,7 @@
       --sheet-hover: #F2F3F5;
       --overlay-text: #FFFFFF;
       --overlay-pill: rgba(255, 255, 255, 0.18);
-      --nav-height: 60px;
+      --nav-height: 54px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -83,6 +83,7 @@
       color: var(--text);
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     .feed {
@@ -141,6 +142,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      touch-action: manipulation;
     }
 
     .reel::after {
@@ -166,13 +168,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 56px;
+      height: 54px;
       padding: 0 12px;
       color: var(--overlay-text);
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: var(--overlay-text);
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
@@ -189,8 +191,8 @@
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border: none;
       background: transparent;
       color: var(--overlay-text);
@@ -209,7 +211,7 @@
     .rail {
       position: fixed;
       right: 10px;
-      bottom: calc(84px + var(--safe-bottom));
+      bottom: calc(74px + var(--safe-bottom));
       z-index: 35;
       display: flex;
       flex-direction: column;
@@ -279,7 +281,7 @@
       position: fixed;
       left: 14px;
       right: 72px;
-      bottom: calc(76px + var(--safe-bottom));
+      bottom: calc(68px + var(--safe-bottom));
       z-index: 35;
       color: var(--overlay-text);
       display: flex;
@@ -447,21 +449,22 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(80px + var(--safe-bottom));
+      bottom: calc(70px + var(--safe-bottom));
       transform: translateX(-50%);
-      z-index: 220;
-      background: #111315;
+      z-index: 260;
+      background: rgba(17, 19, 21, 0.92);
       color: #FFFFFF;
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
+      white-space: nowrap;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
     .toast.show { opacity: 1; }
 
-    /* Bottom Navigation — Screenshot Match + border: none on avatar */
+    /* Bottom Navigation — Compact 2nd Screenshot Match */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -482,14 +485,21 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.76rem;
+      font-size: 0.70rem;
+      line-height: 1.1;
       font-weight: 500;
       height: 100%;
       min-width: 0;
-      padding: 0 4px;
+      padding: 4px 2px 3px;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
     .nav-item span:not(.avatar-slot):not(.nav-ai-icon-wrap) {
@@ -521,9 +531,9 @@
     }
 
     .nav-avatar-wrap {
-      width: 28px;
-      height: 28px;
-      font-size: 0.78rem;
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
       border: none;
       outline: none;
     }
@@ -547,12 +557,12 @@
     /* Clean AI Nav Item */
     .nav-item#navAi {
       position: relative;
-      gap: 4px;
+      gap: 2px;
     }
 
     .nav-item#navAi .nav-ai-icon-wrap {
-      width: 28px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       display: grid;
       place-items: center;
       background: transparent;
@@ -562,9 +572,14 @@
       transition: transform 0.16s ease, color 0.16s ease;
     }
 
+    .nav-item#navAi .nav-ai-icon-wrap svg {
+      width: 22px;
+      height: 22px;
+    }
+
     .nav-item#navAi .nav-ai-label {
       font-weight: 500;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.15px;
     }
   </style>
 </head>
@@ -577,13 +592,13 @@
     <div class="brand-title" data-i18n="pageTitle">Mini videos</div>
     <div class="top-actions">
       <a href="search.html" class="icon-btn" aria-label="Search" data-i18n-title="search" title="Search">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
       </a>
       <button type="button" class="icon-btn" id="openMenuBtn" aria-label="More options" data-i18n-title="options" title="Options">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="5" cy="12" r="2"></circle>
           <circle cx="12" cy="12" r="2"></circle>
           <circle cx="19" cy="12" r="2"></circle>
@@ -735,14 +750,14 @@
     </a>
 
     <a href="index.html" class="nav-item" id="navHome">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1v-9.4L12 3.2z"></path>
       </svg>
       <span data-i18n="home">Home</span>
     </a>
 
     <a href="mini-videos.html" class="nav-item active" id="navMini" aria-current="page">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
         <polygon points="6,4 20,12 6,20"></polygon>
         <line x1="20" y1="5" x2="20" y2="19"></line>
       </svg>
@@ -751,7 +766,7 @@
 
     <a href="plivqo-ai.html" class="nav-item" id="navAi" aria-label="Plivqo AI">
       <span class="nav-ai-icon-wrap" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path>
           <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path>
         </svg>
@@ -773,7 +788,7 @@
           pageTitle: 'Mini videos', brand: 'Plivqo',
           profile: 'Profile', home: 'Home', miniVideo: 'Mini video', ai: 'AI',
           search: 'Search', options: 'Options', follow: 'Follow', following: 'Following', share: 'Share',
-          about: 'About', clearScreen: 'Clear screen', exitClear: 'Exit clear', captions: 'Captions',
+          about: 'About', clearScreen: 'Clear screen', exitClear: 'Exit clear', clearHint: 'Double-tap video to exit clear mode', captions: 'Captions',
           on: 'On', unavailable: 'Unavailable', quality: 'Quality', notInterested: 'Not interested',
           dontRecommended: 'Don’t recommend', report: 'Report', sendFeedback: 'Send feedback',
           noVideos: 'No videos available on Plivqo.', reposted: 'Reposted', saved: 'Saved', copied: 'Link copied'
@@ -782,7 +797,7 @@
           pageTitle: 'মিনি ভিডিও', brand: 'Plivqo',
           profile: 'প্রোফাইল', home: 'হোম', miniVideo: 'মিনি ভিডিও', ai: 'AI',
           search: 'খুঁজুন', options: 'অপশন', follow: 'ফলো করুন', following: 'ফলোয়িং', share: 'শেয়ার',
-          about: 'বিস্তারিত', clearScreen: 'স্ক্রিন পরিষ্কার', exitClear: 'বের হন', captions: 'ক্যাপশন',
+          about: 'বিস্তারিত', clearScreen: 'স্ক্রিন পরিষ্কার', exitClear: 'বের হন', clearHint: 'নরমাল মোডে ফিরতে ভিডিওতে দুবার ট্যাপ করুন', captions: 'ক্যাপশন',
           on: 'চালু', unavailable: 'পাওয়া যায়নি', quality: 'কোয়ালিটি', notInterested: 'আগ্রহী নই',
           dontRecommended: 'সাজেস্ট করবেন না', report: 'রিপোর্ট', sendFeedback: 'ফিডব্যাক পাঠান',
           noVideos: 'Plivqo-তে এখনো কোনো ভিডিও নেই।', reposted: 'রিপোস্ট করা হয়েছে', saved: 'সেভ করা হয়েছে', copied: 'লিঙ্ক কপি হয়েছে'
@@ -791,7 +806,7 @@
           pageTitle: 'मिनी वीडियो', brand: 'Plivqo',
           profile: 'प्रोफ़ाइल', home: 'होम', miniVideo: 'मिनी वीडियो', ai: 'AI',
           search: 'खोजें', options: 'विकल्प', follow: 'फ़ॉलो करें', following: 'फ़ॉलो किया', share: 'शेयर',
-          about: 'विवरण', clearScreen: 'स्क्रीन साफ़ करें', exitClear: 'बाहर निकलें', captions: 'कैप्शन',
+          about: 'विवरण', clearScreen: 'स्क्रीन साफ़ करें', exitClear: 'बाहर निकलें', clearHint: 'नॉर्मल मोड के लिए वीडियो पर डबल टैप करें', captions: 'कैप्शन',
           on: 'चालू', unavailable: 'अनुपलब्ध', quality: 'क्वालिटी', notInterested: 'दिलचस्पी नहीं',
           dontRecommended: 'सुझाव न दें', report: 'रिपोर्ट', sendFeedback: 'फ़ीडबैक भेजें',
           noVideos: 'Plivqo पर कोई वीडियो नहीं है।', reposted: 'रीपोस्ट किया गया', saved: 'सहेजा गया', copied: 'लिंक कॉपी किया गया'
@@ -800,7 +815,7 @@
           pageTitle: 'فيديوهات قصيرة', brand: 'Plivqo',
           profile: 'الملف', home: 'الرئيسية', miniVideo: 'فيديو قصير', ai: 'AI',
           search: 'بحث', options: 'خيارات', follow: 'متابعة', following: 'تتابع', share: 'مشاركة',
-          about: 'حول', clearScreen: 'مسح الشاشة', exitClear: 'خروج', captions: 'الترجمة',
+          about: 'حول', clearScreen: 'مسح الشاشة', exitClear: 'خروج', clearHint: 'انقر مرتين على الفيديو للعودة للوضع العادي', captions: 'الترجمة',
           on: 'تشغيل', unavailable: 'غير متاح', quality: 'الجودة', notInterested: 'غير مهتم',
           dontRecommended: 'لا توصِ بهذا', report: 'إبلاغ', sendFeedback: 'إرسال ملاحظات',
           noVideos: 'لا توجد فيديوهات على Plivqo.', reposted: 'تمت إعادة النشر', saved: 'تم الحفظ', copied: 'تم نسخ الرابط'
@@ -809,7 +824,7 @@
           pageTitle: 'Minivideos', brand: 'Plivqo',
           profile: 'Perfil', home: 'Inicio', miniVideo: 'Minivideo', ai: 'AI',
           search: 'Buscar', options: 'Opciones', follow: 'Seguir', following: 'Siguiendo', share: 'Compartir',
-          about: 'Acerca de', clearScreen: 'Limpiar pantalla', exitClear: 'Salir', captions: 'Subtítulos',
+          about: 'Acerca de', clearScreen: 'Limpiar pantalla', exitClear: 'Salir', clearHint: 'Toca dos veces el video para salir', captions: 'Subtítulos',
           on: 'Activado', unavailable: 'No disponible', quality: 'Calidad', notInterested: 'No me interesa',
           dontRecommended: 'No recomendar', report: 'Reportar', sendFeedback: 'Enviar comentarios',
           noVideos: 'No hay videos en Plivqo.', reposted: 'Republicado', saved: 'Guardado', copied: 'Enlace copiado'
@@ -818,7 +833,7 @@
           pageTitle: 'Mini-vidéos', brand: 'Plivqo',
           profile: 'Profil', home: 'Accueil', miniVideo: 'Mini-vidéo', ai: 'AI',
           search: 'Rechercher', options: 'Options', follow: 'Suivre', following: 'Abonné', share: 'Partager',
-          about: 'À propos', clearScreen: 'Écran épuré', exitClear: 'Quitter', captions: 'Sous-titres',
+          about: 'À propos', clearScreen: 'Écran épuré', exitClear: 'Quitter', clearHint: 'Appuyez deux fois sur la vidéo pour quitter', captions: 'Sous-titres',
           on: 'Activé', unavailable: 'Indisponible', quality: 'Qualité', notInterested: 'Pas intéressé',
           dontRecommended: 'Ne pas recommander', report: 'Signaler', sendFeedback: 'Envoyer un avis',
           noVideos: 'Aucune vidéo sur Plivqo.', reposted: 'Republié', saved: 'Enregistré', copied: 'Lien copié'
@@ -827,7 +842,7 @@
           pageTitle: 'Minivideos', brand: 'Plivqo',
           profile: 'Profil', home: 'Start', miniVideo: 'Minivideo', ai: 'AI',
           search: 'Suchen', options: 'Optionen', follow: 'Folgen', following: 'Gefolgt', share: 'Teilen',
-          about: 'Über', clearScreen: 'Vollbild leeren', exitClear: 'Beenden', captions: 'Untertitel',
+          about: 'Über', clearScreen: 'Vollbild leeren', exitClear: 'Beenden', clearHint: 'Doppeltippen zum Beenden des Clear-Modus', captions: 'Untertitel',
           on: 'An', unavailable: 'Nicht verfügbar', quality: 'Qualität', notInterested: 'Kein Interesse',
           dontRecommended: 'Nicht empfehlen', report: 'Melden', sendFeedback: 'Feedback senden',
           noVideos: 'Keine Videos auf Plivqo.', reposted: 'Erneut gepostet', saved: 'Gespeichert', copied: 'Link kopiert'
@@ -836,7 +851,7 @@
           pageTitle: 'Minivídeos', brand: 'Plivqo',
           profile: 'Perfil', home: 'Início', miniVideo: 'Minivídeo', ai: 'AI',
           search: 'Buscar', options: 'Opções', follow: 'Seguir', following: 'Seguindo', share: 'Compartilhar',
-          about: 'Sobre', clearScreen: 'Limpar tela', exitClear: 'Sair', captions: 'Legendas',
+          about: 'Sobre', clearScreen: 'Limpar tela', exitClear: 'Sair', clearHint: 'Toque duas vezes no vídeo para sair', captions: 'Legendas',
           on: 'Ativado', unavailable: 'Indisponível', quality: 'Qualidade', notInterested: 'Sem interesse',
           dontRecommended: 'Não recomendar', report: 'Denunciar', sendFeedback: 'Enviar feedback',
           noVideos: 'Sem vídeos no Plivqo.', reposted: 'Repostado', saved: 'Salvo', copied: 'Link copiado'
@@ -845,7 +860,7 @@
           pageTitle: 'Мини-видео', brand: 'Plivqo',
           profile: 'Профиль', home: 'Главная', miniVideo: 'Мини-видео', ai: 'AI',
           search: 'Поиск', options: 'Параметры', follow: 'Подписаться', following: 'Вы подписаны', share: 'Поделиться',
-          about: 'О видео', clearScreen: 'Очистить экран', exitClear: 'Выйти', captions: 'Субтитры',
+          about: 'О видео', clearScreen: 'Очистить экран', exitClear: 'Выйти', clearHint: 'Дважды нажмите на видео, чтобы выйти', captions: 'Субтитры',
           on: 'Вкл.', unavailable: 'Недоступно', quality: 'Качество', notInterested: 'Не интересно',
           dontRecommended: 'Не рекомендовать', report: 'Пожаловаться', sendFeedback: 'Отправить отзыв',
           noVideos: 'На Plivqo пока нет видео.', reposted: 'Репостнуто', saved: 'Сохранено', copied: 'Ссылка скопирована'
@@ -854,7 +869,7 @@
           pageTitle: 'ミニ動画', brand: 'Plivqo',
           profile: 'プロフィール', home: 'ホーム', miniVideo: 'ミニ動画', ai: 'AI',
           search: '検索', options: 'オプション', follow: 'フォロー', following: 'フォロー中', share: 'シェア',
-          about: '詳細', clearScreen: '画面をクリア', exitClear: '解除', captions: '字幕',
+          about: '詳細', clearScreen: '画面をクリア', exitClear: '解除', clearHint: '動画をダブルタップして通常モードに戻る', captions: '字幕',
           on: 'オン', unavailable: '利用不可', quality: '画質', notInterested: '興味なし',
           dontRecommended: 'おすすめしない', report: '報告', sendFeedback: 'フィードバック',
           noVideos: 'Plivqoに動画がありません。', reposted: 'リポストしました', saved: '保存しました', copied: 'リンクをコピーしました'
@@ -1157,6 +1172,10 @@
       reels.forEach((reel) => reelObserver.observe(reel));
     }
 
+    function exitClearMode() {
+      document.body.classList.remove('clear-mode');
+    }
+
     function renderFeed() {
       feed.innerHTML = '';
       if (!videos.length) {
@@ -1177,13 +1196,39 @@
         art.innerHTML = `<video src="${src}"${poster} playsinline loop muted ${idx === currentIndex ? 'autoplay' : ''} preload="metadata"></video>`;
 
         const vid = art.querySelector('video');
-        vid.addEventListener('click', () => {
-          if (document.body.classList.contains('clear-mode')) {
-            document.body.classList.remove('clear-mode');
+        let lastTapTime = 0;
+        let singleTapTimer = null;
+
+        vid.addEventListener('click', (e) => {
+          const isClear = document.body.classList.contains('clear-mode');
+          const now = Date.now();
+
+          if (isClear) {
+            // Clear mode: require double click/tap to return to normal mode
+            if (now - lastTapTime <= 320) {
+              clearTimeout(singleTapTimer);
+              lastTapTime = 0;
+              exitClearMode();
+            } else {
+              lastTapTime = now;
+              clearTimeout(singleTapTimer);
+              singleTapTimer = setTimeout(() => { lastTapTime = 0; }, 340);
+            }
             return;
           }
+
+          // Normal mode: single click toggles play/pause
           if (vid.paused) vid.play().catch(() => {});
           else vid.pause();
+        });
+
+        vid.addEventListener('dblclick', (e) => {
+          if (document.body.classList.contains('clear-mode')) {
+            e.preventDefault();
+            clearTimeout(singleTapTimer);
+            lastTapTime = 0;
+            exitClearMode();
+          }
         });
 
         feed.appendChild(art);
@@ -1329,9 +1374,7 @@
     const qualitySheet = document.getElementById('qualitySheet');
 
     document.getElementById('openMenuBtn').addEventListener('click', () => openSheet(menuSheet));
-    document.getElementById('exitClearBtn').addEventListener('click', () => {
-      document.body.classList.remove('clear-mode');
-    });
+    document.getElementById('exitClearBtn').addEventListener('click', exitClearMode);
 
     document.getElementById('aboutOption').addEventListener('click', () => {
       closeSheet(menuSheet);
@@ -1343,6 +1386,7 @@
     document.getElementById('clearScreenOption').addEventListener('click', () => {
       closeSheet(menuSheet);
       document.body.classList.add('clear-mode');
+      showToast(tr('clearHint'));
     });
 
     document.getElementById('captionsOption').addEventListener('click', () => {
