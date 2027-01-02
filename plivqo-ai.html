@@ -740,6 +740,62 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* ... আপনার আগের .drawer-item { ... } এর ঠিক নিচে */
+
+.mic-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mic-btn.recording {
+  border-color: var(--danger);
+  color: var(--danger);
+  animation: pulseRec 1s infinite;
+}
+@keyframes pulseRec {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.msg-audio-player {
+  margin-top: 6px;
+  width: min(280px, 72vw);
+  height: 36px;
+}
+.voice-action-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.voice-mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* SVG-এর রঙ সরাসরি নিয়ন্ত্রণ করতে চাইলে (ঐচ্ছিক) */
+.mic-btn svg,
+.voice-mini-btn svg {
+  stroke: currentColor;
+  fill: none;
+}
+.mic-btn.recording svg.stop-icon {
+  fill: currentColor;
+  stroke: none;
+}
   </style>
 </head>
 <body>
